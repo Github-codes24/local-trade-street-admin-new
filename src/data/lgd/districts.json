@@ -1,0 +1,5343 @@
+[
+  {
+    "stateCode": "19",
+    "stateName": "WEST BENGAL",
+    "districtCode": "303",
+    "name": "24 PARAGANAS NORTH",
+    "census2011Code": "337"
+  },
+  {
+    "stateCode": "19",
+    "stateName": "WEST BENGAL",
+    "districtCode": "304",
+    "name": "24 PARAGANAS SOUTH",
+    "census2011Code": "343"
+  },
+  {
+    "stateCode": "36",
+    "stateName": "TELANGANA",
+    "districtCode": "501",
+    "name": "ADILABAD",
+    "census2011Code": "532"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "667",
+    "name": "AGAR MALWA",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "118",
+    "name": "AGRA",
+    "census2011Code": "146"
+  },
+  {
+    "stateCode": "24",
+    "stateName": "GUJARAT",
+    "districtCode": "438",
+    "name": "AHMADABAD",
+    "census2011Code": "474"
+  },
+  {
+    "stateCode": "27",
+    "stateName": "MAHARASHTRA",
+    "districtCode": "466",
+    "name": "AHMEDNAGAR",
+    "census2011Code": "522"
+  },
+  {
+    "stateCode": "15",
+    "stateName": "MIZORAM",
+    "districtCode": "261",
+    "name": "AIZAWL",
+    "census2011Code": "283"
+  },
+  {
+    "stateCode": "8",
+    "stateName": "RAJASTHAN",
+    "districtCode": "86",
+    "name": "AJMER",
+    "census2011Code": "119"
+  },
+  {
+    "stateCode": "27",
+    "stateName": "MAHARASHTRA",
+    "districtCode": "467",
+    "name": "AKOLA",
+    "census2011Code": "501"
+  },
+  {
+    "stateCode": "32",
+    "stateName": "KERALA",
+    "districtCode": "554",
+    "name": "ALAPPUZHA",
+    "census2011Code": "598"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "119",
+    "name": "ALIGARH",
+    "census2011Code": "143"
+  },
+  {
+    "stateCode": "19",
+    "stateName": "WEST BENGAL",
+    "districtCode": "664",
+    "name": "Alipurduar",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "639",
+    "name": "ALIRAJPUR",
+    "census2011Code": "465"
+  },
+  {
+    "stateCode": "28",
+    "stateName": "ANDHRA PRADESH",
+    "districtCode": "745",
+    "name": "Alluri Sitharama Raju",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "5",
+    "stateName": "UTTARAKHAND",
+    "districtCode": "45",
+    "name": "ALMORA",
+    "census2011Code": "64"
+  },
+  {
+    "stateCode": "8",
+    "stateName": "RAJASTHAN",
+    "districtCode": "87",
+    "name": "ALWAR",
+    "census2011Code": "104"
+  },
+  {
+    "stateCode": "6",
+    "stateName": "HARYANA",
+    "districtCode": "58",
+    "name": "AMBALA",
+    "census2011Code": "70"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "121",
+    "name": "AMBEDKAR NAGAR",
+    "census2011Code": "178"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "640",
+    "name": "Amethi",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "27",
+    "stateName": "MAHARASHTRA",
+    "districtCode": "468",
+    "name": "AMRAVATI",
+    "census2011Code": "503"
+  },
+  {
+    "stateCode": "24",
+    "stateName": "GUJARAT",
+    "districtCode": "439",
+    "name": "AMRELI",
+    "census2011Code": "480"
+  },
+  {
+    "stateCode": "3",
+    "stateName": "PUNJAB",
+    "districtCode": "27",
+    "name": "AMRITSAR",
+    "census2011Code": "49"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "154",
+    "name": "AMROHA",
+    "census2011Code": "137"
+  },
+  {
+    "stateCode": "28",
+    "stateName": "ANDHRA PRADESH",
+    "districtCode": "744",
+    "name": "Anakapalli",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "24",
+    "stateName": "GUJARAT",
+    "districtCode": "440",
+    "name": "ANAND",
+    "census2011Code": "482"
+  },
+  {
+    "stateCode": "28",
+    "stateName": "ANDHRA PRADESH",
+    "districtCode": "502",
+    "name": "ANANTAPUR",
+    "census2011Code": "553"
+  },
+  {
+    "stateCode": "1",
+    "stateName": "JAMMU AND KASHMIR",
+    "districtCode": "1",
+    "name": "ANANTNAG",
+    "census2011Code": "14"
+  },
+  {
+    "stateCode": "12",
+    "stateName": "ARUNACHAL PRADESH",
+    "districtCode": "628",
+    "name": "ANJAW",
+    "census2011Code": "260"
+  },
+  {
+    "stateCode": "28",
+    "stateName": "ANDHRA PRADESH",
+    "districtCode": "753",
+    "name": "Annamayya",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "21",
+    "stateName": "ODISHA",
+    "districtCode": "344",
+    "name": "ANUGUL",
+    "census2011Code": "384"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "390",
+    "name": "ANUPPUR",
+    "census2011Code": "461"
+  },
+  {
+    "stateCode": "10",
+    "stateName": "BIHAR",
+    "districtCode": "188",
+    "name": "ARARIA",
+    "census2011Code": "209"
+  },
+  {
+    "stateCode": "33",
+    "stateName": "TAMIL NADU",
+    "districtCode": "610",
+    "name": "Ariyalur",
+    "census2011Code": "616"
+  },
+  {
+    "stateCode": "24",
+    "stateName": "GUJARAT",
+    "districtCode": "672",
+    "name": "ARVALLI",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "10",
+    "stateName": "BIHAR",
+    "districtCode": "611",
+    "name": "ARWAL",
+    "census2011Code": "240"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "391",
+    "name": "ASHOKNAGAR",
+    "census2011Code": "459"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "122",
+    "name": "AURAIYA",
+    "census2011Code": "162"
+  },
+  {
+    "stateCode": "10",
+    "stateName": "BIHAR",
+    "districtCode": "189",
+    "name": "AURANGABAD",
+    "census2011Code": "235"
+  },
+  {
+    "stateCode": "27",
+    "stateName": "MAHARASHTRA",
+    "districtCode": "469",
+    "name": "AURANGABAD",
+    "census2011Code": "515"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "140",
+    "name": "AYODHYA",
+    "census2011Code": "177"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "123",
+    "name": "AZAMGARH",
+    "census2011Code": "191"
+  },
+  {
+    "stateCode": "29",
+    "stateName": "KARNATAKA",
+    "districtCode": "524",
+    "name": "BAGALKOTE",
+    "census2011Code": "556"
+  },
+  {
+    "stateCode": "5",
+    "stateName": "UTTARAKHAND",
+    "districtCode": "46",
+    "name": "BAGESHWAR",
+    "census2011Code": "63"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "124",
+    "name": "BAGHPAT",
+    "census2011Code": "139"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "125",
+    "name": "BAHRAICH",
+    "census2011Code": "180"
+  },
+  {
+    "stateCode": "18",
+    "stateName": "ASSAM",
+    "districtCode": "739",
+    "name": "BAJALI",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "18",
+    "stateName": "ASSAM",
+    "districtCode": "616",
+    "name": "BAKSA",
+    "census2011Code": "324"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "392",
+    "name": "BALAGHAT",
+    "census2011Code": "457"
+  },
+  {
+    "stateCode": "21",
+    "stateName": "ODISHA",
+    "districtCode": "345",
+    "name": "BALANGIR",
+    "census2011Code": "393"
+  },
+  {
+    "stateCode": "21",
+    "stateName": "ODISHA",
+    "districtCode": "346",
+    "name": "BALESHWAR",
+    "census2011Code": "377"
+  },
+  {
+    "stateCode": "29",
+    "stateName": "KARNATAKA",
+    "districtCode": "528",
+    "name": "BALLARI",
+    "census2011Code": "565"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "126",
+    "name": "BALLIA",
+    "census2011Code": "193"
+  },
+  {
+    "stateCode": "22",
+    "stateName": "CHHATTISGARH",
+    "districtCode": "646",
+    "name": "BALOD",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "22",
+    "stateName": "CHHATTISGARH",
+    "districtCode": "644",
+    "name": "BALODA BAZAR",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "22",
+    "stateName": "CHHATTISGARH",
+    "districtCode": "649",
+    "name": "BALRAMPUR",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "127",
+    "name": "BALRAMPUR",
+    "census2011Code": "182"
+  },
+  {
+    "stateCode": "24",
+    "stateName": "GUJARAT",
+    "districtCode": "441",
+    "name": "BANAS KANTHA",
+    "census2011Code": "469"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "128",
+    "name": "BANDA",
+    "census2011Code": "170"
+  },
+  {
+    "stateCode": "1",
+    "stateName": "JAMMU AND KASHMIR",
+    "districtCode": "623",
+    "name": "BANDIPORA",
+    "census2011Code": "9"
+  },
+  {
+    "stateCode": "10",
+    "stateName": "BIHAR",
+    "districtCode": "190",
+    "name": "BANKA",
+    "census2011Code": "225"
+  },
+  {
+    "stateCode": "19",
+    "stateName": "WEST BENGAL",
+    "districtCode": "305",
+    "name": "BANKURA",
+    "census2011Code": "339"
+  },
+  {
+    "stateCode": "8",
+    "stateName": "RAJASTHAN",
+    "districtCode": "88",
+    "name": "BANSWARA",
+    "census2011Code": "125"
+  },
+  {
+    "stateCode": "28",
+    "stateName": "ANDHRA PRADESH",
+    "districtCode": "750",
+    "name": "Bapatla",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "129",
+    "name": "BARABANKI",
+    "census2011Code": "176"
+  },
+  {
+    "stateCode": "1",
+    "stateName": "JAMMU AND KASHMIR",
+    "districtCode": "3",
+    "name": "BARAMULLA",
+    "census2011Code": "8"
+  },
+  {
+    "stateCode": "8",
+    "stateName": "RAJASTHAN",
+    "districtCode": "89",
+    "name": "BARAN",
+    "census2011Code": "128"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "130",
+    "name": "BAREILLY",
+    "census2011Code": "150"
+  },
+  {
+    "stateCode": "21",
+    "stateName": "ODISHA",
+    "districtCode": "347",
+    "name": "BARGARH",
+    "census2011Code": "370"
+  },
+  {
+    "stateCode": "8",
+    "stateName": "RAJASTHAN",
+    "districtCode": "90",
+    "name": "BARMER",
+    "census2011Code": "115"
+  },
+  {
+    "stateCode": "3",
+    "stateName": "PUNJAB",
+    "districtCode": "605",
+    "name": "BARNALA",
+    "census2011Code": "54"
+  },
+  {
+    "stateCode": "18",
+    "stateName": "ASSAM",
+    "districtCode": "280",
+    "name": "BARPETA",
+    "census2011Code": "303"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "393",
+    "name": "BARWANI",
+    "census2011Code": "441"
+  },
+  {
+    "stateCode": "22",
+    "stateName": "CHHATTISGARH",
+    "districtCode": "374",
+    "name": "BASTAR",
+    "census2011Code": "414"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "131",
+    "name": "BASTI",
+    "census2011Code": "185"
+  },
+  {
+    "stateCode": "3",
+    "stateName": "PUNJAB",
+    "districtCode": "28",
+    "name": "BATHINDA",
+    "census2011Code": "46"
+  },
+  {
+    "stateCode": "27",
+    "stateName": "MAHARASHTRA",
+    "districtCode": "470",
+    "name": "BEED",
+    "census2011Code": "523"
+  },
+  {
+    "stateCode": "10",
+    "stateName": "BIHAR",
+    "districtCode": "191",
+    "name": "BEGUSARAI",
+    "census2011Code": "222"
+  },
+  {
+    "stateCode": "29",
+    "stateName": "KARNATAKA",
+    "districtCode": "527",
+    "name": "BELAGAVI",
+    "census2011Code": "555"
+  },
+  {
+    "stateCode": "22",
+    "stateName": "CHHATTISGARH",
+    "districtCode": "650",
+    "name": "BEMETARA",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "29",
+    "stateName": "KARNATAKA",
+    "districtCode": "526",
+    "name": "BENGALURU RURAL",
+    "census2011Code": "583"
+  },
+  {
+    "stateCode": "29",
+    "stateName": "KARNATAKA",
+    "districtCode": "525",
+    "name": "BENGALURU URBAN",
+    "census2011Code": "572"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "394",
+    "name": "BETUL",
+    "census2011Code": "447"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "179",
+    "name": "BHADOHI",
+    "census2011Code": "198"
+  },
+  {
+    "stateCode": "36",
+    "stateName": "TELANGANA",
+    "districtCode": "690",
+    "name": "BHADRADRI KOTHAGUDEM",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "21",
+    "stateName": "ODISHA",
+    "districtCode": "348",
+    "name": "BHADRAK",
+    "census2011Code": "378"
+  },
+  {
+    "stateCode": "10",
+    "stateName": "BIHAR",
+    "districtCode": "192",
+    "name": "BHAGALPUR",
+    "census2011Code": "224"
+  },
+  {
+    "stateCode": "27",
+    "stateName": "MAHARASHTRA",
+    "districtCode": "471",
+    "name": "BHANDARA",
+    "census2011Code": "506"
+  },
+  {
+    "stateCode": "8",
+    "stateName": "RAJASTHAN",
+    "districtCode": "91",
+    "name": "BHARATPUR",
+    "census2011Code": "105"
+  },
+  {
+    "stateCode": "24",
+    "stateName": "GUJARAT",
+    "districtCode": "442",
+    "name": "BHARUCH",
+    "census2011Code": "488"
+  },
+  {
+    "stateCode": "24",
+    "stateName": "GUJARAT",
+    "districtCode": "443",
+    "name": "BHAVNAGAR",
+    "census2011Code": "481"
+  },
+  {
+    "stateCode": "8",
+    "stateName": "RAJASTHAN",
+    "districtCode": "92",
+    "name": "BHILWARA",
+    "census2011Code": "122"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "395",
+    "name": "BHIND",
+    "census2011Code": "420"
+  },
+  {
+    "stateCode": "6",
+    "stateName": "HARYANA",
+    "districtCode": "59",
+    "name": "BHIWANI",
+    "census2011Code": "81"
+  },
+  {
+    "stateCode": "10",
+    "stateName": "BIHAR",
+    "districtCode": "193",
+    "name": "BHOJPUR",
+    "census2011Code": "231"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "396",
+    "name": "BHOPAL",
+    "census2011Code": "444"
+  },
+  {
+    "stateCode": "29",
+    "stateName": "KARNATAKA",
+    "districtCode": "529",
+    "name": "BIDAR",
+    "census2011Code": "558"
+  },
+  {
+    "stateCode": "22",
+    "stateName": "CHHATTISGARH",
+    "districtCode": "636",
+    "name": "BIJAPUR",
+    "census2011Code": "417"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "132",
+    "name": "BIJNOR",
+    "census2011Code": "134"
+  },
+  {
+    "stateCode": "8",
+    "stateName": "RAJASTHAN",
+    "districtCode": "93",
+    "name": "BIKANER",
+    "census2011Code": "101"
+  },
+  {
+    "stateCode": "22",
+    "stateName": "CHHATTISGARH",
+    "districtCode": "375",
+    "name": "BILASPUR",
+    "census2011Code": "406"
+  },
+  {
+    "stateCode": "2",
+    "stateName": "HIMACHAL PRADESH",
+    "districtCode": "15",
+    "name": "BILASPUR",
+    "census2011Code": "30"
+  },
+  {
+    "stateCode": "19",
+    "stateName": "WEST BENGAL",
+    "districtCode": "307",
+    "name": "BIRBHUM",
+    "census2011Code": "334"
+  },
+  {
+    "stateCode": "14",
+    "stateName": "MANIPUR",
+    "districtCode": "252",
+    "name": "BISHNUPUR",
+    "census2011Code": "275"
+  },
+  {
+    "stateCode": "18",
+    "stateName": "ASSAM",
+    "districtCode": "705",
+    "name": "Biswanath",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "20",
+    "stateName": "JHARKHAND",
+    "districtCode": "322",
+    "name": "BOKARO",
+    "census2011Code": "355"
+  },
+  {
+    "stateCode": "18",
+    "stateName": "ASSAM",
+    "districtCode": "281",
+    "name": "BONGAIGAON",
+    "census2011Code": "319"
+  },
+  {
+    "stateCode": "24",
+    "stateName": "GUJARAT",
+    "districtCode": "676",
+    "name": "BOTAD",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "21",
+    "stateName": "ODISHA",
+    "districtCode": "349",
+    "name": "BOUDH",
+    "census2011Code": "391"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "133",
+    "name": "BUDAUN",
+    "census2011Code": "149"
+  },
+  {
+    "stateCode": "1",
+    "stateName": "JAMMU AND KASHMIR",
+    "districtCode": "2",
+    "name": "Budgam",
+    "census2011Code": "2"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "134",
+    "name": "BULANDSHAHR",
+    "census2011Code": "142"
+  },
+  {
+    "stateCode": "27",
+    "stateName": "MAHARASHTRA",
+    "districtCode": "472",
+    "name": "BULDHANA",
+    "census2011Code": "500"
+  },
+  {
+    "stateCode": "8",
+    "stateName": "RAJASTHAN",
+    "districtCode": "94",
+    "name": "BUNDI",
+    "census2011Code": "121"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "397",
+    "name": "BURHANPUR",
+    "census2011Code": "467"
+  },
+  {
+    "stateCode": "10",
+    "stateName": "BIHAR",
+    "districtCode": "194",
+    "name": "BUXAR",
+    "census2011Code": "232"
+  },
+  {
+    "stateCode": "18",
+    "stateName": "ASSAM",
+    "districtCode": "282",
+    "name": "CACHAR",
+    "census2011Code": "316"
+  },
+  {
+    "stateCode": "7",
+    "stateName": "DELHI",
+    "districtCode": "77",
+    "name": "CENTRAL",
+    "census2011Code": "95"
+  },
+  {
+    "stateCode": "29",
+    "stateName": "KARNATAKA",
+    "districtCode": "531",
+    "name": "CHAMARAJANAGARA",
+    "census2011Code": "578"
+  },
+  {
+    "stateCode": "2",
+    "stateName": "HIMACHAL PRADESH",
+    "districtCode": "16",
+    "name": "CHAMBA",
+    "census2011Code": "23"
+  },
+  {
+    "stateCode": "5",
+    "stateName": "UTTARAKHAND",
+    "districtCode": "47",
+    "name": "CHAMOLI",
+    "census2011Code": "57"
+  },
+  {
+    "stateCode": "5",
+    "stateName": "UTTARAKHAND",
+    "districtCode": "48",
+    "name": "CHAMPAWAT",
+    "census2011Code": "65"
+  },
+  {
+    "stateCode": "15",
+    "stateName": "MIZORAM",
+    "districtCode": "262",
+    "name": "CHAMPHAI",
+    "census2011Code": "284"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "135",
+    "name": "CHANDAULI",
+    "census2011Code": "196"
+  },
+  {
+    "stateCode": "14",
+    "stateName": "MANIPUR",
+    "districtCode": "253",
+    "name": "CHANDEL",
+    "census2011Code": "280"
+  },
+  {
+    "stateCode": "4",
+    "stateName": "CHANDIGARH",
+    "districtCode": "44",
+    "name": "CHANDIGARH",
+    "census2011Code": "55"
+  },
+  {
+    "stateCode": "27",
+    "stateName": "MAHARASHTRA",
+    "districtCode": "473",
+    "name": "CHANDRAPUR",
+    "census2011Code": "509"
+  },
+  {
+    "stateCode": "12",
+    "stateName": "ARUNACHAL PRADESH",
+    "districtCode": "229",
+    "name": "CHANGLANG",
+    "census2011Code": "253"
+  },
+  {
+    "stateCode": "18",
+    "stateName": "ASSAM",
+    "districtCode": "708",
+    "name": "CHARAIDEO",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "6",
+    "stateName": "HARYANA",
+    "districtCode": "701",
+    "name": "CHARKI DADRI",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "20",
+    "stateName": "JHARKHAND",
+    "districtCode": "323",
+    "name": "CHATRA",
+    "census2011Code": "347"
+  },
+  {
+    "stateCode": "33",
+    "stateName": "TAMIL NADU",
+    "districtCode": "730",
+    "name": "CHENGALPATTU",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "33",
+    "stateName": "TAMIL NADU",
+    "districtCode": "568",
+    "name": "CHENNAI",
+    "census2011Code": "603"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "398",
+    "name": "CHHATARPUR",
+    "census2011Code": "425"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "399",
+    "name": "CHHINDWARA",
+    "census2011Code": "455"
+  },
+  {
+    "stateCode": "24",
+    "stateName": "GUJARAT",
+    "districtCode": "668",
+    "name": "CHHOTAUDEPUR",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "29",
+    "stateName": "KARNATAKA",
+    "districtCode": "630",
+    "name": "CHIKKABALLAPURA",
+    "census2011Code": "582"
+  },
+  {
+    "stateCode": "29",
+    "stateName": "KARNATAKA",
+    "districtCode": "532",
+    "name": "CHIKKAMAGALURU",
+    "census2011Code": "570"
+  },
+  {
+    "stateCode": "18",
+    "stateName": "ASSAM",
+    "districtCode": "612",
+    "name": "CHIRANG",
+    "census2011Code": "320"
+  },
+  {
+    "stateCode": "29",
+    "stateName": "KARNATAKA",
+    "districtCode": "533",
+    "name": "CHITRADURGA",
+    "census2011Code": "566"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "136",
+    "name": "CHITRAKOOT",
+    "census2011Code": "171"
+  },
+  {
+    "stateCode": "28",
+    "stateName": "ANDHRA PRADESH",
+    "districtCode": "503",
+    "name": "CHITTOOR",
+    "census2011Code": "554"
+  },
+  {
+    "stateCode": "8",
+    "stateName": "RAJASTHAN",
+    "districtCode": "95",
+    "name": "CHITTORGARH",
+    "census2011Code": "126"
+  },
+  {
+    "stateCode": "13",
+    "stateName": "NAGALAND",
+    "districtCode": "758",
+    "name": "Chumoukedima",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "14",
+    "stateName": "MANIPUR",
+    "districtCode": "254",
+    "name": "CHURACHANDPUR",
+    "census2011Code": "274"
+  },
+  {
+    "stateCode": "8",
+    "stateName": "RAJASTHAN",
+    "districtCode": "96",
+    "name": "CHURU",
+    "census2011Code": "102"
+  },
+  {
+    "stateCode": "33",
+    "stateName": "TAMIL NADU",
+    "districtCode": "569",
+    "name": "COIMBATORE",
+    "census2011Code": "632"
+  },
+  {
+    "stateCode": "19",
+    "stateName": "WEST BENGAL",
+    "districtCode": "308",
+    "name": "COOCHBEHAR",
+    "census2011Code": "329"
+  },
+  {
+    "stateCode": "33",
+    "stateName": "TAMIL NADU",
+    "districtCode": "570",
+    "name": "CUDDALORE",
+    "census2011Code": "617"
+  },
+  {
+    "stateCode": "21",
+    "stateName": "ODISHA",
+    "districtCode": "350",
+    "name": "CUTTACK",
+    "census2011Code": "381"
+  },
+  {
+    "stateCode": "38",
+    "stateName": "THE DADRA AND NAGAR HAVELI AND DAMAN AND DIU",
+    "districtCode": "465",
+    "name": "DADRA AND NAGAR HAVELI",
+    "census2011Code": "496"
+  },
+  {
+    "stateCode": "29",
+    "stateName": "KARNATAKA",
+    "districtCode": "534",
+    "name": "DAKSHINA KANNADA",
+    "census2011Code": "575"
+  },
+  {
+    "stateCode": "38",
+    "stateName": "THE DADRA AND NAGAR HAVELI AND DAMAN AND DIU",
+    "districtCode": "463",
+    "name": "DAMAN",
+    "census2011Code": "495"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "400",
+    "name": "DAMOH",
+    "census2011Code": "428"
+  },
+  {
+    "stateCode": "24",
+    "stateName": "GUJARAT",
+    "districtCode": "444",
+    "name": "DANG",
+    "census2011Code": "489"
+  },
+  {
+    "stateCode": "22",
+    "stateName": "CHHATTISGARH",
+    "districtCode": "376",
+    "name": "DANTEWADA",
+    "census2011Code": "416"
+  },
+  {
+    "stateCode": "10",
+    "stateName": "BIHAR",
+    "districtCode": "195",
+    "name": "DARBHANGA",
+    "census2011Code": "215"
+  },
+  {
+    "stateCode": "19",
+    "stateName": "WEST BENGAL",
+    "districtCode": "309",
+    "name": "DARJEELING",
+    "census2011Code": "327"
+  },
+  {
+    "stateCode": "18",
+    "stateName": "ASSAM",
+    "districtCode": "283",
+    "name": "DARRANG",
+    "census2011Code": "325"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "401",
+    "name": "DATIA",
+    "census2011Code": "422"
+  },
+  {
+    "stateCode": "8",
+    "stateName": "RAJASTHAN",
+    "districtCode": "97",
+    "name": "DAUSA",
+    "census2011Code": "109"
+  },
+  {
+    "stateCode": "29",
+    "stateName": "KARNATAKA",
+    "districtCode": "535",
+    "name": "DAVANGERE",
+    "census2011Code": "567"
+  },
+  {
+    "stateCode": "5",
+    "stateName": "UTTARAKHAND",
+    "districtCode": "49",
+    "name": "DEHRADUN",
+    "census2011Code": "60"
+  },
+  {
+    "stateCode": "21",
+    "stateName": "ODISHA",
+    "districtCode": "351",
+    "name": "DEOGARH",
+    "census2011Code": "373"
+  },
+  {
+    "stateCode": "20",
+    "stateName": "JHARKHAND",
+    "districtCode": "324",
+    "name": "DEOGHAR",
+    "census2011Code": "350"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "137",
+    "name": "DEORIA",
+    "census2011Code": "190"
+  },
+  {
+    "stateCode": "24",
+    "stateName": "GUJARAT",
+    "districtCode": "674",
+    "name": "DEVBHUMI DWARKA",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "402",
+    "name": "DEWAS",
+    "census2011Code": "437"
+  },
+  {
+    "stateCode": "16",
+    "stateName": "TRIPURA",
+    "districtCode": "269",
+    "name": "Dhalai",
+    "census2011Code": "291"
+  },
+  {
+    "stateCode": "22",
+    "stateName": "CHHATTISGARH",
+    "districtCode": "377",
+    "name": "DHAMTARI",
+    "census2011Code": "412"
+  },
+  {
+    "stateCode": "20",
+    "stateName": "JHARKHAND",
+    "districtCode": "325",
+    "name": "DHANBAD",
+    "census2011Code": "354"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "403",
+    "name": "DHAR",
+    "census2011Code": "438"
+  },
+  {
+    "stateCode": "33",
+    "stateName": "TAMIL NADU",
+    "districtCode": "571",
+    "name": "DHARMAPURI",
+    "census2011Code": "630"
+  },
+  {
+    "stateCode": "29",
+    "stateName": "KARNATAKA",
+    "districtCode": "536",
+    "name": "DHARWAD",
+    "census2011Code": "562"
+  },
+  {
+    "stateCode": "18",
+    "stateName": "ASSAM",
+    "districtCode": "284",
+    "name": "DHEMAJI",
+    "census2011Code": "308"
+  },
+  {
+    "stateCode": "21",
+    "stateName": "ODISHA",
+    "districtCode": "352",
+    "name": "DHENKANAL",
+    "census2011Code": "383"
+  },
+  {
+    "stateCode": "8",
+    "stateName": "RAJASTHAN",
+    "districtCode": "98",
+    "name": "DHOLPUR",
+    "census2011Code": "106"
+  },
+  {
+    "stateCode": "18",
+    "stateName": "ASSAM",
+    "districtCode": "285",
+    "name": "DHUBRI",
+    "census2011Code": "301"
+  },
+  {
+    "stateCode": "27",
+    "stateName": "MAHARASHTRA",
+    "districtCode": "474",
+    "name": "DHULE",
+    "census2011Code": "498"
+  },
+  {
+    "stateCode": "12",
+    "stateName": "ARUNACHAL PRADESH",
+    "districtCode": "230",
+    "name": "DIBANG VALLEY",
+    "census2011Code": "257"
+  },
+  {
+    "stateCode": "18",
+    "stateName": "ASSAM",
+    "districtCode": "286",
+    "name": "DIBRUGARH",
+    "census2011Code": "310"
+  },
+  {
+    "stateCode": "18",
+    "stateName": "ASSAM",
+    "districtCode": "299",
+    "name": "DIMA HASAO",
+    "census2011Code": "315"
+  },
+  {
+    "stateCode": "13",
+    "stateName": "NAGALAND",
+    "districtCode": "244",
+    "name": "DIMAPUR",
+    "census2011Code": "265"
+  },
+  {
+    "stateCode": "19",
+    "stateName": "WEST BENGAL",
+    "districtCode": "310",
+    "name": "DINAJPUR DAKSHIN",
+    "census2011Code": "331"
+  },
+  {
+    "stateCode": "19",
+    "stateName": "WEST BENGAL",
+    "districtCode": "311",
+    "name": "DINAJPUR UTTAR",
+    "census2011Code": "330"
+  },
+  {
+    "stateCode": "33",
+    "stateName": "TAMIL NADU",
+    "districtCode": "572",
+    "name": "DINDIGUL",
+    "census2011Code": "612"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "404",
+    "name": "DINDORI",
+    "census2011Code": "453"
+  },
+  {
+    "stateCode": "38",
+    "stateName": "THE DADRA AND NAGAR HAVELI AND DAMAN AND DIU",
+    "districtCode": "464",
+    "name": "DIU",
+    "census2011Code": "494"
+  },
+  {
+    "stateCode": "1",
+    "stateName": "JAMMU AND KASHMIR",
+    "districtCode": "4",
+    "name": "DODA",
+    "census2011Code": "16"
+  },
+  {
+    "stateCode": "24",
+    "stateName": "GUJARAT",
+    "districtCode": "445",
+    "name": "DOHAD",
+    "census2011Code": "485"
+  },
+  {
+    "stateCode": "20",
+    "stateName": "JHARKHAND",
+    "districtCode": "326",
+    "name": "DUMKA",
+    "census2011Code": "362"
+  },
+  {
+    "stateCode": "8",
+    "stateName": "RAJASTHAN",
+    "districtCode": "99",
+    "name": "DUNGARPUR",
+    "census2011Code": "124"
+  },
+  {
+    "stateCode": "22",
+    "stateName": "CHHATTISGARH",
+    "districtCode": "378",
+    "name": "DURG",
+    "census2011Code": "409"
+  },
+  {
+    "stateCode": "7",
+    "stateName": "DELHI",
+    "districtCode": "78",
+    "name": "EAST",
+    "census2011Code": "93"
+  },
+  {
+    "stateCode": "17",
+    "stateName": "MEGHALAYA",
+    "districtCode": "273",
+    "name": "EAST GARO HILLS",
+    "census2011Code": "294"
+  },
+  {
+    "stateCode": "28",
+    "stateName": "ANDHRA PRADESH",
+    "districtCode": "505",
+    "name": "EAST GODAVARI",
+    "census2011Code": "545"
+  },
+  {
+    "stateCode": "17",
+    "stateName": "MEGHALAYA",
+    "districtCode": "657",
+    "name": "EAST JAINTIA HILLS",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "12",
+    "stateName": "ARUNACHAL PRADESH",
+    "districtCode": "231",
+    "name": "EAST KAMENG",
+    "census2011Code": "247"
+  },
+  {
+    "stateCode": "17",
+    "stateName": "MEGHALAYA",
+    "districtCode": "274",
+    "name": "EAST KHASI HILLS",
+    "census2011Code": "298"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "405",
+    "name": "EAST NIMAR",
+    "census2011Code": "466"
+  },
+  {
+    "stateCode": "12",
+    "stateName": "ARUNACHAL PRADESH",
+    "districtCode": "232",
+    "name": "EAST SIANG",
+    "census2011Code": "251"
+  },
+  {
+    "stateCode": "20",
+    "stateName": "JHARKHAND",
+    "districtCode": "327",
+    "name": "EAST SINGHBUM",
+    "census2011Code": "357"
+  },
+  {
+    "stateCode": "17",
+    "stateName": "MEGHALAYA",
+    "districtCode": "740",
+    "name": "EASTERN WEST KHASI HILLS",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "28",
+    "stateName": "ANDHRA PRADESH",
+    "districtCode": "748",
+    "name": "Eluru",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "32",
+    "stateName": "KERALA",
+    "districtCode": "555",
+    "name": "ERNAKULAM",
+    "census2011Code": "595"
+  },
+  {
+    "stateCode": "33",
+    "stateName": "TAMIL NADU",
+    "districtCode": "573",
+    "name": "ERODE",
+    "census2011Code": "610"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "138",
+    "name": "ETAH",
+    "census2011Code": "201"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "139",
+    "name": "ETAWAH",
+    "census2011Code": "161"
+  },
+  {
+    "stateCode": "6",
+    "stateName": "HARYANA",
+    "districtCode": "60",
+    "name": "FARIDABAD",
+    "census2011Code": "88"
+  },
+  {
+    "stateCode": "3",
+    "stateName": "PUNJAB",
+    "districtCode": "29",
+    "name": "FARIDKOT",
+    "census2011Code": "45"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "141",
+    "name": "FARRUKHABAD",
+    "census2011Code": "159"
+  },
+  {
+    "stateCode": "6",
+    "stateName": "HARYANA",
+    "districtCode": "61",
+    "name": "FATEHABAD",
+    "census2011Code": "78"
+  },
+  {
+    "stateCode": "3",
+    "stateName": "PUNJAB",
+    "districtCode": "30",
+    "name": "FATEHGARH SAHIB",
+    "census2011Code": "40"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "142",
+    "name": "FATEHPUR",
+    "census2011Code": "172"
+  },
+  {
+    "stateCode": "3",
+    "stateName": "PUNJAB",
+    "districtCode": "651",
+    "name": "FAZILKA",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "3",
+    "stateName": "PUNJAB",
+    "districtCode": "31",
+    "name": "FEROZEPUR",
+    "census2011Code": "43"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "143",
+    "name": "FIROZABAD",
+    "census2011Code": "147"
+  },
+  {
+    "stateCode": "29",
+    "stateName": "KARNATAKA",
+    "districtCode": "537",
+    "name": "GADAG",
+    "census2011Code": "561"
+  },
+  {
+    "stateCode": "27",
+    "stateName": "MAHARASHTRA",
+    "districtCode": "475",
+    "name": "GADCHIROLI",
+    "census2011Code": "508"
+  },
+  {
+    "stateCode": "21",
+    "stateName": "ODISHA",
+    "districtCode": "353",
+    "name": "GAJAPATI",
+    "census2011Code": "389"
+  },
+  {
+    "stateCode": "1",
+    "stateName": "JAMMU AND KASHMIR",
+    "districtCode": "626",
+    "name": "GANDERBAL",
+    "census2011Code": "11"
+  },
+  {
+    "stateCode": "24",
+    "stateName": "GUJARAT",
+    "districtCode": "446",
+    "name": "GANDHINAGAR",
+    "census2011Code": "473"
+  },
+  {
+    "stateCode": "8",
+    "stateName": "RAJASTHAN",
+    "districtCode": "100",
+    "name": "GANGANAGAR",
+    "census2011Code": "99"
+  },
+  {
+    "stateCode": "11",
+    "stateName": "SIKKIM",
+    "districtCode": "225",
+    "name": "Gangtok",
+    "census2011Code": "244"
+  },
+  {
+    "stateCode": "21",
+    "stateName": "ODISHA",
+    "districtCode": "354",
+    "name": "GANJAM",
+    "census2011Code": "388"
+  },
+  {
+    "stateCode": "20",
+    "stateName": "JHARKHAND",
+    "districtCode": "328",
+    "name": "GARHWA",
+    "census2011Code": "346"
+  },
+  {
+    "stateCode": "22",
+    "stateName": "CHHATTISGARH",
+    "districtCode": "645",
+    "name": "GARIYABAND",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "22",
+    "stateName": "CHHATTISGARH",
+    "districtCode": "734",
+    "name": "Gaurella Pendra Marwahi",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "144",
+    "name": "GAUTAM BUDDHA NAGAR",
+    "census2011Code": "141"
+  },
+  {
+    "stateCode": "10",
+    "stateName": "BIHAR",
+    "districtCode": "196",
+    "name": "GAYA",
+    "census2011Code": "236"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "145",
+    "name": "GHAZIABAD",
+    "census2011Code": "140"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "146",
+    "name": "GHAZIPUR",
+    "census2011Code": "195"
+  },
+  {
+    "stateCode": "24",
+    "stateName": "GUJARAT",
+    "districtCode": "675",
+    "name": "GIR SOMNATH",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "20",
+    "stateName": "JHARKHAND",
+    "districtCode": "329",
+    "name": "GIRIDIH",
+    "census2011Code": "349"
+  },
+  {
+    "stateCode": "18",
+    "stateName": "ASSAM",
+    "districtCode": "287",
+    "name": "GOALPARA",
+    "census2011Code": "302"
+  },
+  {
+    "stateCode": "20",
+    "stateName": "JHARKHAND",
+    "districtCode": "330",
+    "name": "GODDA",
+    "census2011Code": "351"
+  },
+  {
+    "stateCode": "18",
+    "stateName": "ASSAM",
+    "districtCode": "288",
+    "name": "GOLAGHAT",
+    "census2011Code": "313"
+  },
+  {
+    "stateCode": "16",
+    "stateName": "TRIPURA",
+    "districtCode": "654",
+    "name": "Gomati",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "147",
+    "name": "GONDA",
+    "census2011Code": "183"
+  },
+  {
+    "stateCode": "27",
+    "stateName": "MAHARASHTRA",
+    "districtCode": "476",
+    "name": "GONDIA",
+    "census2011Code": "507"
+  },
+  {
+    "stateCode": "10",
+    "stateName": "BIHAR",
+    "districtCode": "197",
+    "name": "GOPALGANJ",
+    "census2011Code": "217"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "148",
+    "name": "GORAKHPUR",
+    "census2011Code": "188"
+  },
+  {
+    "stateCode": "20",
+    "stateName": "JHARKHAND",
+    "districtCode": "331",
+    "name": "GUMLA",
+    "census2011Code": "366"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "406",
+    "name": "GUNA",
+    "census2011Code": "458"
+  },
+  {
+    "stateCode": "28",
+    "stateName": "ANDHRA PRADESH",
+    "districtCode": "506",
+    "name": "GUNTUR",
+    "census2011Code": "548"
+  },
+  {
+    "stateCode": "3",
+    "stateName": "PUNJAB",
+    "districtCode": "32",
+    "name": "GURDASPUR",
+    "census2011Code": "35"
+  },
+  {
+    "stateCode": "6",
+    "stateName": "HARYANA",
+    "districtCode": "62",
+    "name": "GURUGRAM",
+    "census2011Code": "86"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "407",
+    "name": "GWALIOR",
+    "census2011Code": "421"
+  },
+  {
+    "stateCode": "11",
+    "stateName": "SIKKIM",
+    "districtCode": "228",
+    "name": "Gyalshing",
+    "census2011Code": "242"
+  },
+  {
+    "stateCode": "18",
+    "stateName": "ASSAM",
+    "districtCode": "289",
+    "name": "HAILAKANDI",
+    "census2011Code": "318"
+  },
+  {
+    "stateCode": "2",
+    "stateName": "HIMACHAL PRADESH",
+    "districtCode": "17",
+    "name": "HAMIRPUR",
+    "census2011Code": "28"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "149",
+    "name": "HAMIRPUR",
+    "census2011Code": "168"
+  },
+  {
+    "stateCode": "36",
+    "stateName": "TELANGANA",
+    "districtCode": "686",
+    "name": "HANUMAKONDA",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "8",
+    "stateName": "RAJASTHAN",
+    "districtCode": "101",
+    "name": "HANUMANGARH",
+    "census2011Code": "100"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "661",
+    "name": "HAPUR",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "408",
+    "name": "HARDA",
+    "census2011Code": "448"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "150",
+    "name": "HARDOI",
+    "census2011Code": "155"
+  },
+  {
+    "stateCode": "5",
+    "stateName": "UTTARAKHAND",
+    "districtCode": "50",
+    "name": "HARIDWAR",
+    "census2011Code": "68"
+  },
+  {
+    "stateCode": "29",
+    "stateName": "KARNATAKA",
+    "districtCode": "539",
+    "name": "HASSAN",
+    "census2011Code": "574"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "163",
+    "name": "HATHRAS",
+    "census2011Code": "144"
+  },
+  {
+    "stateCode": "29",
+    "stateName": "KARNATAKA",
+    "districtCode": "540",
+    "name": "HAVERI",
+    "census2011Code": "564"
+  },
+  {
+    "stateCode": "20",
+    "stateName": "JHARKHAND",
+    "districtCode": "332",
+    "name": "HAZARIBAGH",
+    "census2011Code": "360"
+  },
+  {
+    "stateCode": "27",
+    "stateName": "MAHARASHTRA",
+    "districtCode": "477",
+    "name": "HINGOLI",
+    "census2011Code": "512"
+  },
+  {
+    "stateCode": "6",
+    "stateName": "HARYANA",
+    "districtCode": "63",
+    "name": "HISAR",
+    "census2011Code": "80"
+  },
+  {
+    "stateCode": "15",
+    "stateName": "MIZORAM",
+    "districtCode": "726",
+    "name": "Hnahthial",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "18",
+    "stateName": "ASSAM",
+    "districtCode": "709",
+    "name": "HOJAI",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "19",
+    "stateName": "WEST BENGAL",
+    "districtCode": "312",
+    "name": "HOOGHLY",
+    "census2011Code": "338"
+  },
+  {
+    "stateCode": "3",
+    "stateName": "PUNJAB",
+    "districtCode": "33",
+    "name": "HOSHIARPUR",
+    "census2011Code": "38"
+  },
+  {
+    "stateCode": "19",
+    "stateName": "WEST BENGAL",
+    "districtCode": "313",
+    "name": "HOWRAH",
+    "census2011Code": "341"
+  },
+  {
+    "stateCode": "36",
+    "stateName": "TELANGANA",
+    "districtCode": "507",
+    "name": "HYDERABAD",
+    "census2011Code": "536"
+  },
+  {
+    "stateCode": "32",
+    "stateName": "KERALA",
+    "districtCode": "556",
+    "name": "IDUKKI",
+    "census2011Code": "596"
+  },
+  {
+    "stateCode": "14",
+    "stateName": "MANIPUR",
+    "districtCode": "255",
+    "name": "IMPHAL EAST",
+    "census2011Code": "278"
+  },
+  {
+    "stateCode": "14",
+    "stateName": "MANIPUR",
+    "districtCode": "256",
+    "name": "IMPHAL WEST",
+    "census2011Code": "277"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "410",
+    "name": "INDORE",
+    "census2011Code": "439"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "411",
+    "name": "JABALPUR",
+    "census2011Code": "451"
+  },
+  {
+    "stateCode": "21",
+    "stateName": "ODISHA",
+    "districtCode": "355",
+    "name": "JAGATSINGHAPUR",
+    "census2011Code": "380"
+  },
+  {
+    "stateCode": "36",
+    "stateName": "TELANGANA",
+    "districtCode": "681",
+    "name": "Jagitial",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "8",
+    "stateName": "RAJASTHAN",
+    "districtCode": "102",
+    "name": "JAIPUR",
+    "census2011Code": "110"
+  },
+  {
+    "stateCode": "8",
+    "stateName": "RAJASTHAN",
+    "districtCode": "103",
+    "name": "JAISALMER",
+    "census2011Code": "114"
+  },
+  {
+    "stateCode": "21",
+    "stateName": "ODISHA",
+    "districtCode": "356",
+    "name": "JAJAPUR",
+    "census2011Code": "382"
+  },
+  {
+    "stateCode": "3",
+    "stateName": "PUNJAB",
+    "districtCode": "34",
+    "name": "JALANDHAR",
+    "census2011Code": "37"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "151",
+    "name": "JALAUN",
+    "census2011Code": "165"
+  },
+  {
+    "stateCode": "27",
+    "stateName": "MAHARASHTRA",
+    "districtCode": "478",
+    "name": "JALGAON",
+    "census2011Code": "499"
+  },
+  {
+    "stateCode": "27",
+    "stateName": "MAHARASHTRA",
+    "districtCode": "479",
+    "name": "JALNA",
+    "census2011Code": "514"
+  },
+  {
+    "stateCode": "8",
+    "stateName": "RAJASTHAN",
+    "districtCode": "104",
+    "name": "JALORE",
+    "census2011Code": "116"
+  },
+  {
+    "stateCode": "19",
+    "stateName": "WEST BENGAL",
+    "districtCode": "314",
+    "name": "JALPAIGURI",
+    "census2011Code": "328"
+  },
+  {
+    "stateCode": "1",
+    "stateName": "JAMMU AND KASHMIR",
+    "districtCode": "5",
+    "name": "JAMMU",
+    "census2011Code": "21"
+  },
+  {
+    "stateCode": "24",
+    "stateName": "GUJARAT",
+    "districtCode": "447",
+    "name": "JAMNAGAR",
+    "census2011Code": "477"
+  },
+  {
+    "stateCode": "20",
+    "stateName": "JHARKHAND",
+    "districtCode": "333",
+    "name": "JAMTARA",
+    "census2011Code": "363"
+  },
+  {
+    "stateCode": "10",
+    "stateName": "BIHAR",
+    "districtCode": "198",
+    "name": "JAMUI",
+    "census2011Code": "238"
+  },
+  {
+    "stateCode": "36",
+    "stateName": "TELANGANA",
+    "districtCode": "689",
+    "name": "JANGOAN",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "22",
+    "stateName": "CHHATTISGARH",
+    "districtCode": "379",
+    "name": "JANJGIR-CHAMPA",
+    "census2011Code": "405"
+  },
+  {
+    "stateCode": "22",
+    "stateName": "CHHATTISGARH",
+    "districtCode": "380",
+    "name": "JASHPUR",
+    "census2011Code": "402"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "152",
+    "name": "JAUNPUR",
+    "census2011Code": "194"
+  },
+  {
+    "stateCode": "36",
+    "stateName": "TELANGANA",
+    "districtCode": "687",
+    "name": "JAYASHANKAR BHUPALAPALLY",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "10",
+    "stateName": "BIHAR",
+    "districtCode": "199",
+    "name": "JEHANABAD",
+    "census2011Code": "239"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "412",
+    "name": "JHABUA",
+    "census2011Code": "464"
+  },
+  {
+    "stateCode": "6",
+    "stateName": "HARYANA",
+    "districtCode": "64",
+    "name": "JHAJJAR",
+    "census2011Code": "83"
+  },
+  {
+    "stateCode": "8",
+    "stateName": "RAJASTHAN",
+    "districtCode": "105",
+    "name": "JHALAWAR",
+    "census2011Code": "129"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "153",
+    "name": "JHANSI",
+    "census2011Code": "166"
+  },
+  {
+    "stateCode": "19",
+    "stateName": "WEST BENGAL",
+    "districtCode": "703",
+    "name": "Jhargram",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "21",
+    "stateName": "ODISHA",
+    "districtCode": "357",
+    "name": "JHARSUGUDA",
+    "census2011Code": "371"
+  },
+  {
+    "stateCode": "8",
+    "stateName": "RAJASTHAN",
+    "districtCode": "106",
+    "name": "JHUNJHUNU",
+    "census2011Code": "103"
+  },
+  {
+    "stateCode": "6",
+    "stateName": "HARYANA",
+    "districtCode": "65",
+    "name": "JIND",
+    "census2011Code": "77"
+  },
+  {
+    "stateCode": "14",
+    "stateName": "MANIPUR",
+    "districtCode": "713",
+    "name": "JIRIBAM",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "8",
+    "stateName": "RAJASTHAN",
+    "districtCode": "107",
+    "name": "JODHPUR",
+    "census2011Code": "113"
+  },
+  {
+    "stateCode": "36",
+    "stateName": "TELANGANA",
+    "districtCode": "695",
+    "name": "JOGULAMBA GADWAL",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "18",
+    "stateName": "ASSAM",
+    "districtCode": "290",
+    "name": "JORHAT",
+    "census2011Code": "312"
+  },
+  {
+    "stateCode": "24",
+    "stateName": "GUJARAT",
+    "districtCode": "448",
+    "name": "JUNAGADH",
+    "census2011Code": "479"
+  },
+  {
+    "stateCode": "22",
+    "stateName": "CHHATTISGARH",
+    "districtCode": "382",
+    "name": "KABIRDHAM",
+    "census2011Code": "407"
+  },
+  {
+    "stateCode": "24",
+    "stateName": "GUJARAT",
+    "districtCode": "449",
+    "name": "KACHCHH",
+    "census2011Code": "468"
+  },
+  {
+    "stateCode": "10",
+    "stateName": "BIHAR",
+    "districtCode": "200",
+    "name": "KAIMUR (BHABUA)",
+    "census2011Code": "233"
+  },
+  {
+    "stateCode": "6",
+    "stateName": "HARYANA",
+    "districtCode": "66",
+    "name": "KAITHAL",
+    "census2011Code": "73"
+  },
+  {
+    "stateCode": "14",
+    "stateName": "MANIPUR",
+    "districtCode": "711",
+    "name": "KAKCHING",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "28",
+    "stateName": "ANDHRA PRADESH",
+    "districtCode": "746",
+    "name": "Kakinada",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "29",
+    "stateName": "KARNATAKA",
+    "districtCode": "538",
+    "name": "KALABURAGI",
+    "census2011Code": "579"
+  },
+  {
+    "stateCode": "21",
+    "stateName": "ODISHA",
+    "districtCode": "358",
+    "name": "KALAHANDI",
+    "census2011Code": "395"
+  },
+  {
+    "stateCode": "19",
+    "stateName": "WEST BENGAL",
+    "districtCode": "702",
+    "name": "KALIMPONG",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "33",
+    "stateName": "TAMIL NADU",
+    "districtCode": "729",
+    "name": "KALLAKURICHI",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "36",
+    "stateName": "TELANGANA",
+    "districtCode": "685",
+    "name": "KAMAREDDY",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "14",
+    "stateName": "MANIPUR",
+    "districtCode": "717",
+    "name": "KAMJONG",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "12",
+    "stateName": "ARUNACHAL PRADESH",
+    "districtCode": "718",
+    "name": "KAMLE",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "18",
+    "stateName": "ASSAM",
+    "districtCode": "291",
+    "name": "KAMRUP",
+    "census2011Code": "321"
+  },
+  {
+    "stateCode": "18",
+    "stateName": "ASSAM",
+    "districtCode": "618",
+    "name": "KAMRUP METRO",
+    "census2011Code": "322"
+  },
+  {
+    "stateCode": "33",
+    "stateName": "TAMIL NADU",
+    "districtCode": "574",
+    "name": "KANCHIPURAM",
+    "census2011Code": "604"
+  },
+  {
+    "stateCode": "21",
+    "stateName": "ODISHA",
+    "districtCode": "359",
+    "name": "KANDHAMAL",
+    "census2011Code": "390"
+  },
+  {
+    "stateCode": "14",
+    "stateName": "MANIPUR",
+    "districtCode": "712",
+    "name": "KANGPOKPI",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "2",
+    "stateName": "HIMACHAL PRADESH",
+    "districtCode": "18",
+    "name": "KANGRA",
+    "census2011Code": "24"
+  },
+  {
+    "stateCode": "22",
+    "stateName": "CHHATTISGARH",
+    "districtCode": "381",
+    "name": "KANKER",
+    "census2011Code": "413"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "155",
+    "name": "KANNAUJ",
+    "census2011Code": "160"
+  },
+  {
+    "stateCode": "33",
+    "stateName": "TAMIL NADU",
+    "districtCode": "575",
+    "name": "KANNIYAKUMARI",
+    "census2011Code": "629"
+  },
+  {
+    "stateCode": "32",
+    "stateName": "KERALA",
+    "districtCode": "557",
+    "name": "KANNUR",
+    "census2011Code": "589"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "156",
+    "name": "KANPUR DEHAT",
+    "census2011Code": "163"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "157",
+    "name": "KANPUR NAGAR",
+    "census2011Code": "164"
+  },
+  {
+    "stateCode": "3",
+    "stateName": "PUNJAB",
+    "districtCode": "35",
+    "name": "KAPURTHALA",
+    "census2011Code": "36"
+  },
+  {
+    "stateCode": "34",
+    "stateName": "PUDUCHERRY",
+    "districtCode": "598",
+    "name": "KARAIKAL",
+    "census2011Code": "637"
+  },
+  {
+    "stateCode": "8",
+    "stateName": "RAJASTHAN",
+    "districtCode": "108",
+    "name": "KARAULI",
+    "census2011Code": "107"
+  },
+  {
+    "stateCode": "18",
+    "stateName": "ASSAM",
+    "districtCode": "292",
+    "name": "KARBI ANGLONG",
+    "census2011Code": "314"
+  },
+  {
+    "stateCode": "37",
+    "stateName": "LADAKH",
+    "districtCode": "6",
+    "name": "KARGIL",
+    "census2011Code": "4"
+  },
+  {
+    "stateCode": "18",
+    "stateName": "ASSAM",
+    "districtCode": "293",
+    "name": "KARIMGANJ",
+    "census2011Code": "317"
+  },
+  {
+    "stateCode": "36",
+    "stateName": "TELANGANA",
+    "districtCode": "508",
+    "name": "KARIMNAGAR",
+    "census2011Code": "534"
+  },
+  {
+    "stateCode": "6",
+    "stateName": "HARYANA",
+    "districtCode": "67",
+    "name": "KARNAL",
+    "census2011Code": "74"
+  },
+  {
+    "stateCode": "33",
+    "stateName": "TAMIL NADU",
+    "districtCode": "576",
+    "name": "KARUR",
+    "census2011Code": "613"
+  },
+  {
+    "stateCode": "32",
+    "stateName": "KERALA",
+    "districtCode": "558",
+    "name": "KASARAGOD",
+    "census2011Code": "588"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "633",
+    "name": "Kasganj",
+    "census2011Code": "202"
+  },
+  {
+    "stateCode": "1",
+    "stateName": "JAMMU AND KASHMIR",
+    "districtCode": "7",
+    "name": "KATHUA",
+    "census2011Code": "7"
+  },
+  {
+    "stateCode": "10",
+    "stateName": "BIHAR",
+    "districtCode": "201",
+    "name": "KATIHAR",
+    "census2011Code": "212"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "413",
+    "name": "KATNI",
+    "census2011Code": "450"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "158",
+    "name": "KAUSHAMBI",
+    "census2011Code": "174"
+  },
+  {
+    "stateCode": "21",
+    "stateName": "ODISHA",
+    "districtCode": "360",
+    "name": "KENDRAPARA",
+    "census2011Code": "379"
+  },
+  {
+    "stateCode": "21",
+    "stateName": "ODISHA",
+    "districtCode": "361",
+    "name": "KENDUJHAR",
+    "census2011Code": "375"
+  },
+  {
+    "stateCode": "10",
+    "stateName": "BIHAR",
+    "districtCode": "202",
+    "name": "KHAGARIA",
+    "census2011Code": "223"
+  },
+  {
+    "stateCode": "22",
+    "stateName": "CHHATTISGARH",
+    "districtCode": "759",
+    "name": "KHAIRGARH CHHUIKHADAN GANDAI",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "36",
+    "stateName": "TELANGANA",
+    "districtCode": "509",
+    "name": "KHAMMAM",
+    "census2011Code": "541"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "414",
+    "name": "KHARGONE",
+    "census2011Code": "440"
+  },
+  {
+    "stateCode": "15",
+    "stateName": "MIZORAM",
+    "districtCode": "728",
+    "name": "KHAWZAWL",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "24",
+    "stateName": "GUJARAT",
+    "districtCode": "450",
+    "name": "KHEDA",
+    "census2011Code": "483"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "159",
+    "name": "KHERI",
+    "census2011Code": "153"
+  },
+  {
+    "stateCode": "21",
+    "stateName": "ODISHA",
+    "districtCode": "362",
+    "name": "KHORDHA",
+    "census2011Code": "386"
+  },
+  {
+    "stateCode": "16",
+    "stateName": "TRIPURA",
+    "districtCode": "652",
+    "name": "Khowai",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "20",
+    "stateName": "JHARKHAND",
+    "districtCode": "606",
+    "name": "KHUNTI",
+    "census2011Code": "365"
+  },
+  {
+    "stateCode": "2",
+    "stateName": "HIMACHAL PRADESH",
+    "districtCode": "19",
+    "name": "KINNAUR",
+    "census2011Code": "34"
+  },
+  {
+    "stateCode": "13",
+    "stateName": "NAGALAND",
+    "districtCode": "614",
+    "name": "KIPHIRE",
+    "census2011Code": "269"
+  },
+  {
+    "stateCode": "10",
+    "stateName": "BIHAR",
+    "districtCode": "203",
+    "name": "KISHANGANJ",
+    "census2011Code": "210"
+  },
+  {
+    "stateCode": "1",
+    "stateName": "JAMMU AND KASHMIR",
+    "districtCode": "620",
+    "name": "KISHTWAR",
+    "census2011Code": "18"
+  },
+  {
+    "stateCode": "29",
+    "stateName": "KARNATAKA",
+    "districtCode": "541",
+    "name": "KODAGU",
+    "census2011Code": "576"
+  },
+  {
+    "stateCode": "20",
+    "stateName": "JHARKHAND",
+    "districtCode": "334",
+    "name": "KODERMA",
+    "census2011Code": "348"
+  },
+  {
+    "stateCode": "13",
+    "stateName": "NAGALAND",
+    "districtCode": "245",
+    "name": "KOHIMA",
+    "census2011Code": "270"
+  },
+  {
+    "stateCode": "18",
+    "stateName": "ASSAM",
+    "districtCode": "294",
+    "name": "KOKRAJHAR",
+    "census2011Code": "300"
+  },
+  {
+    "stateCode": "29",
+    "stateName": "KARNATAKA",
+    "districtCode": "542",
+    "name": "KOLAR",
+    "census2011Code": "581"
+  },
+  {
+    "stateCode": "15",
+    "stateName": "MIZORAM",
+    "districtCode": "263",
+    "name": "KOLASIB",
+    "census2011Code": "282"
+  },
+  {
+    "stateCode": "27",
+    "stateName": "MAHARASHTRA",
+    "districtCode": "480",
+    "name": "KOLHAPUR",
+    "census2011Code": "530"
+  },
+  {
+    "stateCode": "19",
+    "stateName": "WEST BENGAL",
+    "districtCode": "315",
+    "name": "KOLKATA",
+    "census2011Code": "342"
+  },
+  {
+    "stateCode": "32",
+    "stateName": "KERALA",
+    "districtCode": "559",
+    "name": "KOLLAM",
+    "census2011Code": "600"
+  },
+  {
+    "stateCode": "28",
+    "stateName": "ANDHRA PRADESH",
+    "districtCode": "747",
+    "name": "Konaseema",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "22",
+    "stateName": "CHHATTISGARH",
+    "districtCode": "643",
+    "name": "KONDAGAON",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "29",
+    "stateName": "KARNATAKA",
+    "districtCode": "543",
+    "name": "KOPPAL",
+    "census2011Code": "560"
+  },
+  {
+    "stateCode": "21",
+    "stateName": "ODISHA",
+    "districtCode": "363",
+    "name": "KORAPUT",
+    "census2011Code": "398"
+  },
+  {
+    "stateCode": "22",
+    "stateName": "CHHATTISGARH",
+    "districtCode": "383",
+    "name": "KORBA",
+    "census2011Code": "404"
+  },
+  {
+    "stateCode": "22",
+    "stateName": "CHHATTISGARH",
+    "districtCode": "384",
+    "name": "KOREA",
+    "census2011Code": "400"
+  },
+  {
+    "stateCode": "8",
+    "stateName": "RAJASTHAN",
+    "districtCode": "109",
+    "name": "KOTA",
+    "census2011Code": "127"
+  },
+  {
+    "stateCode": "32",
+    "stateName": "KERALA",
+    "districtCode": "560",
+    "name": "KOTTAYAM",
+    "census2011Code": "597"
+  },
+  {
+    "stateCode": "32",
+    "stateName": "KERALA",
+    "districtCode": "561",
+    "name": "KOZHIKODE",
+    "census2011Code": "591"
+  },
+  {
+    "stateCode": "12",
+    "stateName": "ARUNACHAL PRADESH",
+    "districtCode": "677",
+    "name": "KRA DAADI",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "28",
+    "stateName": "ANDHRA PRADESH",
+    "districtCode": "510",
+    "name": "KRISHNA",
+    "census2011Code": "547"
+  },
+  {
+    "stateCode": "33",
+    "stateName": "TAMIL NADU",
+    "districtCode": "577",
+    "name": "KRISHNAGIRI",
+    "census2011Code": "631"
+  },
+  {
+    "stateCode": "1",
+    "stateName": "JAMMU AND KASHMIR",
+    "districtCode": "622",
+    "name": "KULGAM",
+    "census2011Code": "15"
+  },
+  {
+    "stateCode": "2",
+    "stateName": "HIMACHAL PRADESH",
+    "districtCode": "20",
+    "name": "KULLU",
+    "census2011Code": "26"
+  },
+  {
+    "stateCode": "36",
+    "stateName": "TELANGANA",
+    "districtCode": "699",
+    "name": "KUMURAM BHEEM ASIFABAD",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "1",
+    "stateName": "JAMMU AND KASHMIR",
+    "districtCode": "8",
+    "name": "KUPWARA",
+    "census2011Code": "1"
+  },
+  {
+    "stateCode": "28",
+    "stateName": "ANDHRA PRADESH",
+    "districtCode": "511",
+    "name": "KURNOOL",
+    "census2011Code": "552"
+  },
+  {
+    "stateCode": "6",
+    "stateName": "HARYANA",
+    "districtCode": "68",
+    "name": "KURUKSHETRA",
+    "census2011Code": "72"
+  },
+  {
+    "stateCode": "12",
+    "stateName": "ARUNACHAL PRADESH",
+    "districtCode": "233",
+    "name": "KURUNG KUMEY",
+    "census2011Code": "256"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "160",
+    "name": "KUSHI NAGAR",
+    "census2011Code": "189"
+  },
+  {
+    "stateCode": "2",
+    "stateName": "HIMACHAL PRADESH",
+    "districtCode": "21",
+    "name": "LAHUL AND SPITI",
+    "census2011Code": "25"
+  },
+  {
+    "stateCode": "18",
+    "stateName": "ASSAM",
+    "districtCode": "295",
+    "name": "LAKHIMPUR",
+    "census2011Code": "307"
+  },
+  {
+    "stateCode": "10",
+    "stateName": "BIHAR",
+    "districtCode": "204",
+    "name": "LAKHISARAI",
+    "census2011Code": "227"
+  },
+  {
+    "stateCode": "31",
+    "stateName": "LAKSHADWEEP",
+    "districtCode": "553",
+    "name": "LAKSHADWEEP DISTRICT",
+    "census2011Code": "587"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "161",
+    "name": "LALITPUR",
+    "census2011Code": "167"
+  },
+  {
+    "stateCode": "20",
+    "stateName": "JHARKHAND",
+    "districtCode": "335",
+    "name": "LATEHAR",
+    "census2011Code": "359"
+  },
+  {
+    "stateCode": "27",
+    "stateName": "MAHARASHTRA",
+    "districtCode": "481",
+    "name": "LATUR",
+    "census2011Code": "524"
+  },
+  {
+    "stateCode": "15",
+    "stateName": "MIZORAM",
+    "districtCode": "264",
+    "name": "LAWNGTLAI",
+    "census2011Code": "287"
+  },
+  {
+    "stateCode": "37",
+    "stateName": "LADAKH",
+    "districtCode": "9",
+    "name": "LEH LADAKH",
+    "census2011Code": "3"
+  },
+  {
+    "stateCode": "12",
+    "stateName": "ARUNACHAL PRADESH",
+    "districtCode": "724",
+    "name": "LEPARADA",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "20",
+    "stateName": "JHARKHAND",
+    "districtCode": "336",
+    "name": "LOHARDAGA",
+    "census2011Code": "356"
+  },
+  {
+    "stateCode": "12",
+    "stateName": "ARUNACHAL PRADESH",
+    "districtCode": "234",
+    "name": "LOHIT",
+    "census2011Code": "259"
+  },
+  {
+    "stateCode": "12",
+    "stateName": "ARUNACHAL PRADESH",
+    "districtCode": "666",
+    "name": "LONGDING",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "13",
+    "stateName": "NAGALAND",
+    "districtCode": "615",
+    "name": "LONGLENG",
+    "census2011Code": "268"
+  },
+  {
+    "stateCode": "12",
+    "stateName": "ARUNACHAL PRADESH",
+    "districtCode": "235",
+    "name": "LOWER DIBANG VALLEY",
+    "census2011Code": "258"
+  },
+  {
+    "stateCode": "12",
+    "stateName": "ARUNACHAL PRADESH",
+    "districtCode": "719",
+    "name": "LOWER SIANG",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "12",
+    "stateName": "ARUNACHAL PRADESH",
+    "districtCode": "236",
+    "name": "LOWER SUBANSIRI",
+    "census2011Code": "255"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "162",
+    "name": "LUCKNOW",
+    "census2011Code": "157"
+  },
+  {
+    "stateCode": "3",
+    "stateName": "PUNJAB",
+    "districtCode": "36",
+    "name": "LUDHIANA",
+    "census2011Code": "41"
+  },
+  {
+    "stateCode": "15",
+    "stateName": "MIZORAM",
+    "districtCode": "265",
+    "name": "LUNGLEI",
+    "census2011Code": "286"
+  },
+  {
+    "stateCode": "10",
+    "stateName": "BIHAR",
+    "districtCode": "205",
+    "name": "MADHEPURA",
+    "census2011Code": "213"
+  },
+  {
+    "stateCode": "10",
+    "stateName": "BIHAR",
+    "districtCode": "206",
+    "name": "MADHUBANI",
+    "census2011Code": "207"
+  },
+  {
+    "stateCode": "33",
+    "stateName": "TAMIL NADU",
+    "districtCode": "578",
+    "name": "MADURAI",
+    "census2011Code": "623"
+  },
+  {
+    "stateCode": "36",
+    "stateName": "TELANGANA",
+    "districtCode": "688",
+    "name": "MAHABUBABAD",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "36",
+    "stateName": "TELANGANA",
+    "districtCode": "512",
+    "name": "MAHABUBNAGAR",
+    "census2011Code": "538"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "164",
+    "name": "MAHARAJGANJ",
+    "census2011Code": "187"
+  },
+  {
+    "stateCode": "22",
+    "stateName": "CHHATTISGARH",
+    "districtCode": "385",
+    "name": "MAHASAMUND",
+    "census2011Code": "411"
+  },
+  {
+    "stateCode": "34",
+    "stateName": "PUDUCHERRY",
+    "districtCode": "599",
+    "name": "MAHE",
+    "census2011Code": "636"
+  },
+  {
+    "stateCode": "6",
+    "stateName": "HARYANA",
+    "districtCode": "69",
+    "name": "MAHENDRAGARH",
+    "census2011Code": "84"
+  },
+  {
+    "stateCode": "24",
+    "stateName": "GUJARAT",
+    "districtCode": "451",
+    "name": "MAHESANA",
+    "census2011Code": "471"
+  },
+  {
+    "stateCode": "24",
+    "stateName": "GUJARAT",
+    "districtCode": "669",
+    "name": "Mahisagar",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "165",
+    "name": "MAHOBA",
+    "census2011Code": "169"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "166",
+    "name": "MAINPURI",
+    "census2011Code": "148"
+  },
+  {
+    "stateCode": "18",
+    "stateName": "ASSAM",
+    "districtCode": "706",
+    "name": "MAJULI",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "32",
+    "stateName": "KERALA",
+    "districtCode": "562",
+    "name": "MALAPPURAM",
+    "census2011Code": "592"
+  },
+  {
+    "stateCode": "19",
+    "stateName": "WEST BENGAL",
+    "districtCode": "316",
+    "name": "MALDAH",
+    "census2011Code": "332"
+  },
+  {
+    "stateCode": "3",
+    "stateName": "PUNJAB",
+    "districtCode": "737",
+    "name": "MALERKOTLA",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "21",
+    "stateName": "ODISHA",
+    "districtCode": "364",
+    "name": "MALKANGIRI",
+    "census2011Code": "399"
+  },
+  {
+    "stateCode": "15",
+    "stateName": "MIZORAM",
+    "districtCode": "266",
+    "name": "MAMIT",
+    "census2011Code": "281"
+  },
+  {
+    "stateCode": "36",
+    "stateName": "TELANGANA",
+    "districtCode": "684",
+    "name": "MANCHERIAL",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "2",
+    "stateName": "HIMACHAL PRADESH",
+    "districtCode": "22",
+    "name": "MANDI",
+    "census2011Code": "27"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "415",
+    "name": "MANDLA",
+    "census2011Code": "454"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "416",
+    "name": "MANDSAUR",
+    "census2011Code": "433"
+  },
+  {
+    "stateCode": "29",
+    "stateName": "KARNATAKA",
+    "districtCode": "544",
+    "name": "MANDYA",
+    "census2011Code": "573"
+  },
+  {
+    "stateCode": "22",
+    "stateName": "CHHATTISGARH",
+    "districtCode": "760",
+    "name": "MANENDRAGARH CHIRIMIRI BHARATPUR",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "11",
+    "stateName": "SIKKIM",
+    "districtCode": "226",
+    "name": "Mangan",
+    "census2011Code": "241"
+  },
+  {
+    "stateCode": "3",
+    "stateName": "PUNJAB",
+    "districtCode": "37",
+    "name": "MANSA",
+    "census2011Code": "47"
+  },
+  {
+    "stateCode": "18",
+    "stateName": "ASSAM",
+    "districtCode": "296",
+    "name": "MARIGAON",
+    "census2011Code": "304"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "167",
+    "name": "MATHURA",
+    "census2011Code": "145"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "168",
+    "name": "MAU",
+    "census2011Code": "192"
+  },
+  {
+    "stateCode": "33",
+    "stateName": "TAMIL NADU",
+    "districtCode": "735",
+    "name": "Mayiladuthurai",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "21",
+    "stateName": "ODISHA",
+    "districtCode": "365",
+    "name": "MAYURBHANJ",
+    "census2011Code": "376"
+  },
+  {
+    "stateCode": "36",
+    "stateName": "TELANGANA",
+    "districtCode": "513",
+    "name": "MEDAK",
+    "census2011Code": "535"
+  },
+  {
+    "stateCode": "36",
+    "stateName": "TELANGANA",
+    "districtCode": "700",
+    "name": "MEDCHAL MALKAJGIRI",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "19",
+    "stateName": "WEST BENGAL",
+    "districtCode": "317",
+    "name": "MEDINIPUR EAST",
+    "census2011Code": "345"
+  },
+  {
+    "stateCode": "19",
+    "stateName": "WEST BENGAL",
+    "districtCode": "318",
+    "name": "MEDINIPUR WEST",
+    "census2011Code": "344"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "169",
+    "name": "MEERUT",
+    "census2011Code": "138"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "170",
+    "name": "MIRZAPUR",
+    "census2011Code": "199"
+  },
+  {
+    "stateCode": "3",
+    "stateName": "PUNJAB",
+    "districtCode": "38",
+    "name": "MOGA",
+    "census2011Code": "42"
+  },
+  {
+    "stateCode": "22",
+    "stateName": "CHHATTISGARH",
+    "districtCode": "761",
+    "name": "MOHLA MANPUR AMBAGARH CHOUKI",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "13",
+    "stateName": "NAGALAND",
+    "districtCode": "246",
+    "name": "MOKOKCHUNG",
+    "census2011Code": "262"
+  },
+  {
+    "stateCode": "13",
+    "stateName": "NAGALAND",
+    "districtCode": "247",
+    "name": "MON",
+    "census2011Code": "261"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "171",
+    "name": "MORADABAD",
+    "census2011Code": "135"
+  },
+  {
+    "stateCode": "24",
+    "stateName": "GUJARAT",
+    "districtCode": "673",
+    "name": "MORBI",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "417",
+    "name": "MORENA",
+    "census2011Code": "419"
+  },
+  {
+    "stateCode": "36",
+    "stateName": "TELANGANA",
+    "districtCode": "720",
+    "name": "Mulugu",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "27",
+    "stateName": "MAHARASHTRA",
+    "districtCode": "482",
+    "name": "MUMBAI",
+    "census2011Code": "519"
+  },
+  {
+    "stateCode": "27",
+    "stateName": "MAHARASHTRA",
+    "districtCode": "483",
+    "name": "MUMBAI SUBURBAN",
+    "census2011Code": "518"
+  },
+  {
+    "stateCode": "22",
+    "stateName": "CHHATTISGARH",
+    "districtCode": "647",
+    "name": "MUNGELI",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "10",
+    "stateName": "BIHAR",
+    "districtCode": "207",
+    "name": "MUNGER",
+    "census2011Code": "226"
+  },
+  {
+    "stateCode": "19",
+    "stateName": "WEST BENGAL",
+    "districtCode": "319",
+    "name": "MURSHIDABAD",
+    "census2011Code": "333"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "172",
+    "name": "MUZAFFARNAGAR",
+    "census2011Code": "133"
+  },
+  {
+    "stateCode": "10",
+    "stateName": "BIHAR",
+    "districtCode": "208",
+    "name": "MUZAFFARPUR",
+    "census2011Code": "216"
+  },
+  {
+    "stateCode": "29",
+    "stateName": "KARNATAKA",
+    "districtCode": "545",
+    "name": "MYSURU",
+    "census2011Code": "577"
+  },
+  {
+    "stateCode": "21",
+    "stateName": "ODISHA",
+    "districtCode": "366",
+    "name": "NABARANGPUR",
+    "census2011Code": "397"
+  },
+  {
+    "stateCode": "19",
+    "stateName": "WEST BENGAL",
+    "districtCode": "320",
+    "name": "NADIA",
+    "census2011Code": "336"
+  },
+  {
+    "stateCode": "18",
+    "stateName": "ASSAM",
+    "districtCode": "297",
+    "name": "NAGAON",
+    "census2011Code": "305"
+  },
+  {
+    "stateCode": "33",
+    "stateName": "TAMIL NADU",
+    "districtCode": "579",
+    "name": "NAGAPATTINAM",
+    "census2011Code": "618"
+  },
+  {
+    "stateCode": "36",
+    "stateName": "TELANGANA",
+    "districtCode": "694",
+    "name": "NAGARKURNOOL",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "8",
+    "stateName": "RAJASTHAN",
+    "districtCode": "110",
+    "name": "NAGAUR",
+    "census2011Code": "112"
+  },
+  {
+    "stateCode": "27",
+    "stateName": "MAHARASHTRA",
+    "districtCode": "484",
+    "name": "NAGPUR",
+    "census2011Code": "505"
+  },
+  {
+    "stateCode": "5",
+    "stateName": "UTTARAKHAND",
+    "districtCode": "51",
+    "name": "NAINITAL",
+    "census2011Code": "66"
+  },
+  {
+    "stateCode": "10",
+    "stateName": "BIHAR",
+    "districtCode": "209",
+    "name": "NALANDA",
+    "census2011Code": "229"
+  },
+  {
+    "stateCode": "18",
+    "stateName": "ASSAM",
+    "districtCode": "298",
+    "name": "NALBARI",
+    "census2011Code": "323"
+  },
+  {
+    "stateCode": "36",
+    "stateName": "TELANGANA",
+    "districtCode": "514",
+    "name": "NALGONDA",
+    "census2011Code": "539"
+  },
+  {
+    "stateCode": "33",
+    "stateName": "TAMIL NADU",
+    "districtCode": "580",
+    "name": "NAMAKKAL",
+    "census2011Code": "609"
+  },
+  {
+    "stateCode": "11",
+    "stateName": "SIKKIM",
+    "districtCode": "227",
+    "name": "Namchi",
+    "census2011Code": "243"
+  },
+  {
+    "stateCode": "12",
+    "stateName": "ARUNACHAL PRADESH",
+    "districtCode": "678",
+    "name": "NAMSAI",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "27",
+    "stateName": "MAHARASHTRA",
+    "districtCode": "485",
+    "name": "NANDED",
+    "census2011Code": "511"
+  },
+  {
+    "stateCode": "27",
+    "stateName": "MAHARASHTRA",
+    "districtCode": "486",
+    "name": "NANDURBAR",
+    "census2011Code": "497"
+  },
+  {
+    "stateCode": "28",
+    "stateName": "ANDHRA PRADESH",
+    "districtCode": "755",
+    "name": "Nandyal",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "36",
+    "stateName": "TELANGANA",
+    "districtCode": "721",
+    "name": "Narayanpet",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "22",
+    "stateName": "CHHATTISGARH",
+    "districtCode": "637",
+    "name": "NARAYANPUR",
+    "census2011Code": "415"
+  },
+  {
+    "stateCode": "24",
+    "stateName": "GUJARAT",
+    "districtCode": "452",
+    "name": "NARMADA",
+    "census2011Code": "487"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "409",
+    "name": "NARMADAPURAM",
+    "census2011Code": "449"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "418",
+    "name": "NARSINGHPUR",
+    "census2011Code": "452"
+  },
+  {
+    "stateCode": "27",
+    "stateName": "MAHARASHTRA",
+    "districtCode": "487",
+    "name": "NASHIK",
+    "census2011Code": "516"
+  },
+  {
+    "stateCode": "24",
+    "stateName": "GUJARAT",
+    "districtCode": "453",
+    "name": "NAVSARI",
+    "census2011Code": "490"
+  },
+  {
+    "stateCode": "10",
+    "stateName": "BIHAR",
+    "districtCode": "210",
+    "name": "NAWADA",
+    "census2011Code": "237"
+  },
+  {
+    "stateCode": "21",
+    "stateName": "ODISHA",
+    "districtCode": "367",
+    "name": "NAYAGARH",
+    "census2011Code": "385"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "419",
+    "name": "NEEMUCH",
+    "census2011Code": "432"
+  },
+  {
+    "stateCode": "7",
+    "stateName": "DELHI",
+    "districtCode": "79",
+    "name": "NEW DELHI",
+    "census2011Code": "94"
+  },
+  {
+    "stateCode": "35",
+    "stateName": "ANDAMAN AND NICOBAR ISLANDS",
+    "districtCode": "603",
+    "name": "NICOBARS",
+    "census2011Code": "638"
+  },
+  {
+    "stateCode": "36",
+    "stateName": "TELANGANA",
+    "districtCode": "680",
+    "name": "Nirmal",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "722",
+    "name": "Niwari",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "36",
+    "stateName": "TELANGANA",
+    "districtCode": "516",
+    "name": "NIZAMABAD",
+    "census2011Code": "533"
+  },
+  {
+    "stateCode": "13",
+    "stateName": "NAGALAND",
+    "districtCode": "736",
+    "name": "Noklak",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "14",
+    "stateName": "MANIPUR",
+    "districtCode": "714",
+    "name": "NONEY",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "7",
+    "stateName": "DELHI",
+    "districtCode": "80",
+    "name": "NORTH",
+    "census2011Code": "91"
+  },
+  {
+    "stateCode": "35",
+    "stateName": "ANDAMAN AND NICOBAR ISLANDS",
+    "districtCode": "632",
+    "name": "NORTH AND MIDDLE ANDAMAN",
+    "census2011Code": "639"
+  },
+  {
+    "stateCode": "7",
+    "stateName": "DELHI",
+    "districtCode": "81",
+    "name": "NORTH EAST",
+    "census2011Code": "92"
+  },
+  {
+    "stateCode": "17",
+    "stateName": "MEGHALAYA",
+    "districtCode": "656",
+    "name": "NORTH GARO HILLS",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "30",
+    "stateName": "GOA",
+    "districtCode": "551",
+    "name": "NORTH GOA",
+    "census2011Code": "585"
+  },
+  {
+    "stateCode": "16",
+    "stateName": "TRIPURA",
+    "districtCode": "270",
+    "name": "North Tripura",
+    "census2011Code": "292"
+  },
+  {
+    "stateCode": "7",
+    "stateName": "DELHI",
+    "districtCode": "82",
+    "name": "NORTH WEST",
+    "census2011Code": "90"
+  },
+  {
+    "stateCode": "28",
+    "stateName": "ANDHRA PRADESH",
+    "districtCode": "749",
+    "name": "NTR",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "21",
+    "stateName": "ODISHA",
+    "districtCode": "368",
+    "name": "NUAPADA",
+    "census2011Code": "394"
+  },
+  {
+    "stateCode": "6",
+    "stateName": "HARYANA",
+    "districtCode": "604",
+    "name": "NUH",
+    "census2011Code": "87"
+  },
+  {
+    "stateCode": "27",
+    "stateName": "MAHARASHTRA",
+    "districtCode": "488",
+    "name": "OSMANABAD",
+    "census2011Code": "525"
+  },
+  {
+    "stateCode": "12",
+    "stateName": "ARUNACHAL PRADESH",
+    "districtCode": "723",
+    "name": "PAKKE KESSANG",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "20",
+    "stateName": "JHARKHAND",
+    "districtCode": "337",
+    "name": "PAKUR",
+    "census2011Code": "353"
+  },
+  {
+    "stateCode": "11",
+    "stateName": "SIKKIM",
+    "districtCode": "741",
+    "name": "Pakyong",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "32",
+    "stateName": "KERALA",
+    "districtCode": "563",
+    "name": "PALAKKAD",
+    "census2011Code": "593"
+  },
+  {
+    "stateCode": "20",
+    "stateName": "JHARKHAND",
+    "districtCode": "338",
+    "name": "PALAMU",
+    "census2011Code": "358"
+  },
+  {
+    "stateCode": "27",
+    "stateName": "MAHARASHTRA",
+    "districtCode": "665",
+    "name": "PALGHAR",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "8",
+    "stateName": "RAJASTHAN",
+    "districtCode": "111",
+    "name": "PALI",
+    "census2011Code": "118"
+  },
+  {
+    "stateCode": "28",
+    "stateName": "ANDHRA PRADESH",
+    "districtCode": "751",
+    "name": "Palnadu",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "6",
+    "stateName": "HARYANA",
+    "districtCode": "619",
+    "name": "PALWAL",
+    "census2011Code": "89"
+  },
+  {
+    "stateCode": "24",
+    "stateName": "GUJARAT",
+    "districtCode": "454",
+    "name": "PANCH MAHALS",
+    "census2011Code": "484"
+  },
+  {
+    "stateCode": "6",
+    "stateName": "HARYANA",
+    "districtCode": "70",
+    "name": "PANCHKULA",
+    "census2011Code": "69"
+  },
+  {
+    "stateCode": "6",
+    "stateName": "HARYANA",
+    "districtCode": "71",
+    "name": "PANIPAT",
+    "census2011Code": "75"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "420",
+    "name": "PANNA",
+    "census2011Code": "426"
+  },
+  {
+    "stateCode": "12",
+    "stateName": "ARUNACHAL PRADESH",
+    "districtCode": "237",
+    "name": "PAPUM PARE",
+    "census2011Code": "248"
+  },
+  {
+    "stateCode": "27",
+    "stateName": "MAHARASHTRA",
+    "districtCode": "489",
+    "name": "PARBHANI",
+    "census2011Code": "513"
+  },
+  {
+    "stateCode": "28",
+    "stateName": "ANDHRA PRADESH",
+    "districtCode": "743",
+    "name": "Parvathipuram Manyam",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "19",
+    "stateName": "WEST BENGAL",
+    "districtCode": "704",
+    "name": "PASCHIM BARDHAMAN",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "10",
+    "stateName": "BIHAR",
+    "districtCode": "211",
+    "name": "PASHCHIM CHAMPARAN",
+    "census2011Code": "203"
+  },
+  {
+    "stateCode": "24",
+    "stateName": "GUJARAT",
+    "districtCode": "455",
+    "name": "PATAN",
+    "census2011Code": "470"
+  },
+  {
+    "stateCode": "32",
+    "stateName": "KERALA",
+    "districtCode": "564",
+    "name": "PATHANAMTHITTA",
+    "census2011Code": "599"
+  },
+  {
+    "stateCode": "3",
+    "stateName": "PUNJAB",
+    "districtCode": "662",
+    "name": "PATHANKOT",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "3",
+    "stateName": "PUNJAB",
+    "districtCode": "41",
+    "name": "PATIALA",
+    "census2011Code": "48"
+  },
+  {
+    "stateCode": "10",
+    "stateName": "BIHAR",
+    "districtCode": "212",
+    "name": "PATNA",
+    "census2011Code": "230"
+  },
+  {
+    "stateCode": "5",
+    "stateName": "UTTARAKHAND",
+    "districtCode": "52",
+    "name": "PAURI GARHWAL",
+    "census2011Code": "61"
+  },
+  {
+    "stateCode": "36",
+    "stateName": "TELANGANA",
+    "districtCode": "682",
+    "name": "PEDDAPALLI",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "33",
+    "stateName": "TAMIL NADU",
+    "districtCode": "581",
+    "name": "PERAMBALUR",
+    "census2011Code": "615"
+  },
+  {
+    "stateCode": "13",
+    "stateName": "NAGALAND",
+    "districtCode": "613",
+    "name": "PEREN",
+    "census2011Code": "271"
+  },
+  {
+    "stateCode": "13",
+    "stateName": "NAGALAND",
+    "districtCode": "248",
+    "name": "PHEK",
+    "census2011Code": "266"
+  },
+  {
+    "stateCode": "14",
+    "stateName": "MANIPUR",
+    "districtCode": "715",
+    "name": "PHERZAWL",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "173",
+    "name": "PILIBHIT",
+    "census2011Code": "151"
+  },
+  {
+    "stateCode": "5",
+    "stateName": "UTTARAKHAND",
+    "districtCode": "53",
+    "name": "PITHORAGARH",
+    "census2011Code": "62"
+  },
+  {
+    "stateCode": "34",
+    "stateName": "PUDUCHERRY",
+    "districtCode": "600",
+    "name": "PONDICHERRY",
+    "census2011Code": "635"
+  },
+  {
+    "stateCode": "1",
+    "stateName": "JAMMU AND KASHMIR",
+    "districtCode": "10",
+    "name": "POONCH",
+    "census2011Code": "5"
+  },
+  {
+    "stateCode": "24",
+    "stateName": "GUJARAT",
+    "districtCode": "456",
+    "name": "PORBANDAR",
+    "census2011Code": "478"
+  },
+  {
+    "stateCode": "28",
+    "stateName": "ANDHRA PRADESH",
+    "districtCode": "517",
+    "name": "PRAKASAM",
+    "census2011Code": "549"
+  },
+  {
+    "stateCode": "8",
+    "stateName": "RAJASTHAN",
+    "districtCode": "629",
+    "name": "PRATAPGARH",
+    "census2011Code": "131"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "174",
+    "name": "PRATAPGARH",
+    "census2011Code": "173"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "120",
+    "name": "PRAYAGRAJ",
+    "census2011Code": "175"
+  },
+  {
+    "stateCode": "33",
+    "stateName": "TAMIL NADU",
+    "districtCode": "582",
+    "name": "PUDUKKOTTAI",
+    "census2011Code": "621"
+  },
+  {
+    "stateCode": "1",
+    "stateName": "JAMMU AND KASHMIR",
+    "districtCode": "11",
+    "name": "PULWAMA",
+    "census2011Code": "12"
+  },
+  {
+    "stateCode": "27",
+    "stateName": "MAHARASHTRA",
+    "districtCode": "490",
+    "name": "PUNE",
+    "census2011Code": "521"
+  },
+  {
+    "stateCode": "19",
+    "stateName": "WEST BENGAL",
+    "districtCode": "306",
+    "name": "PURBA BARDHAMAN",
+    "census2011Code": "335"
+  },
+  {
+    "stateCode": "10",
+    "stateName": "BIHAR",
+    "districtCode": "213",
+    "name": "PURBI CHAMPARAN",
+    "census2011Code": "204"
+  },
+  {
+    "stateCode": "21",
+    "stateName": "ODISHA",
+    "districtCode": "369",
+    "name": "PURI",
+    "census2011Code": "387"
+  },
+  {
+    "stateCode": "10",
+    "stateName": "BIHAR",
+    "districtCode": "214",
+    "name": "PURNIA",
+    "census2011Code": "211"
+  },
+  {
+    "stateCode": "19",
+    "stateName": "WEST BENGAL",
+    "districtCode": "321",
+    "name": "PURULIA",
+    "census2011Code": "340"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "175",
+    "name": "RAE BARELI",
+    "census2011Code": "158"
+  },
+  {
+    "stateCode": "29",
+    "stateName": "KARNATAKA",
+    "districtCode": "546",
+    "name": "RAICHUR",
+    "census2011Code": "559"
+  },
+  {
+    "stateCode": "27",
+    "stateName": "MAHARASHTRA",
+    "districtCode": "491",
+    "name": "RAIGAD",
+    "census2011Code": "520"
+  },
+  {
+    "stateCode": "22",
+    "stateName": "CHHATTISGARH",
+    "districtCode": "386",
+    "name": "RAIGARH",
+    "census2011Code": "403"
+  },
+  {
+    "stateCode": "22",
+    "stateName": "CHHATTISGARH",
+    "districtCode": "387",
+    "name": "RAIPUR",
+    "census2011Code": "410"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "421",
+    "name": "RAISEN",
+    "census2011Code": "446"
+  },
+  {
+    "stateCode": "36",
+    "stateName": "TELANGANA",
+    "districtCode": "683",
+    "name": "RAJANNA SIRCILLA",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "422",
+    "name": "RAJGARH",
+    "census2011Code": "442"
+  },
+  {
+    "stateCode": "24",
+    "stateName": "GUJARAT",
+    "districtCode": "457",
+    "name": "RAJKOT",
+    "census2011Code": "476"
+  },
+  {
+    "stateCode": "22",
+    "stateName": "CHHATTISGARH",
+    "districtCode": "388",
+    "name": "RAJNANDGAON",
+    "census2011Code": "408"
+  },
+  {
+    "stateCode": "1",
+    "stateName": "JAMMU AND KASHMIR",
+    "districtCode": "12",
+    "name": "RAJOURI",
+    "census2011Code": "6"
+  },
+  {
+    "stateCode": "8",
+    "stateName": "RAJASTHAN",
+    "districtCode": "112",
+    "name": "RAJSAMAND",
+    "census2011Code": "123"
+  },
+  {
+    "stateCode": "29",
+    "stateName": "KARNATAKA",
+    "districtCode": "631",
+    "name": "RAMANAGARA",
+    "census2011Code": "584"
+  },
+  {
+    "stateCode": "33",
+    "stateName": "TAMIL NADU",
+    "districtCode": "583",
+    "name": "RAMANATHAPURAM",
+    "census2011Code": "626"
+  },
+  {
+    "stateCode": "1",
+    "stateName": "JAMMU AND KASHMIR",
+    "districtCode": "621",
+    "name": "RAMBAN",
+    "census2011Code": "17"
+  },
+  {
+    "stateCode": "20",
+    "stateName": "JHARKHAND",
+    "districtCode": "607",
+    "name": "RAMGARH",
+    "census2011Code": "361"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "176",
+    "name": "RAMPUR",
+    "census2011Code": "136"
+  },
+  {
+    "stateCode": "20",
+    "stateName": "JHARKHAND",
+    "districtCode": "339",
+    "name": "RANCHI",
+    "census2011Code": "364"
+  },
+  {
+    "stateCode": "36",
+    "stateName": "TELANGANA",
+    "districtCode": "518",
+    "name": "RANGA REDDY",
+    "census2011Code": "537"
+  },
+  {
+    "stateCode": "33",
+    "stateName": "TAMIL NADU",
+    "districtCode": "731",
+    "name": "Ranipet",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "423",
+    "name": "RATLAM",
+    "census2011Code": "434"
+  },
+  {
+    "stateCode": "27",
+    "stateName": "MAHARASHTRA",
+    "districtCode": "492",
+    "name": "RATNAGIRI",
+    "census2011Code": "528"
+  },
+  {
+    "stateCode": "21",
+    "stateName": "ODISHA",
+    "districtCode": "370",
+    "name": "RAYAGADA",
+    "census2011Code": "396"
+  },
+  {
+    "stateCode": "1",
+    "stateName": "JAMMU AND KASHMIR",
+    "districtCode": "627",
+    "name": "REASI",
+    "census2011Code": "20"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "424",
+    "name": "REWA",
+    "census2011Code": "430"
+  },
+  {
+    "stateCode": "6",
+    "stateName": "HARYANA",
+    "districtCode": "72",
+    "name": "REWARI",
+    "census2011Code": "85"
+  },
+  {
+    "stateCode": "17",
+    "stateName": "MEGHALAYA",
+    "districtCode": "276",
+    "name": "RI BHOI",
+    "census2011Code": "297"
+  },
+  {
+    "stateCode": "6",
+    "stateName": "HARYANA",
+    "districtCode": "73",
+    "name": "ROHTAK",
+    "census2011Code": "82"
+  },
+  {
+    "stateCode": "10",
+    "stateName": "BIHAR",
+    "districtCode": "215",
+    "name": "ROHTAS",
+    "census2011Code": "234"
+  },
+  {
+    "stateCode": "5",
+    "stateName": "UTTARAKHAND",
+    "districtCode": "54",
+    "name": "RUDRA PRAYAG",
+    "census2011Code": "58"
+  },
+  {
+    "stateCode": "3",
+    "stateName": "PUNJAB",
+    "districtCode": "42",
+    "name": "RUPNAGAR",
+    "census2011Code": "51"
+  },
+  {
+    "stateCode": "3",
+    "stateName": "PUNJAB",
+    "districtCode": "608",
+    "name": "S.A.S Nagar",
+    "census2011Code": "52"
+  },
+  {
+    "stateCode": "24",
+    "stateName": "GUJARAT",
+    "districtCode": "458",
+    "name": "SABAR KANTHA",
+    "census2011Code": "472"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "425",
+    "name": "SAGAR",
+    "census2011Code": "427"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "177",
+    "name": "SAHARANPUR",
+    "census2011Code": "132"
+  },
+  {
+    "stateCode": "10",
+    "stateName": "BIHAR",
+    "districtCode": "216",
+    "name": "SAHARSA",
+    "census2011Code": "214"
+  },
+  {
+    "stateCode": "20",
+    "stateName": "JHARKHAND",
+    "districtCode": "340",
+    "name": "SAHEBGANJ",
+    "census2011Code": "352"
+  },
+  {
+    "stateCode": "15",
+    "stateName": "MIZORAM",
+    "districtCode": "267",
+    "name": "SAIHA",
+    "census2011Code": "288"
+  },
+  {
+    "stateCode": "15",
+    "stateName": "MIZORAM",
+    "districtCode": "727",
+    "name": "SAITUAL",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "22",
+    "stateName": "CHHATTISGARH",
+    "districtCode": "762",
+    "name": "SAKTI",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "33",
+    "stateName": "TAMIL NADU",
+    "districtCode": "584",
+    "name": "SALEM",
+    "census2011Code": "608"
+  },
+  {
+    "stateCode": "10",
+    "stateName": "BIHAR",
+    "districtCode": "217",
+    "name": "SAMASTIPUR",
+    "census2011Code": "221"
+  },
+  {
+    "stateCode": "1",
+    "stateName": "JAMMU AND KASHMIR",
+    "districtCode": "624",
+    "name": "SAMBA",
+    "census2011Code": "22"
+  },
+  {
+    "stateCode": "21",
+    "stateName": "ODISHA",
+    "districtCode": "371",
+    "name": "SAMBALPUR",
+    "census2011Code": "372"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "659",
+    "name": "SAMBHAL",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "36",
+    "stateName": "TELANGANA",
+    "districtCode": "691",
+    "name": "SANGAREDDY",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "27",
+    "stateName": "MAHARASHTRA",
+    "districtCode": "493",
+    "name": "SANGLI",
+    "census2011Code": "531"
+  },
+  {
+    "stateCode": "3",
+    "stateName": "PUNJAB",
+    "districtCode": "43",
+    "name": "SANGRUR",
+    "census2011Code": "53"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "178",
+    "name": "SANT KABEER NAGAR",
+    "census2011Code": "186"
+  },
+  {
+    "stateCode": "20",
+    "stateName": "JHARKHAND",
+    "districtCode": "341",
+    "name": "SARAIKELA KHARSAWAN",
+    "census2011Code": "369"
+  },
+  {
+    "stateCode": "10",
+    "stateName": "BIHAR",
+    "districtCode": "218",
+    "name": "SARAN",
+    "census2011Code": "219"
+  },
+  {
+    "stateCode": "22",
+    "stateName": "CHHATTISGARH",
+    "districtCode": "763",
+    "name": "SARANGARH BILAIGARH",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "27",
+    "stateName": "MAHARASHTRA",
+    "districtCode": "494",
+    "name": "SATARA",
+    "census2011Code": "527"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "426",
+    "name": "SATNA",
+    "census2011Code": "429"
+  },
+  {
+    "stateCode": "8",
+    "stateName": "RAJASTHAN",
+    "districtCode": "113",
+    "name": "SAWAI MADHOPUR",
+    "census2011Code": "108"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "427",
+    "name": "SEHORE",
+    "census2011Code": "445"
+  },
+  {
+    "stateCode": "14",
+    "stateName": "MANIPUR",
+    "districtCode": "257",
+    "name": "SENAPATI",
+    "census2011Code": "272"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "428",
+    "name": "SEONI",
+    "census2011Code": "456"
+  },
+  {
+    "stateCode": "16",
+    "stateName": "TRIPURA",
+    "districtCode": "653",
+    "name": "Sepahijala",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "15",
+    "stateName": "MIZORAM",
+    "districtCode": "268",
+    "name": "SERCHHIP",
+    "census2011Code": "285"
+  },
+  {
+    "stateCode": "7",
+    "stateName": "DELHI",
+    "districtCode": "671",
+    "name": "SHAHDARA",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "429",
+    "name": "SHAHDOL",
+    "census2011Code": "460"
+  },
+  {
+    "stateCode": "3",
+    "stateName": "PUNJAB",
+    "districtCode": "40",
+    "name": "Shahid Bhagat Singh Nagar",
+    "census2011Code": "39"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "180",
+    "name": "SHAHJAHANPUR",
+    "census2011Code": "152"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "430",
+    "name": "SHAJAPUR",
+    "census2011Code": "436"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "660",
+    "name": "SHAMLI",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "10",
+    "stateName": "BIHAR",
+    "districtCode": "219",
+    "name": "SHEIKHPURA",
+    "census2011Code": "228"
+  },
+  {
+    "stateCode": "10",
+    "stateName": "BIHAR",
+    "districtCode": "220",
+    "name": "SHEOHAR",
+    "census2011Code": "205"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "431",
+    "name": "SHEOPUR",
+    "census2011Code": "418"
+  },
+  {
+    "stateCode": "12",
+    "stateName": "ARUNACHAL PRADESH",
+    "districtCode": "725",
+    "name": "SHI YOMI",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "2",
+    "stateName": "HIMACHAL PRADESH",
+    "districtCode": "23",
+    "name": "SHIMLA",
+    "census2011Code": "33"
+  },
+  {
+    "stateCode": "29",
+    "stateName": "KARNATAKA",
+    "districtCode": "547",
+    "name": "SHIVAMOGGA",
+    "census2011Code": "568"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "432",
+    "name": "SHIVPURI",
+    "census2011Code": "423"
+  },
+  {
+    "stateCode": "1",
+    "stateName": "JAMMU AND KASHMIR",
+    "districtCode": "625",
+    "name": "SHOPIAN",
+    "census2011Code": "13"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "181",
+    "name": "SHRAVASTI",
+    "census2011Code": "181"
+  },
+  {
+    "stateCode": "12",
+    "stateName": "ARUNACHAL PRADESH",
+    "districtCode": "679",
+    "name": "SIANG",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "182",
+    "name": "SIDDHARTH NAGAR",
+    "census2011Code": "184"
+  },
+  {
+    "stateCode": "36",
+    "stateName": "TELANGANA",
+    "districtCode": "692",
+    "name": "SIDDIPET",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "433",
+    "name": "SIDHI",
+    "census2011Code": "462"
+  },
+  {
+    "stateCode": "8",
+    "stateName": "RAJASTHAN",
+    "districtCode": "114",
+    "name": "SIKAR",
+    "census2011Code": "111"
+  },
+  {
+    "stateCode": "20",
+    "stateName": "JHARKHAND",
+    "districtCode": "342",
+    "name": "SIMDEGA",
+    "census2011Code": "367"
+  },
+  {
+    "stateCode": "27",
+    "stateName": "MAHARASHTRA",
+    "districtCode": "495",
+    "name": "SINDHUDURG",
+    "census2011Code": "529"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "638",
+    "name": "SINGRAULI",
+    "census2011Code": "463"
+  },
+  {
+    "stateCode": "2",
+    "stateName": "HIMACHAL PRADESH",
+    "districtCode": "24",
+    "name": "SIRMAUR",
+    "census2011Code": "32"
+  },
+  {
+    "stateCode": "8",
+    "stateName": "RAJASTHAN",
+    "districtCode": "115",
+    "name": "SIROHI",
+    "census2011Code": "117"
+  },
+  {
+    "stateCode": "6",
+    "stateName": "HARYANA",
+    "districtCode": "74",
+    "name": "SIRSA",
+    "census2011Code": "79"
+  },
+  {
+    "stateCode": "10",
+    "stateName": "BIHAR",
+    "districtCode": "221",
+    "name": "SITAMARHI",
+    "census2011Code": "206"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "183",
+    "name": "SITAPUR",
+    "census2011Code": "154"
+  },
+  {
+    "stateCode": "33",
+    "stateName": "TAMIL NADU",
+    "districtCode": "585",
+    "name": "SIVAGANGA",
+    "census2011Code": "622"
+  },
+  {
+    "stateCode": "18",
+    "stateName": "ASSAM",
+    "districtCode": "300",
+    "name": "SIVASAGAR",
+    "census2011Code": "311"
+  },
+  {
+    "stateCode": "10",
+    "stateName": "BIHAR",
+    "districtCode": "222",
+    "name": "SIWAN",
+    "census2011Code": "218"
+  },
+  {
+    "stateCode": "2",
+    "stateName": "HIMACHAL PRADESH",
+    "districtCode": "25",
+    "name": "SOLAN",
+    "census2011Code": "31"
+  },
+  {
+    "stateCode": "27",
+    "stateName": "MAHARASHTRA",
+    "districtCode": "496",
+    "name": "SOLAPUR",
+    "census2011Code": "526"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "184",
+    "name": "SONBHADRA",
+    "census2011Code": "200"
+  },
+  {
+    "stateCode": "21",
+    "stateName": "ODISHA",
+    "districtCode": "372",
+    "name": "SONEPUR",
+    "census2011Code": "392"
+  },
+  {
+    "stateCode": "6",
+    "stateName": "HARYANA",
+    "districtCode": "75",
+    "name": "SONIPAT",
+    "census2011Code": "76"
+  },
+  {
+    "stateCode": "18",
+    "stateName": "ASSAM",
+    "districtCode": "301",
+    "name": "SONITPUR",
+    "census2011Code": "306"
+  },
+  {
+    "stateCode": "11",
+    "stateName": "SIKKIM",
+    "districtCode": "742",
+    "name": "Soreng",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "7",
+    "stateName": "DELHI",
+    "districtCode": "83",
+    "name": "SOUTH",
+    "census2011Code": "98"
+  },
+  {
+    "stateCode": "35",
+    "stateName": "ANDAMAN AND NICOBAR ISLANDS",
+    "districtCode": "602",
+    "name": "SOUTH ANDAMANS",
+    "census2011Code": "640"
+  },
+  {
+    "stateCode": "7",
+    "stateName": "DELHI",
+    "districtCode": "670",
+    "name": "South East",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "17",
+    "stateName": "MEGHALAYA",
+    "districtCode": "277",
+    "name": "SOUTH GARO HILLS",
+    "census2011Code": "295"
+  },
+  {
+    "stateCode": "30",
+    "stateName": "GOA",
+    "districtCode": "552",
+    "name": "SOUTH GOA",
+    "census2011Code": "586"
+  },
+  {
+    "stateCode": "18",
+    "stateName": "ASSAM",
+    "districtCode": "707",
+    "name": "SOUTH SALMARA MANCACHAR",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "16",
+    "stateName": "TRIPURA",
+    "districtCode": "271",
+    "name": "South Tripura",
+    "census2011Code": "290"
+  },
+  {
+    "stateCode": "7",
+    "stateName": "DELHI",
+    "districtCode": "84",
+    "name": "SOUTH WEST",
+    "census2011Code": "97"
+  },
+  {
+    "stateCode": "17",
+    "stateName": "MEGHALAYA",
+    "districtCode": "663",
+    "name": "SOUTH WEST GARO HILLS",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "17",
+    "stateName": "MEGHALAYA",
+    "districtCode": "658",
+    "name": "SOUTH WEST KHASI HILLS",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "28",
+    "stateName": "ANDHRA PRADESH",
+    "districtCode": "515",
+    "name": "SPSR NELLORE",
+    "census2011Code": "550"
+  },
+  {
+    "stateCode": "3",
+    "stateName": "PUNJAB",
+    "districtCode": "39",
+    "name": "SRI MUKTSAR SAHIB",
+    "census2011Code": "44"
+  },
+  {
+    "stateCode": "28",
+    "stateName": "ANDHRA PRADESH",
+    "districtCode": "754",
+    "name": "Sri Sathya Sai",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "28",
+    "stateName": "ANDHRA PRADESH",
+    "districtCode": "519",
+    "name": "SRIKAKULAM",
+    "census2011Code": "542"
+  },
+  {
+    "stateCode": "1",
+    "stateName": "JAMMU AND KASHMIR",
+    "districtCode": "13",
+    "name": "SRINAGAR",
+    "census2011Code": "10"
+  },
+  {
+    "stateCode": "22",
+    "stateName": "CHHATTISGARH",
+    "districtCode": "642",
+    "name": "SUKMA",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "185",
+    "name": "SULTANPUR",
+    "census2011Code": "179"
+  },
+  {
+    "stateCode": "21",
+    "stateName": "ODISHA",
+    "districtCode": "373",
+    "name": "SUNDARGARH",
+    "census2011Code": "374"
+  },
+  {
+    "stateCode": "10",
+    "stateName": "BIHAR",
+    "districtCode": "223",
+    "name": "SUPAUL",
+    "census2011Code": "208"
+  },
+  {
+    "stateCode": "22",
+    "stateName": "CHHATTISGARH",
+    "districtCode": "648",
+    "name": "SURAJPUR",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "24",
+    "stateName": "GUJARAT",
+    "districtCode": "459",
+    "name": "SURAT",
+    "census2011Code": "492"
+  },
+  {
+    "stateCode": "24",
+    "stateName": "GUJARAT",
+    "districtCode": "460",
+    "name": "SURENDRANAGAR",
+    "census2011Code": "475"
+  },
+  {
+    "stateCode": "22",
+    "stateName": "CHHATTISGARH",
+    "districtCode": "389",
+    "name": "SURGUJA",
+    "census2011Code": "401"
+  },
+  {
+    "stateCode": "36",
+    "stateName": "TELANGANA",
+    "districtCode": "696",
+    "name": "SURYAPET",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "14",
+    "stateName": "MANIPUR",
+    "districtCode": "258",
+    "name": "TAMENGLONG",
+    "census2011Code": "273"
+  },
+  {
+    "stateCode": "18",
+    "stateName": "ASSAM",
+    "districtCode": "756",
+    "name": "TAMULPUR",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "24",
+    "stateName": "GUJARAT",
+    "districtCode": "641",
+    "name": "TAPI",
+    "census2011Code": "493"
+  },
+  {
+    "stateCode": "3",
+    "stateName": "PUNJAB",
+    "districtCode": "609",
+    "name": "Tarn Taran",
+    "census2011Code": "50"
+  },
+  {
+    "stateCode": "12",
+    "stateName": "ARUNACHAL PRADESH",
+    "districtCode": "238",
+    "name": "TAWANG",
+    "census2011Code": "245"
+  },
+  {
+    "stateCode": "5",
+    "stateName": "UTTARAKHAND",
+    "districtCode": "55",
+    "name": "TEHRI GARHWAL",
+    "census2011Code": "59"
+  },
+  {
+    "stateCode": "14",
+    "stateName": "MANIPUR",
+    "districtCode": "716",
+    "name": "TENGNOUPAL",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "33",
+    "stateName": "TAMIL NADU",
+    "districtCode": "733",
+    "name": "TENKASI",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "27",
+    "stateName": "MAHARASHTRA",
+    "districtCode": "497",
+    "name": "THANE",
+    "census2011Code": "517"
+  },
+  {
+    "stateCode": "33",
+    "stateName": "TAMIL NADU",
+    "districtCode": "586",
+    "name": "THANJAVUR",
+    "census2011Code": "620"
+  },
+  {
+    "stateCode": "33",
+    "stateName": "TAMIL NADU",
+    "districtCode": "587",
+    "name": "THE NILGIRIS",
+    "census2011Code": "611"
+  },
+  {
+    "stateCode": "33",
+    "stateName": "TAMIL NADU",
+    "districtCode": "588",
+    "name": "THENI",
+    "census2011Code": "624"
+  },
+  {
+    "stateCode": "33",
+    "stateName": "TAMIL NADU",
+    "districtCode": "589",
+    "name": "THIRUVALLUR",
+    "census2011Code": "602"
+  },
+  {
+    "stateCode": "32",
+    "stateName": "KERALA",
+    "districtCode": "565",
+    "name": "THIRUVANANTHAPURAM",
+    "census2011Code": "601"
+  },
+  {
+    "stateCode": "33",
+    "stateName": "TAMIL NADU",
+    "districtCode": "590",
+    "name": "THIRUVARUR",
+    "census2011Code": "619"
+  },
+  {
+    "stateCode": "14",
+    "stateName": "MANIPUR",
+    "districtCode": "259",
+    "name": "THOUBAL",
+    "census2011Code": "276"
+  },
+  {
+    "stateCode": "32",
+    "stateName": "KERALA",
+    "districtCode": "566",
+    "name": "THRISSUR",
+    "census2011Code": "594"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "434",
+    "name": "TIKAMGARH",
+    "census2011Code": "424"
+  },
+  {
+    "stateCode": "18",
+    "stateName": "ASSAM",
+    "districtCode": "302",
+    "name": "TINSUKIA",
+    "census2011Code": "309"
+  },
+  {
+    "stateCode": "12",
+    "stateName": "ARUNACHAL PRADESH",
+    "districtCode": "239",
+    "name": "TIRAP",
+    "census2011Code": "254"
+  },
+  {
+    "stateCode": "33",
+    "stateName": "TAMIL NADU",
+    "districtCode": "591",
+    "name": "TIRUCHIRAPPALLI",
+    "census2011Code": "614"
+  },
+  {
+    "stateCode": "33",
+    "stateName": "TAMIL NADU",
+    "districtCode": "592",
+    "name": "TIRUNELVELI",
+    "census2011Code": "628"
+  },
+  {
+    "stateCode": "33",
+    "stateName": "TAMIL NADU",
+    "districtCode": "732",
+    "name": "Tirupathur",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "28",
+    "stateName": "ANDHRA PRADESH",
+    "districtCode": "752",
+    "name": "Tirupati",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "33",
+    "stateName": "TAMIL NADU",
+    "districtCode": "634",
+    "name": "TIRUPPUR",
+    "census2011Code": "633"
+  },
+  {
+    "stateCode": "33",
+    "stateName": "TAMIL NADU",
+    "districtCode": "593",
+    "name": "TIRUVANNAMALAI",
+    "census2011Code": "606"
+  },
+  {
+    "stateCode": "8",
+    "stateName": "RAJASTHAN",
+    "districtCode": "116",
+    "name": "TONK",
+    "census2011Code": "120"
+  },
+  {
+    "stateCode": "13",
+    "stateName": "NAGALAND",
+    "districtCode": "757",
+    "name": "Tseminyu",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "13",
+    "stateName": "NAGALAND",
+    "districtCode": "249",
+    "name": "TUENSANG",
+    "census2011Code": "267"
+  },
+  {
+    "stateCode": "29",
+    "stateName": "KARNATAKA",
+    "districtCode": "548",
+    "name": "TUMAKURU",
+    "census2011Code": "571"
+  },
+  {
+    "stateCode": "33",
+    "stateName": "TAMIL NADU",
+    "districtCode": "594",
+    "name": "TUTICORIN",
+    "census2011Code": "627"
+  },
+  {
+    "stateCode": "8",
+    "stateName": "RAJASTHAN",
+    "districtCode": "117",
+    "name": "UDAIPUR",
+    "census2011Code": "130"
+  },
+  {
+    "stateCode": "18",
+    "stateName": "ASSAM",
+    "districtCode": "617",
+    "name": "UDALGURI",
+    "census2011Code": "326"
+  },
+  {
+    "stateCode": "5",
+    "stateName": "UTTARAKHAND",
+    "districtCode": "56",
+    "name": "UDAM SINGH NAGAR",
+    "census2011Code": "67"
+  },
+  {
+    "stateCode": "1",
+    "stateName": "JAMMU AND KASHMIR",
+    "districtCode": "14",
+    "name": "UDHAMPUR",
+    "census2011Code": "19"
+  },
+  {
+    "stateCode": "29",
+    "stateName": "KARNATAKA",
+    "districtCode": "549",
+    "name": "UDUPI",
+    "census2011Code": "569"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "435",
+    "name": "UJJAIN",
+    "census2011Code": "435"
+  },
+  {
+    "stateCode": "14",
+    "stateName": "MANIPUR",
+    "districtCode": "260",
+    "name": "UKHRUL",
+    "census2011Code": "279"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "436",
+    "name": "UMARIA",
+    "census2011Code": "431"
+  },
+  {
+    "stateCode": "2",
+    "stateName": "HIMACHAL PRADESH",
+    "districtCode": "26",
+    "name": "UNA",
+    "census2011Code": "29"
+  },
+  {
+    "stateCode": "16",
+    "stateName": "TRIPURA",
+    "districtCode": "655",
+    "name": "Unakoti",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "186",
+    "name": "UNNAO",
+    "census2011Code": "156"
+  },
+  {
+    "stateCode": "12",
+    "stateName": "ARUNACHAL PRADESH",
+    "districtCode": "240",
+    "name": "UPPER SIANG",
+    "census2011Code": "252"
+  },
+  {
+    "stateCode": "12",
+    "stateName": "ARUNACHAL PRADESH",
+    "districtCode": "241",
+    "name": "UPPER SUBANSIRI",
+    "census2011Code": "249"
+  },
+  {
+    "stateCode": "5",
+    "stateName": "UTTARAKHAND",
+    "districtCode": "57",
+    "name": "UTTAR KASHI",
+    "census2011Code": "56"
+  },
+  {
+    "stateCode": "29",
+    "stateName": "KARNATAKA",
+    "districtCode": "550",
+    "name": "UTTARA KANNADA",
+    "census2011Code": "563"
+  },
+  {
+    "stateCode": "24",
+    "stateName": "GUJARAT",
+    "districtCode": "461",
+    "name": "VADODARA",
+    "census2011Code": "486"
+  },
+  {
+    "stateCode": "10",
+    "stateName": "BIHAR",
+    "districtCode": "224",
+    "name": "VAISHALI",
+    "census2011Code": "220"
+  },
+  {
+    "stateCode": "24",
+    "stateName": "GUJARAT",
+    "districtCode": "462",
+    "name": "VALSAD",
+    "census2011Code": "491"
+  },
+  {
+    "stateCode": "9",
+    "stateName": "UTTAR PRADESH",
+    "districtCode": "187",
+    "name": "VARANASI",
+    "census2011Code": "197"
+  },
+  {
+    "stateCode": "33",
+    "stateName": "TAMIL NADU",
+    "districtCode": "595",
+    "name": "VELLORE",
+    "census2011Code": "605"
+  },
+  {
+    "stateCode": "23",
+    "stateName": "MADHYA PRADESH",
+    "districtCode": "437",
+    "name": "VIDISHA",
+    "census2011Code": "443"
+  },
+  {
+    "stateCode": "29",
+    "stateName": "KARNATAKA",
+    "districtCode": "738",
+    "name": "VIJAYANAGAR",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "29",
+    "stateName": "KARNATAKA",
+    "districtCode": "530",
+    "name": "VIJAYAPURA",
+    "census2011Code": "557"
+  },
+  {
+    "stateCode": "36",
+    "stateName": "TELANGANA",
+    "districtCode": "698",
+    "name": "VIKARABAD",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "33",
+    "stateName": "TAMIL NADU",
+    "districtCode": "596",
+    "name": "VILLUPURAM",
+    "census2011Code": "607"
+  },
+  {
+    "stateCode": "33",
+    "stateName": "TAMIL NADU",
+    "districtCode": "597",
+    "name": "VIRUDHUNAGAR",
+    "census2011Code": "625"
+  },
+  {
+    "stateCode": "28",
+    "stateName": "ANDHRA PRADESH",
+    "districtCode": "520",
+    "name": "VISAKHAPATANAM",
+    "census2011Code": "544"
+  },
+  {
+    "stateCode": "28",
+    "stateName": "ANDHRA PRADESH",
+    "districtCode": "521",
+    "name": "VIZIANAGARAM",
+    "census2011Code": "543"
+  },
+  {
+    "stateCode": "36",
+    "stateName": "TELANGANA",
+    "districtCode": "693",
+    "name": "WANAPARTHY",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "36",
+    "stateName": "TELANGANA",
+    "districtCode": "522",
+    "name": "WARANGAL",
+    "census2011Code": "540"
+  },
+  {
+    "stateCode": "27",
+    "stateName": "MAHARASHTRA",
+    "districtCode": "498",
+    "name": "WARDHA",
+    "census2011Code": "504"
+  },
+  {
+    "stateCode": "27",
+    "stateName": "MAHARASHTRA",
+    "districtCode": "499",
+    "name": "WASHIM",
+    "census2011Code": "502"
+  },
+  {
+    "stateCode": "32",
+    "stateName": "KERALA",
+    "districtCode": "567",
+    "name": "WAYANAD",
+    "census2011Code": "590"
+  },
+  {
+    "stateCode": "7",
+    "stateName": "DELHI",
+    "districtCode": "85",
+    "name": "WEST",
+    "census2011Code": "96"
+  },
+  {
+    "stateCode": "17",
+    "stateName": "MEGHALAYA",
+    "districtCode": "278",
+    "name": "WEST GARO HILLS",
+    "census2011Code": "293"
+  },
+  {
+    "stateCode": "28",
+    "stateName": "ANDHRA PRADESH",
+    "districtCode": "523",
+    "name": "WEST GODAVARI",
+    "census2011Code": "546"
+  },
+  {
+    "stateCode": "17",
+    "stateName": "MEGHALAYA",
+    "districtCode": "275",
+    "name": "WEST JAINTIA HILLS",
+    "census2011Code": "299"
+  },
+  {
+    "stateCode": "12",
+    "stateName": "ARUNACHAL PRADESH",
+    "districtCode": "242",
+    "name": "WEST KAMENG",
+    "census2011Code": "246"
+  },
+  {
+    "stateCode": "18",
+    "stateName": "ASSAM",
+    "districtCode": "710",
+    "name": "WEST KARBI ANGLONG",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "17",
+    "stateName": "MEGHALAYA",
+    "districtCode": "279",
+    "name": "WEST KHASI HILLS",
+    "census2011Code": "296"
+  },
+  {
+    "stateCode": "12",
+    "stateName": "ARUNACHAL PRADESH",
+    "districtCode": "243",
+    "name": "WEST SIANG",
+    "census2011Code": "250"
+  },
+  {
+    "stateCode": "20",
+    "stateName": "JHARKHAND",
+    "districtCode": "343",
+    "name": "WEST SINGHBHUM",
+    "census2011Code": "368"
+  },
+  {
+    "stateCode": "16",
+    "stateName": "TRIPURA",
+    "districtCode": "272",
+    "name": "West Tripura",
+    "census2011Code": "289"
+  },
+  {
+    "stateCode": "13",
+    "stateName": "NAGALAND",
+    "districtCode": "250",
+    "name": "WOKHA",
+    "census2011Code": "264"
+  },
+  {
+    "stateCode": "28",
+    "stateName": "ANDHRA PRADESH",
+    "districtCode": "504",
+    "name": "Y.S.R.",
+    "census2011Code": "551"
+  },
+  {
+    "stateCode": "36",
+    "stateName": "TELANGANA",
+    "districtCode": "697",
+    "name": "YADADRI BHUVANAGIRI",
+    "census2011Code": "0"
+  },
+  {
+    "stateCode": "29",
+    "stateName": "KARNATAKA",
+    "districtCode": "635",
+    "name": "YADGIR",
+    "census2011Code": "580"
+  },
+  {
+    "stateCode": "6",
+    "stateName": "HARYANA",
+    "districtCode": "76",
+    "name": "YAMUNANAGAR",
+    "census2011Code": "71"
+  },
+  {
+    "stateCode": "34",
+    "stateName": "PUDUCHERRY",
+    "districtCode": "601",
+    "name": "YANAM",
+    "census2011Code": "634"
+  },
+  {
+    "stateCode": "27",
+    "stateName": "MAHARASHTRA",
+    "districtCode": "500",
+    "name": "YAVATMAL",
+    "census2011Code": "510"
+  },
+  {
+    "stateCode": "13",
+    "stateName": "NAGALAND",
+    "districtCode": "251",
+    "name": "ZUNHEBOTO",
+    "census2011Code": "263"
+  }
+]

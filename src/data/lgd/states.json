@@ -1,0 +1,254 @@
+[
+  {
+    "stateCode": "35",
+    "name": "ANDAMAN AND NICOBAR ISLANDS",
+    "nameLocal": "",
+    "type": "UT",
+    "census2011Code": "35"
+  },
+  {
+    "stateCode": "28",
+    "name": "ANDHRA PRADESH",
+    "nameLocal": "",
+    "type": "State",
+    "census2011Code": "28"
+  },
+  {
+    "stateCode": "12",
+    "name": "ARUNACHAL PRADESH",
+    "nameLocal": "",
+    "type": "State",
+    "census2011Code": "12"
+  },
+  {
+    "stateCode": "18",
+    "name": "ASSAM",
+    "nameLocal": "",
+    "type": "State",
+    "census2011Code": "18"
+  },
+  {
+    "stateCode": "10",
+    "name": "BIHAR",
+    "nameLocal": "",
+    "type": "State",
+    "census2011Code": "10"
+  },
+  {
+    "stateCode": "4",
+    "name": "CHANDIGARH",
+    "nameLocal": "",
+    "type": "UT",
+    "census2011Code": "04"
+  },
+  {
+    "stateCode": "22",
+    "name": "CHHATTISGARH",
+    "nameLocal": "",
+    "type": "State",
+    "census2011Code": "22"
+  },
+  {
+    "stateCode": "7",
+    "name": "DELHI",
+    "nameLocal": "",
+    "type": "UT",
+    "census2011Code": "07"
+  },
+  {
+    "stateCode": "30",
+    "name": "GOA",
+    "nameLocal": "",
+    "type": "State",
+    "census2011Code": "30"
+  },
+  {
+    "stateCode": "24",
+    "name": "GUJARAT",
+    "nameLocal": "",
+    "type": "State",
+    "census2011Code": "24"
+  },
+  {
+    "stateCode": "6",
+    "name": "HARYANA",
+    "nameLocal": "",
+    "type": "State",
+    "census2011Code": "06"
+  },
+  {
+    "stateCode": "2",
+    "name": "HIMACHAL PRADESH",
+    "nameLocal": "",
+    "type": "State",
+    "census2011Code": "02"
+  },
+  {
+    "stateCode": "1",
+    "name": "JAMMU AND KASHMIR",
+    "nameLocal": "",
+    "type": "UT",
+    "census2011Code": "01"
+  },
+  {
+    "stateCode": "20",
+    "name": "JHARKHAND",
+    "nameLocal": "",
+    "type": "State",
+    "census2011Code": "20"
+  },
+  {
+    "stateCode": "29",
+    "name": "KARNATAKA",
+    "nameLocal": "",
+    "type": "State",
+    "census2011Code": "29"
+  },
+  {
+    "stateCode": "32",
+    "name": "KERALA",
+    "nameLocal": "",
+    "type": "State",
+    "census2011Code": "32"
+  },
+  {
+    "stateCode": "37",
+    "name": "LADAKH",
+    "nameLocal": "",
+    "type": "UT",
+    "census2011Code": "00"
+  },
+  {
+    "stateCode": "31",
+    "name": "LAKSHADWEEP",
+    "nameLocal": "",
+    "type": "UT",
+    "census2011Code": "31"
+  },
+  {
+    "stateCode": "23",
+    "name": "MADHYA PRADESH",
+    "nameLocal": "",
+    "type": "State",
+    "census2011Code": "23"
+  },
+  {
+    "stateCode": "27",
+    "name": "MAHARASHTRA",
+    "nameLocal": "",
+    "type": "State",
+    "census2011Code": "27"
+  },
+  {
+    "stateCode": "14",
+    "name": "MANIPUR",
+    "nameLocal": "",
+    "type": "State",
+    "census2011Code": "14"
+  },
+  {
+    "stateCode": "17",
+    "name": "MEGHALAYA",
+    "nameLocal": "",
+    "type": "State",
+    "census2011Code": "17"
+  },
+  {
+    "stateCode": "15",
+    "name": "MIZORAM",
+    "nameLocal": "",
+    "type": "State",
+    "census2011Code": "15"
+  },
+  {
+    "stateCode": "13",
+    "name": "NAGALAND",
+    "nameLocal": "",
+    "type": "State",
+    "census2011Code": "13"
+  },
+  {
+    "stateCode": "21",
+    "name": "ODISHA",
+    "nameLocal": "",
+    "type": "State",
+    "census2011Code": "21"
+  },
+  {
+    "stateCode": "34",
+    "name": "PUDUCHERRY",
+    "nameLocal": "",
+    "type": "UT",
+    "census2011Code": "34"
+  },
+  {
+    "stateCode": "3",
+    "name": "PUNJAB",
+    "nameLocal": "",
+    "type": "State",
+    "census2011Code": "03"
+  },
+  {
+    "stateCode": "8",
+    "name": "RAJASTHAN",
+    "nameLocal": "",
+    "type": "State",
+    "census2011Code": "08"
+  },
+  {
+    "stateCode": "11",
+    "name": "SIKKIM",
+    "nameLocal": "",
+    "type": "State",
+    "census2011Code": "11"
+  },
+  {
+    "stateCode": "33",
+    "name": "TAMIL NADU",
+    "nameLocal": "",
+    "type": "State",
+    "census2011Code": "33"
+  },
+  {
+    "stateCode": "36",
+    "name": "TELANGANA",
+    "nameLocal": "",
+    "type": "State",
+    "census2011Code": "00"
+  },
+  {
+    "stateCode": "38",
+    "name": "THE DADRA AND NAGAR HAVELI AND DAMAN AND DIU",
+    "nameLocal": "",
+    "type": "UT",
+    "census2011Code": "38"
+  },
+  {
+    "stateCode": "16",
+    "name": "TRIPURA",
+    "nameLocal": "",
+    "type": "State",
+    "census2011Code": "16"
+  },
+  {
+    "stateCode": "9",
+    "name": "UTTAR PRADESH",
+    "nameLocal": "",
+    "type": "State",
+    "census2011Code": "09"
+  },
+  {
+    "stateCode": "5",
+    "name": "UTTARAKHAND",
+    "nameLocal": "",
+    "type": "State",
+    "census2011Code": "05"
+  },
+  {
+    "stateCode": "19",
+    "name": "WEST BENGAL",
+    "nameLocal": "",
+    "type": "State",
+    "census2011Code": "19"
+  }
+]
