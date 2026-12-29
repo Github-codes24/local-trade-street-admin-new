@@ -173,19 +173,19 @@ export default function TopListedManagement() {
   };
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
+    <div className="space-y-6">
       {/* ── Page Header ─────────────────────────────────────────────── */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
-            <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600 shadow-xs">
-              <Star className="w-5 h-5 fill-amber-500 text-amber-500" />
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-orange-50 border border-orange-200 flex items-center justify-center text-[#E8431A] shadow-xs shrink-0">
+              <Star className="w-5 h-5 fill-[#E8431A] text-[#E8431A]" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-gray-900 tracking-tight">
+              <h1 className="text-2xl font-bold text-[#353535] tracking-tight">
                 Top Listed Management
               </h1>
-              <p className="text-xs sm:text-sm text-gray-500">
+              <p className="text-xs sm:text-sm text-slate-500">
                 Control and prioritize service providers, listed businesses, and services appearing at the top of the platform.
               </p>
             </div>
@@ -197,7 +197,7 @@ export default function TopListedManagement() {
             fetchStats();
             fetchItems();
           }}
-          className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-gray-700 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 shadow-xs transition-all cursor-pointer self-start sm:self-auto"
+          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#353535] bg-white border border-[#D3D3D3] rounded-lg hover:bg-orange-50 hover:border-[#E8431A] hover:text-[#E23E08] shadow-xs transition-all cursor-pointer self-start sm:self-auto"
         >
           <RefreshCw size={14} className={loading || statsLoading ? "animate-spin text-[#E8431A]" : ""} />
           <span>Refresh Data</span>
@@ -218,25 +218,25 @@ export default function TopListedManagement() {
         {/* Card 1: Listed Businesses */}
         <div
           onClick={() => handleTabChange("listings")}
-          className={`p-5 rounded-2xl border transition-all cursor-pointer shadow-xs ${
+          className={`p-5 rounded-xl border transition-all cursor-pointer shadow-xs ${
             activeTab === "listings"
-              ? "bg-emerald-50/70 border-emerald-300 ring-2 ring-emerald-500/20"
-              : "bg-white border-gray-100 hover:border-emerald-200 hover:shadow-md"
+              ? "bg-orange-50/70 border-[#E8431A] ring-2 ring-[#E8431A]/15"
+              : "bg-white border-[#E2E8F0] hover:border-orange-300 hover:shadow-md"
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">
+            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
               Listed Businesses
             </span>
-            <div className="w-8 h-8 rounded-lg bg-emerald-100/70 text-[#E8431A] flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-orange-100 text-[#E8431A] flex items-center justify-center">
               <Building2 size={18} />
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-2xl font-extrabold text-gray-900">
+            <span className="text-2xl font-extrabold text-[#353535]">
               {stats?.listings?.topCount ?? "—"}
             </span>
-            <span className="text-xs text-gray-500">
+            <span className="text-xs text-slate-500">
               of {stats?.listings?.totalCount ?? "—"} active listings Top Listed
             </span>
           </div>
@@ -257,31 +257,31 @@ export default function TopListedManagement() {
         {/* Card 2: Service Providers */}
         <div
           onClick={() => handleTabChange("vendors")}
-          className={`p-5 rounded-2xl border transition-all cursor-pointer shadow-xs ${
+          className={`p-5 rounded-xl border transition-all cursor-pointer shadow-xs ${
             activeTab === "vendors"
-              ? "bg-emerald-50/70 border-emerald-300 ring-2 ring-emerald-500/20"
-              : "bg-white border-gray-100 hover:border-emerald-200 hover:shadow-md"
+              ? "bg-orange-50/70 border-[#E8431A] ring-2 ring-[#E8431A]/15"
+              : "bg-white border-[#E2E8F0] hover:border-orange-300 hover:shadow-md"
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">
+            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
               Service Providers (Vendors)
             </span>
-            <div className="w-8 h-8 rounded-lg bg-blue-100/70 text-blue-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-orange-100 text-[#EA740C] flex items-center justify-center">
               <Users size={18} />
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-2xl font-extrabold text-gray-900">
+            <span className="text-2xl font-extrabold text-[#353535]">
               {stats?.vendors?.topCount ?? "—"}
             </span>
-            <span className="text-xs text-gray-500">
+            <span className="text-xs text-slate-500">
               of {stats?.vendors?.totalCount ?? "—"} active vendors Top Listed
             </span>
           </div>
           <div className="mt-2 w-full bg-gray-100 rounded-full h-1.5 overflow-hidden">
             <div
-              className="bg-blue-600 h-1.5 rounded-full transition-all duration-500"
+              className="bg-[#EA740C] h-1.5 rounded-full transition-all duration-500"
               style={{
                 width: `${
                   stats?.vendors?.totalCount > 0
@@ -296,31 +296,31 @@ export default function TopListedManagement() {
         {/* Card 3: Platform Services */}
         <div
           onClick={() => handleTabChange("services")}
-          className={`p-5 rounded-2xl border transition-all cursor-pointer shadow-xs ${
+          className={`p-5 rounded-xl border transition-all cursor-pointer shadow-xs ${
             activeTab === "services"
-              ? "bg-emerald-50/70 border-emerald-300 ring-2 ring-emerald-500/20"
-              : "bg-white border-gray-100 hover:border-emerald-200 hover:shadow-md"
+              ? "bg-orange-50/70 border-[#E8431A] ring-2 ring-[#E8431A]/15"
+              : "bg-white border-[#E2E8F0] hover:border-orange-300 hover:shadow-md"
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">
+            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
               Platform Services
             </span>
-            <div className="w-8 h-8 rounded-lg bg-amber-100/70 text-amber-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-orange-100 text-[#E23E08] flex items-center justify-center">
               <Sparkles size={18} />
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-2xl font-extrabold text-gray-900">
+            <span className="text-2xl font-extrabold text-[#353535]">
               {stats?.services?.topCount ?? "—"}
             </span>
-            <span className="text-xs text-gray-500">
+            <span className="text-xs text-slate-500">
               of {stats?.services?.totalCount ?? "—"} active services Top Listed
             </span>
           </div>
           <div className="mt-2 w-full bg-gray-100 rounded-full h-1.5 overflow-hidden">
             <div
-              className="bg-amber-500 h-1.5 rounded-full transition-all duration-500"
+              className="bg-[#E23E08] h-1.5 rounded-full transition-all duration-500"
               style={{
                 width: `${
                   stats?.services?.totalCount > 0
@@ -334,21 +334,27 @@ export default function TopListedManagement() {
       </div>
 
       {/* ── Main Container: Tabs, Search & Table ─────────────────────── */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden flex flex-col">
+      <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-sm overflow-hidden flex flex-col">
         {/* Navigation Tabs */}
-        <div className="border-b border-gray-100 px-6 pt-4 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
+        <div className="border-b border-[#E2E8F0] px-4 sm:px-6 pt-4 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => handleTabChange("listings")}
               className={`pb-3.5 px-3 text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-2 ${
                 activeTab === "listings"
-                  ? "border-[#E8431A] text-[#E8431A]"
-                  : "border-transparent text-gray-500 hover:text-gray-800"
+                  ? "border-[#E8431A] text-[#E23E08]"
+                  : "border-transparent text-slate-500 hover:text-[#353535]"
               }`}
             >
               <Building2 size={16} />
               <span>Listed Businesses</span>
-              <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">
+              <span
+                className={`text-xs px-2 py-0.5 rounded-full border ${
+                  activeTab === "listings"
+                    ? "bg-orange-50 text-[#E23E08] border-orange-200"
+                    : "bg-gray-100 text-slate-600 border-transparent"
+                }`}
+              >
                 {stats?.listings?.topCount ?? "—"} Top
               </span>
             </button>
@@ -357,13 +363,19 @@ export default function TopListedManagement() {
               onClick={() => handleTabChange("vendors")}
               className={`pb-3.5 px-3 text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-2 ${
                 activeTab === "vendors"
-                  ? "border-[#E8431A] text-[#E8431A]"
-                  : "border-transparent text-gray-500 hover:text-gray-800"
+                  ? "border-[#E8431A] text-[#E23E08]"
+                  : "border-transparent text-slate-500 hover:text-[#353535]"
               }`}
             >
               <Users size={16} />
               <span>Service Providers</span>
-              <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">
+              <span
+                className={`text-xs px-2 py-0.5 rounded-full border ${
+                  activeTab === "vendors"
+                    ? "bg-orange-50 text-[#E23E08] border-orange-200"
+                    : "bg-gray-100 text-slate-600 border-transparent"
+                }`}
+              >
                 {stats?.vendors?.topCount ?? "—"} Top
               </span>
             </button>
@@ -372,13 +384,19 @@ export default function TopListedManagement() {
               onClick={() => handleTabChange("services")}
               className={`pb-3.5 px-3 text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-2 ${
                 activeTab === "services"
-                  ? "border-[#E8431A] text-[#E8431A]"
-                  : "border-transparent text-gray-500 hover:text-gray-800"
+                  ? "border-[#E8431A] text-[#E23E08]"
+                  : "border-transparent text-slate-500 hover:text-[#353535]"
               }`}
             >
               <Sparkles size={16} />
               <span>Services</span>
-              <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">
+              <span
+                className={`text-xs px-2 py-0.5 rounded-full border ${
+                  activeTab === "services"
+                    ? "bg-orange-50 text-[#E23E08] border-orange-200"
+                    : "bg-gray-100 text-slate-600 border-transparent"
+                }`}
+              >
                 {stats?.services?.topCount ?? "—"} Top
               </span>
             </button>
@@ -386,7 +404,7 @@ export default function TopListedManagement() {
 
           {/* Quick Filter: Top Listed Only Toggle */}
           <div className="flex items-center gap-3 pb-3">
-            <label className="flex items-center gap-2 text-xs font-semibold text-gray-700 cursor-pointer select-none">
+            <label className="flex items-center gap-2 text-xs font-semibold text-[#353535] cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={topOnlyFilter}
@@ -394,10 +412,10 @@ export default function TopListedManagement() {
                   setTopOnlyFilter(e.target.checked);
                   setCurrentPage(1);
                 }}
-                className="w-4 h-4 rounded border-gray-300 text-[#E8431A] focus:ring-orange-200 cursor-pointer"
+                className="w-4 h-4 rounded border-[#D3D3D3] accent-[#E8431A] focus:ring-orange-200 cursor-pointer"
               />
               <span className="inline-flex items-center gap-1">
-                <Star size={13} className="text-amber-500 fill-amber-400" />
+                <Star size={13} className="text-[#E8431A] fill-[#E8431A]" />
                 Show Top Listed Only
               </span>
             </label>
@@ -405,29 +423,29 @@ export default function TopListedManagement() {
         </div>
 
         {/* Search & Actions Bar */}
-        <div className="p-4 sm:p-6 border-b border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4 bg-gray-50/50">
+        <div className="p-4 sm:p-6 border-b border-[#E2E8F0] flex flex-col sm:flex-row items-center justify-between gap-4 bg-[#F8FAFC]">
           <div className="relative w-full sm:w-80">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
             <input
               type="text"
               aria-label={`Search ${activeTab}`}
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder={`Search ${activeTab}...`}
-              className="w-full pl-10 pr-4 py-2 bg-white border border-gray-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#E8431A]/20 focus:border-[#E8431A] transition-all"
+              className="w-full pl-10 pr-8 py-2 bg-white border border-[#D3D3D3] rounded-lg text-xs sm:text-sm text-[#353535] focus:outline-none focus:ring-2 focus:ring-orange-200 focus:border-[#E8431A] transition-all"
             />
             {searchInput && (
               <button
                 onClick={() => setSearchInput("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#E23E08] text-xs cursor-pointer"
               >
                 ✕
               </button>
             )}
           </div>
 
-          <div className="text-xs text-gray-500 font-medium">
-            Found <span className="font-bold text-gray-800">{totalItems ?? "—"}</span> {activeTab}
+          <div className="text-xs text-slate-500 font-medium">
+            Found <span className="font-bold text-[#353535]">{totalItems ?? "—"}</span> {activeTab}
           </div>
         </div>
 
@@ -444,7 +462,7 @@ export default function TopListedManagement() {
         <div className="overflow-x-auto flex-1 min-h-[380px]">
           <table className="w-full border-collapse text-left">
             <thead>
-              <tr className="bg-gray-100/80 border-b border-gray-200 text-xs font-bold text-gray-600 uppercase tracking-wider">
+              <tr className="bg-[#F1F2F4] border-b border-[#E2E8F0] text-xs font-bold text-[#353535] uppercase tracking-wider">
                 <th className="p-4 text-center w-16">Sr.</th>
                 <th className="p-4">Entity / Title</th>
                 <th className="p-4">Category</th>
@@ -454,12 +472,12 @@ export default function TopListedManagement() {
                 <th className="p-4 text-center">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 text-sm">
+            <tbody className="divide-y divide-[#E2E8F0] text-sm">
               {loading ? (
                 <tr>
                   <td colSpan={activeTab === "services" ? 5 : 7} className="py-24 text-center">
                     <LoaderSpinner />
-                    <p className="mt-3 text-xs text-gray-400">Loading {activeTab}...</p>
+                    <p className="mt-3 text-xs text-slate-400">Loading {activeTab}...</p>
                   </td>
                 </tr>
               ) : itemsError && items.length === 0 ? (
@@ -470,7 +488,7 @@ export default function TopListedManagement() {
                     <button
                       type="button"
                       onClick={fetchItems}
-                      className="mt-3 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 shadow-sm ring-1 ring-gray-200"
+                      className="mt-3 rounded-lg bg-[#E8431A] hover:bg-[#D03B15] px-4 py-1.5 text-xs font-semibold text-white shadow-sm cursor-pointer transition-colors"
                     >
                       Retry
                     </button>
@@ -478,10 +496,10 @@ export default function TopListedManagement() {
                 </tr>
               ) : items.length === 0 ? (
                 <tr>
-                  <td colSpan={activeTab === "services" ? 5 : 7} className="py-20 text-center text-gray-400">
-                    <Star size={40} className="mx-auto mb-2 opacity-20 text-amber-500" />
-                    <p className="text-base font-semibold text-gray-600">No {activeTab} found</p>
-                    <p className="text-xs text-gray-400 mt-1">
+                  <td colSpan={activeTab === "services" ? 5 : 7} className="py-20 text-center text-slate-400">
+                    <Star size={40} className="mx-auto mb-2 opacity-25 text-[#E8431A]" />
+                    <p className="text-base font-semibold text-[#353535]">No {activeTab} found</p>
+                    <p className="text-xs text-slate-400 mt-1">
                       {topOnlyFilter
                         ? "No items are currently marked as Top Listed."
                         : "Try adjusting your search criteria."}
@@ -497,12 +515,12 @@ export default function TopListedManagement() {
                   return (
                     <tr
                       key={itemId}
-                      className={`hover:bg-gray-50/70 transition-colors ${
-                        isTop ? "bg-amber-50/20" : ""
+                      className={`hover:bg-orange-50/40 transition-colors ${
+                        isTop ? "bg-orange-50/25" : ""
                       }`}
                     >
                       {/* Sr */}
-                      <td className="p-4 text-center text-xs text-gray-500 font-medium">
+                      <td className="p-4 text-center text-xs text-slate-500 font-medium">
                         {(currentPage - 1) * pageSize + idx + 1}
                       </td>
 
@@ -513,26 +531,26 @@ export default function TopListedManagement() {
                             <img
                               src={item.image}
                               alt={item.title}
-                              className="w-10 h-10 rounded-xl object-cover border border-gray-200 shrink-0"
+                              className="w-10 h-10 rounded-xl object-cover border border-[#E2E8F0] shrink-0"
                             />
                           ) : (
-                            <div className="w-10 h-10 rounded-xl bg-gray-100 border border-gray-200 flex items-center justify-center font-bold text-gray-600 shrink-0">
+                            <div className="w-10 h-10 rounded-xl bg-orange-50 border border-orange-200 flex items-center justify-center font-bold text-[#E23E08] shrink-0">
                               {(item.title || "E").charAt(0).toUpperCase()}
                             </div>
                           )}
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5">
-                              <span className="font-semibold text-gray-900 truncate max-w-xs block" title={item.title}>
+                              <span className="font-semibold text-[#353535] truncate max-w-xs block" title={item.title}>
                                 {item.title}
                               </span>
                               {isTop && (
-                                <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
-                                  <Star size={10} className="fill-amber-500 text-amber-500" />
+                                <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-50 text-[#E23E08] border border-orange-200">
+                                  <Star size={10} className="fill-[#E8431A] text-[#E8431A]" />
                                   Top
                                 </span>
                               )}
                             </div>
-                            <span className="text-[11px] text-gray-400 block font-mono">
+                            <span className="text-[11px] text-slate-400 block font-mono">
                               ID: {item.code}
                             </span>
                           </div>
@@ -542,11 +560,11 @@ export default function TopListedManagement() {
                       {/* Category */}
                       <td className="p-4">
                         <div className="flex flex-col">
-                          <span className="text-xs font-semibold text-gray-800">
+                          <span className="text-xs font-semibold text-[#353535]">
                             {item.category}
                           </span>
                           {item.subCategory && (
-                            <span className="text-[11px] text-gray-400 truncate max-w-[150px]">
+                            <span className="text-[11px] text-slate-400 truncate max-w-[150px]">
                               {item.subCategory}
                             </span>
                           )}
@@ -556,7 +574,7 @@ export default function TopListedManagement() {
                       {/* Location */}
                       {activeTab !== "services" && (
                         <td className="p-4">
-                          <span className="text-xs text-gray-600 block max-w-[160px] truncate" title={item.location}>
+                          <span className="text-xs text-slate-600 block max-w-[160px] truncate" title={item.location}>
                             {item.location || "—"}
                           </span>
                         </td>
@@ -566,10 +584,10 @@ export default function TopListedManagement() {
                       {activeTab !== "services" && (
                         <td className="p-4">
                           <div className="flex flex-col">
-                            <span className="text-xs font-medium text-gray-800 truncate max-w-[150px]">
+                            <span className="text-xs font-medium text-[#353535] truncate max-w-[150px]">
                               {item.owner}
                             </span>
-                            <span className="text-[11px] text-gray-400 font-mono">
+                            <span className="text-[11px] text-slate-400 font-mono">
                               {item.ownerPhone}
                             </span>
                           </div>
@@ -584,20 +602,20 @@ export default function TopListedManagement() {
                           onClick={() => handleToggleTopListed(item)}
                           className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer shadow-xs ${
                             isTop
-                              ? "bg-amber-100/80 text-amber-900 border border-amber-300 hover:bg-amber-200"
-                              : "bg-gray-100 text-gray-600 border border-gray-200 hover:bg-gray-200 hover:text-gray-900"
+                              ? "bg-[#E8431A] text-white border border-[#E8431A] hover:bg-[#D03B15]"
+                              : "bg-white text-slate-600 border border-[#D3D3D3] hover:bg-orange-50 hover:border-[#E8431A] hover:text-[#E23E08]"
                           } disabled:opacity-50 disabled:cursor-not-allowed`}
                           title={isTop ? "Click to remove from Top List" : "Click to Pin at Top everywhere"}
                         >
                           {isToggling ? (
-                            <svg className="animate-spin h-3.5 w-3.5 text-amber-600" viewBox="0 0 24 24" fill="none">
+                            <svg className={`animate-spin h-3.5 w-3.5 ${isTop ? "text-white" : "text-[#E8431A]"}`} viewBox="0 0 24 24" fill="none">
                               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
                             </svg>
                           ) : (
                             <Star
                               size={13}
-                              className={isTop ? "text-amber-500 fill-amber-500" : "text-gray-400"}
+                              className={isTop ? "text-white fill-white" : "text-slate-400"}
                             />
                           )}
                           <span>{isTop ? "Top Listed" : "Normal"}</span>
@@ -620,7 +638,7 @@ export default function TopListedManagement() {
                           <button
                             type="button"
                             onClick={() => navigate(`/vendor/${itemId}`)}
-                            className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors cursor-pointer"
+                            className="p-1.5 text-[#E8431A] hover:bg-orange-50 rounded-lg transition-colors cursor-pointer"
                             title="View Vendor Details"
                           >
                             <ExternalLink size={16} />
@@ -630,7 +648,7 @@ export default function TopListedManagement() {
                           <button
                             type="button"
                             onClick={() => navigate(`/service/view/${itemId}`)}
-                            className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors cursor-pointer"
+                            className="p-1.5 text-[#E8431A] hover:bg-orange-50 rounded-lg transition-colors cursor-pointer"
                             title="View Service Details"
                           >
                             <ExternalLink size={16} />
@@ -647,31 +665,31 @@ export default function TopListedManagement() {
 
         {/* Pagination Footer */}
         {!loading && totalItems > 0 && (
-          <div className="p-4 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-500">
+          <div className="p-4 border-t border-[#E2E8F0] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
             <div>
               Showing{" "}
-              <span className="font-semibold text-gray-800">
+              <span className="font-semibold text-[#353535]">
                 {(currentPage - 1) * pageSize + 1}
               </span>{" "}
               to{" "}
-              <span className="font-semibold text-gray-800">
+              <span className="font-semibold text-[#353535]">
                 {Math.min(currentPage * pageSize, totalItems)}
               </span>{" "}
-              of <span className="font-semibold text-gray-800">{totalItems}</span> entries
+              of <span className="font-semibold text-[#353535]">{totalItems}</span> entries
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 aria-label="Previous page"
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
-                className="p-1.5 border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                className="w-9 h-9 flex items-center justify-center border border-[#D3D3D3] text-[#353535] rounded-full hover:border-[#E8431A] hover:bg-orange-50 hover:text-[#E23E08] disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer"
               >
                 <ChevronLeft size={16} />
               </button>
 
-              <span className="px-3 py-1 font-semibold text-gray-800">
+              <span className="px-3 py-1 font-semibold text-[#353535]">
                 Page {currentPage} of {totalPages}
               </span>
 
@@ -680,7 +698,7 @@ export default function TopListedManagement() {
                 aria-label="Next page"
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                 disabled={currentPage === totalPages}
-                className="p-1.5 border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                className="w-9 h-9 flex items-center justify-center border border-[#D3D3D3] text-[#353535] rounded-full hover:border-[#E8431A] hover:bg-orange-50 hover:text-[#E23E08] disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer"
               >
                 <ChevronRight size={16} />
               </button>

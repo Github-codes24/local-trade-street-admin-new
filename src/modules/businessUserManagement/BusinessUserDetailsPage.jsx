@@ -173,18 +173,18 @@ const BusinessUserDetailsPage = () => {
           return (
             <div className="flex flex-col">
               <div className="flex items-center gap-2">
-                <span className="font-bold text-slate-900">
+                <span className="font-bold text-[#353535]">
                   {listing.businessListingName || "—"}
                 </span>
                 {isPrimary && (
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
-                    <Star size={10} className="fill-amber-500 text-amber-500" /> Primary
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-50 text-[#E23E08] border border-orange-200">
+                    <Star size={10} className="fill-[#E8431A] text-[#E8431A]" /> Primary
                   </span>
                 )}
               </div>
               <div className="flex items-center gap-2 mt-0.5">
                 {listing.listingId && (
-                  <span className="text-[10px] font-semibold text-emerald-700">
+                  <span className="text-[10px] font-semibold text-[#E23E08]">
                     ID: {listing.listingId}
                   </span>
                 )}
@@ -260,8 +260,8 @@ const BusinessUserDetailsPage = () => {
             <span
               className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold shadow-xs ${
                 isTop
-                  ? "bg-amber-50 text-amber-800 border border-amber-300"
-                  : "bg-slate-50 text-slate-500 border border-slate-200"
+                  ? "bg-orange-50 text-[#E23E08] border border-orange-200"
+                  : "bg-slate-50 text-slate-500 border border-[#E2E8F0]"
               }`}
             >
               {hasStatus ? (isTop ? "Top Listed" : "Normal") : "—"}
@@ -370,7 +370,7 @@ const BusinessUserDetailsPage = () => {
                 onClick={() =>
                   navigate(`/ViewBusinessEnquery/${lid}`)
                 }
-                className="flex items-center gap-1 px-3 py-1 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg border border-emerald-200 transition-colors cursor-pointer"
+                className="flex items-center gap-1 px-3 py-1 text-xs font-bold text-[#E23E08] bg-orange-50 hover:bg-orange-100 rounded-lg border border-orange-200 transition-colors cursor-pointer"
                 title="View Customer Enquiries"
               >
                 <Eye size={13} />
@@ -411,7 +411,7 @@ const BusinessUserDetailsPage = () => {
 
   if (loading) {
     return (
-      <div className="p-6 bg-white min-h-screen flex justify-center items-center">
+      <div className="p-12 bg-white rounded-xl border border-[#E2E8F0] shadow-sm min-h-[60vh] flex justify-center items-center">
         <LoaderSpinner />
       </div>
     );
@@ -419,19 +419,19 @@ const BusinessUserDetailsPage = () => {
 
   if (!userData && loadError) {
     return (
-      <div className="p-8 bg-white min-h-screen text-center">
+      <div className="p-8 bg-white rounded-xl border border-[#E2E8F0] shadow-sm text-center">
         <p role="alert" className="text-sm font-semibold text-red-600">{loadError}</p>
         <button
           type="button"
           onClick={fetchUserDetails}
-          className="mt-4 rounded-xl bg-[#E8431A] px-4 py-2 text-xs font-bold text-white"
+          className="mt-4 rounded-lg bg-[#E8431A] hover:bg-[#D03B15] px-4 py-2 text-xs font-bold text-white cursor-pointer transition-colors"
         >
           Retry
         </button>
         <button
           type="button"
           onClick={() => navigate("/business-user")}
-          className="ml-2 mt-4 rounded-xl border border-slate-300 px-4 py-2 text-xs font-bold text-slate-700"
+          className="ml-2 mt-4 rounded-lg border border-[#D3D3D3] px-4 py-2 text-xs font-bold text-[#353535] hover:bg-gray-50 cursor-pointer transition-colors"
         >
           Back to Business Users
         </button>
@@ -441,11 +441,11 @@ const BusinessUserDetailsPage = () => {
 
   if (!userData) {
     return (
-      <div className="p-8 bg-white min-h-screen text-center">
-        <p className="text-sm font-semibold text-slate-700">Business User Not Found</p>
+      <div className="p-8 bg-white rounded-xl border border-[#E2E8F0] shadow-sm text-center">
+        <p className="text-sm font-semibold text-[#353535]">Business User Not Found</p>
         <button
           onClick={() => navigate("/business-user")}
-          className="mt-4 px-4 py-2 text-xs font-bold bg-[#E8431A] text-white rounded-xl"
+          className="mt-4 px-4 py-2 text-xs font-bold bg-[#E8431A] hover:bg-[#D03B15] text-white rounded-lg cursor-pointer transition-colors"
         >
           Back to Business Users
         </button>
@@ -454,25 +454,24 @@ const BusinessUserDetailsPage = () => {
   }
 
   return (
-    <div className="p-6 bg-[#F8FAFC] min-h-screen font-sans -m-6">
-      <div className="max-w-6xl mx-auto space-y-6">
+    <div className="max-w-6xl mx-auto space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div className="flex items-center gap-3">
             <button
               onClick={() => navigate("/business-user")}
-              className="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-600 hover:text-emerald-600 transition shadow-xs cursor-pointer"
+              className="w-9 h-9 rounded-xl bg-white border border-[#D3D3D3] flex items-center justify-center text-[#353535] hover:text-[#E8431A] hover:border-orange-300 hover:bg-orange-50 transition shadow-xs cursor-pointer"
             >
               <ArrowLeft size={17} />
             </button>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-2xl font-bold text-slate-900">
+                <h1 className="text-2xl font-bold text-[#353535]">
                   Business User Details
                 </h1>
                 {userData.venId && (
-                  <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
-                    <Hash size={11} className="text-emerald-600" />
+                  <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-0.5 rounded-full bg-orange-50 text-[#E23E08] border border-orange-200">
+                    <Hash size={11} className="text-[#E8431A]" />
                     {userData.venId}
                   </span>
                 )}
@@ -485,7 +484,7 @@ const BusinessUserDetailsPage = () => {
 
           <button
             onClick={() => navigate(`/vendor/${userData.id}`)}
-            className="flex items-center gap-1.5 px-4 py-2 bg-[#E8431A] hover:bg-[#D03B15] text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer"
+            className="flex items-center gap-1.5 px-4 py-2 bg-[#E8431A] hover:bg-[#D03B15] text-white rounded-lg text-xs font-bold transition shadow-xs cursor-pointer"
           >
             <span>View Full Provider Profile</span>
           </button>
@@ -501,8 +500,8 @@ const BusinessUserDetailsPage = () => {
         )}
 
         {/* Profile Card */}
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 flex flex-col md:flex-row items-start gap-6">
-          <div className="w-24 h-24 rounded-2xl overflow-hidden bg-emerald-50 border-2 border-emerald-200 flex items-center justify-center shrink-0 shadow-2xs">
+        <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-sm p-6 flex flex-col md:flex-row items-start gap-6">
+          <div className="w-24 h-24 rounded-2xl overflow-hidden bg-orange-50 border-2 border-orange-200 flex items-center justify-center shrink-0 shadow-2xs">
             {userData.profileImage ? (
               <img
                 src={userData.profileImage}
@@ -510,7 +509,7 @@ const BusinessUserDetailsPage = () => {
                 className="w-full h-full object-cover"
               />
             ) : (
-              <span className="text-3xl font-bold text-emerald-700 select-none">
+              <span className="text-3xl font-bold text-[#E23E08] select-none">
                 {userData.name?.charAt(0).toUpperCase() || "B"}
               </span>
             )}
@@ -564,17 +563,17 @@ const BusinessUserDetailsPage = () => {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs text-slate-700">
-              <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                <Phone size={14} className="text-emerald-600 shrink-0" />
-                <span className="font-semibold">{userData.phone || "—"}</span>
+              <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-[#E2E8F0]">
+                <Phone size={14} className="text-[#E8431A] shrink-0" />
+                <span className="font-semibold text-[#353535]">{userData.phone || "—"}</span>
               </div>
-              <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                <Mail size={14} className="text-slate-500 shrink-0" />
-                <span className="font-semibold truncate">{userData.email || "—"}</span>
+              <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-[#E2E8F0]">
+                <Mail size={14} className="text-[#E8431A] shrink-0" />
+                <span className="font-semibold text-[#353535] truncate">{userData.email || "—"}</span>
               </div>
-              <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                <MapPin size={14} className="text-slate-500 shrink-0" />
-                <span className="font-semibold truncate">
+              <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-[#E2E8F0]">
+                <MapPin size={14} className="text-[#E8431A] shrink-0" />
+                <span className="font-semibold text-[#353535] truncate">
                   {userData.city || "—"}, {userData.state || ""}
                 </span>
               </div>
@@ -583,11 +582,11 @@ const BusinessUserDetailsPage = () => {
         </div>
 
         {/* Subscription & Plan Card */}
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-6">
+        <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-sm p-6">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <CreditCard size={18} className="text-emerald-600" />
-              <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
+              <CreditCard size={18} className="text-[#E8431A]" />
+              <h3 className="text-sm font-bold text-[#353535] uppercase tracking-wider">
                 Active Subscription &amp; Plan Details
               </h3>
             </div>
@@ -645,11 +644,11 @@ const BusinessUserDetailsPage = () => {
           )}
 
           {/* Business Quota Summary */}
-          <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between flex-wrap gap-2 text-xs">
+          <div className="mt-4 pt-3 border-t border-[#E2E8F0] flex items-center justify-between flex-wrap gap-2 text-xs">
             <div className="flex items-center gap-2">
-              <Building2 size={14} className="text-emerald-600" />
-              <span className="font-semibold text-slate-700">Multi-Business Quota:</span>
-              <span className="font-bold text-slate-900">
+              <Building2 size={14} className="text-[#E8431A]" />
+              <span className="font-semibold text-slate-600">Multi-Business Quota:</span>
+              <span className="font-bold text-[#353535]">
                 {listings.length} Created
                 {subscription?.limits?.maxListings
                   ? ` / ${subscription.limits.isListingsUnlimited ? "Unlimited" : subscription.limits.maxListings} Allowed`
@@ -666,10 +665,10 @@ const BusinessUserDetailsPage = () => {
         </div>
 
         {/* Business Listings Section */}
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-4">
+        <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-sm p-6 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-base font-bold text-slate-900 uppercase tracking-wider">
+              <h2 className="text-base font-bold text-[#353535] uppercase tracking-wider">
                 Business Listings ({listings.length})
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
@@ -679,22 +678,22 @@ const BusinessUserDetailsPage = () => {
           </div>
 
           {listings.length === 0 ? (
-            <div className="p-8 text-center border border-dashed border-slate-200 rounded-xl bg-slate-50/50">
+            <div className="p-8 text-center border border-dashed border-[#D3D3D3] rounded-xl bg-slate-50/50">
               <FileText className="w-10 h-10 text-slate-300 mx-auto mb-2" />
               <p className="text-xs font-semibold text-slate-600">
                 No business listings registered yet for this user.
               </p>
             </div>
           ) : (
-            <div className="border border-slate-200 rounded-xl overflow-x-auto">
+            <div className="border border-[#E2E8F0] rounded-xl overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
-                <thead className="bg-slate-100/80 border-b border-slate-200 text-slate-700">
+                <thead className="bg-[#F1F2F4] border-b border-[#E2E8F0] text-[#353535]">
                   {table.getHeaderGroups().map((hg) => (
                     <tr key={hg.id}>
                       {hg.headers.map((header) => (
                         <th
                           key={header.id}
-                          className="p-3 font-bold uppercase tracking-wider text-slate-600"
+                          className="p-3 font-bold uppercase tracking-wider text-[#353535]"
                         >
                           {flexRender(
                             header.column.columnDef.header,
@@ -705,7 +704,7 @@ const BusinessUserDetailsPage = () => {
                     </tr>
                   ))}
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#E2E8F0]">
                   {table.getRowModel().rows.map((row) => (
                     <tr
                       key={row.id}
@@ -742,7 +741,7 @@ const BusinessUserDetailsPage = () => {
                 <button
                   onClick={() => table.previousPage()}
                   disabled={!table.getCanPreviousPage()}
-                  className="p-1 rounded-lg text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  className="p-1 rounded-lg text-[#353535] hover:bg-orange-50 hover:text-[#E23E08] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
                 >
                   <CircleChevronLeft size={20} />
                 </button>
@@ -751,10 +750,10 @@ const BusinessUserDetailsPage = () => {
                   <button
                     key={index}
                     onClick={() => table.setPageIndex(index)}
-                    className={`w-6 h-6 flex items-center justify-center rounded-lg text-xs font-bold transition cursor-pointer ${
+                    className={`w-7 h-7 flex items-center justify-center rounded-full text-xs font-bold transition cursor-pointer ${
                       pagination.pageIndex === index
                         ? "bg-[#E8431A] text-white"
-                        : "text-slate-700 hover:bg-slate-100"
+                        : "text-[#353535] border border-[#D3D3D3] hover:border-[#E8431A] hover:bg-orange-50 hover:text-[#E23E08]"
                     }`}
                   >
                     {index + 1}
@@ -764,7 +763,7 @@ const BusinessUserDetailsPage = () => {
                 <button
                   onClick={() => table.nextPage()}
                   disabled={!table.getCanNextPage()}
-                  className="p-1 rounded-lg text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  className="p-1 rounded-lg text-[#353535] hover:bg-orange-50 hover:text-[#E23E08] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
                 >
                   <CircleChevronRight size={20} />
                 </button>
@@ -772,12 +771,11 @@ const BusinessUserDetailsPage = () => {
             </div>
           )}
         </div>
-      </div>
 
       {/* ── Business Listing Rejection Modal ── */}
       {listingRejectModal.open && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-xl border border-slate-200">
+          <div className="bg-white rounded-xl max-w-md w-full p-5 space-y-4 shadow-xl border border-[#E2E8F0]">
             <h3 className="text-base font-bold text-slate-900">
               Reject Business Listing: {listingRejectModal.name}
             </h3>
