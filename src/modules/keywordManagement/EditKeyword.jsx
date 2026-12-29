@@ -25,10 +25,10 @@ const EditKeyword = () => {
   const dispatch = useDispatch();
   const rowData = location.state;
 
-  const { loading: apiLoading, success } = useSelector(
+  const { loading: apiLoading, success, error: apiError } = useSelector(
     (state) => state.editKeyword || {}
   );
-  const { data: fetchedData, loading: fetchLoading } = useSelector(
+  const { data: fetchedData, loading: fetchLoading, error: fetchError } = useSelector(
     (state) => state.keywordDetail || {}
   );
   const categoryboth = useSelector((state) => state.categoryboth || {});
@@ -207,7 +207,7 @@ const EditKeyword = () => {
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#16A34A] hover:border-green-200 transition-all shadow-sm flex-shrink-0"
+            className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#E8431A] hover:border-orange-300 transition-all shadow-sm flex-shrink-0"
           >
             <ArrowLeft size={17} />
           </button>
@@ -223,23 +223,43 @@ const EditKeyword = () => {
             <LoaderSpinner />
           </div>
         ) : !dataToUse && !isDataInitialized ? (
-          <div className="p-6 text-center text-gray-500 flex-1 flex flex-col items-center justify-center">
-            <p className="mb-3">No keyword data found.</p>
-            <button
-              onClick={() => navigate(-1)}
-              className="text-[#16A34A] underline font-semibold cursor-pointer"
-            >
-              Go Back
-            </button>
+          <div className="p-6 text-center text-gray-500 flex-1 flex flex-col items-center justify-center gap-3">
+            <p className={fetchError ? "text-red-600 text-sm font-medium" : "mb-1"}>
+              {fetchError || "No keyword data found."}
+            </p>
+            <div className="flex items-center gap-3">
+              {fetchError && id && (
+                <button
+                  type="button"
+                  onClick={() => dispatch(fetchKeywordById(id))}
+                  className="px-4 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer"
+                >
+                  Retry
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => navigate(-1)}
+                className="text-[#E8431A] underline font-semibold cursor-pointer text-sm"
+              >
+                Go Back
+              </button>
+            </div>
           </div>
         ) : (
           <>
             <div className="flex-1">
               <div className="flex justify-between items-center mb-8">
-                <h2 className="text-[#16A34A] text-[18px] font-semibold">
+                <h2 className="text-[#E8431A] text-[18px] font-semibold">
                   Service Configuration
                 </h2>
               </div>
+
+              {apiError && (
+                <div role="alert" className="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                  {apiError}
+                </div>
+              )}
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6">
                 {/* Category */}
@@ -250,7 +270,7 @@ const EditKeyword = () => {
                   <select
                     value={category}
                     onChange={handleCategoryChange}
-                    className="w-full h-[45px] bg-white border border-gray-300 rounded-[6px] px-4 outline-none focus:border-[#16A34A] text-gray-700 cursor-pointer"
+                    className="w-full h-[45px] bg-white border border-gray-300 rounded-[6px] px-4 outline-none focus:border-[#E8431A] text-gray-700 cursor-pointer"
                   >
                     <option value="">Select Category</option>
                     {categories.map((cat) => (
@@ -269,7 +289,7 @@ const EditKeyword = () => {
                   <select
                     value={subCategory}
                     onChange={(e) => setSubCategory(e.target.value)}
-                    className="w-full h-[45px] bg-white border border-gray-300 rounded-[6px] px-4 outline-none focus:border-[#16A34A] text-gray-700 cursor-pointer"
+                    className="w-full h-[45px] bg-white border border-gray-300 rounded-[6px] px-4 outline-none focus:border-[#E8431A] text-gray-700 cursor-pointer"
                     disabled={!category || subLoading}
                   >
                     <option value="">
@@ -295,13 +315,13 @@ const EditKeyword = () => {
                     className={`min-h-[48px] bg-[#F7F8F9] border rounded-[8px] px-3 py-2 flex flex-wrap gap-2 items-center transition-colors ${
                       keywordError
                         ? "border-red-500 focus-within:border-red-500"
-                        : "border-gray-300 focus-within:border-[#16A34A]"
+                        : "border-gray-300 focus-within:border-[#E8431A]"
                     }`}
                   >
                     {keywords.map((kw) => (
                       <span
                         key={kw}
-                        className="flex items-center gap-1.5 bg-green-50 border border-green-200 text-emerald-700 text-xs font-medium px-2.5 py-1 rounded-full shadow-sm cursor-pointer hover:bg-green-100 transition-all"
+                        className="flex items-center gap-1.5 bg-orange-50 border border-orange-200 text-[#E23E08] text-xs font-medium px-2.5 py-1 rounded-full shadow-sm cursor-pointer hover:bg-orange-100 transition-all"
                         onClick={() => handleEditKeyword(kw)}
                         title="Click to edit"
                       >
@@ -351,7 +371,7 @@ const EditKeyword = () => {
                 type="button"
                 onClick={handleSubmit}
                 disabled={apiLoading}
-                className="w-40 py-2.5 bg-[#16A34A] text-white rounded-lg font-semibold flex items-center justify-center hover:bg-green-600 transition shadow-md disabled:opacity-70 cursor-pointer"
+                className="w-40 py-2.5 bg-[#E8431A] text-white rounded-lg font-semibold flex items-center justify-center hover:bg-[#D03B15] transition shadow-md disabled:opacity-70 cursor-pointer"
               >
                 {apiLoading ? (
                   <Loader2 className="animate-spin" size={20} />

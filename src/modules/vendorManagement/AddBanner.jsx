@@ -45,8 +45,19 @@ const AddBanner = () => {
     processFile(file);
   };
 
+  useEffect(() => {
+    return () => {
+      if (previewUrl && previewUrl.startsWith("blob:")) {
+        URL.revokeObjectURL(previewUrl);
+      }
+    };
+  }, [previewUrl]);
+
   const processFile = (file) => {
-    // Basic validation
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select a valid image file (JPG, PNG, or WEBP).");
+      return;
+    }
     if (file.size > 5 * 1024 * 1024) {
       toast.error("File size is too large (Max 5MB)");
       return;
@@ -89,8 +100,10 @@ const AddBanner = () => {
         {/* ── Page Title ── */}
         <div className="flex items-center gap-3 mb-1">
           <button
+            type="button"
+            aria-label="Back to banners"
             onClick={() => navigate(`/vendor/${id}/banners`)}
-            className="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#16A34A] hover:border-green-200 transition-all shadow-sm flex-shrink-0"
+            className="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#E8431A] hover:border-orange-300 transition-all shadow-sm flex-shrink-0"
           >
             <ArrowLeft size={17} />
           </button>
@@ -132,7 +145,7 @@ const AddBanner = () => {
               className={`w-full rounded-xl border-2 border-dashed transition-colors cursor-pointer flex flex-col items-center justify-center py-12 px-6 ${
                 loading
                   ? "opacity-50 cursor-not-allowed border-slate-200 bg-slate-50"
-                  : "border-slate-300 bg-white hover:border-[#16A34A] hover:bg-green-50"
+                  : "border-slate-300 bg-white hover:border-[#E8431A] hover:bg-orange-50"
               }`}
               style={{ minHeight: 180 }}
             >
@@ -146,7 +159,7 @@ const AddBanner = () => {
                   <p className="text-xs text-slate-500 font-medium">
                     {fileName}
                   </p>
-                  <p className="text-xs text-[#16A34A] font-semibold">
+                  <p className="text-xs text-[#E8431A] font-semibold">
                     {loading ? "Uploading..." : "Click to change image"}
                   </p>
                 </div>
@@ -195,7 +208,7 @@ const AddBanner = () => {
               disabled={!previewUrl || loading}
               className={`px-5 py-2.5 rounded-xl text-sm font-bold text-white transition-colors flex items-center gap-2 ${
                 previewUrl && !loading
-                  ? "bg-[#16A34A] hover:bg-green-600 shadow-sm"
+                  ? "bg-[#E8431A] hover:bg-[#D03B15] shadow-sm"
                   : "bg-slate-300 cursor-not-allowed"
               }`}
             >

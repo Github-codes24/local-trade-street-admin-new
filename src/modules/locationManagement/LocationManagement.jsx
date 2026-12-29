@@ -21,7 +21,7 @@ const PAGE_SIZE = 10;
 const LocationManagement = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const { locations, loading, totalPages, totalRecords } = useSelector(
+  const { locations, loading, error, totalPages, totalRecords } = useSelector(
     (state) => state.getalllocation,
   );
 
@@ -30,6 +30,7 @@ const LocationManagement = () => {
   const [selectedState, setSelectedState] = useState("State");
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [selectedRow, setSelectedRow] = useState(null);
+  const [deleting, setDeleting] = useState(false);
   const [currentPage, setCurrentPage] = useState(1); // 1-based for API
 
   const dropdownRef = useRef(null);
@@ -66,20 +67,24 @@ const LocationManagement = () => {
   }, [search, selectedState, locations]);
 
   const statesList = useMemo(
-    () => [...new Set(locations.map((l) => l.state))],
+    () => [...new Set(locations.map((l) => l.state).filter(Boolean))],
     [locations],
   );
 
   const handleDelete = async () => {
-    if (selectedRow?._id) {
-      await dispatch(deleteLocation(selectedRow._id));
-
-      // If last item on page, go back one page; otherwise re-fetch current page
-      if (locations.length === 1 && currentPage > 1) {
-        setCurrentPage((p) => p - 1);
-      } else {
-        dispatch(getAllLocations({ page: currentPage, limit: PAGE_SIZE }));
+    if (!selectedRow?._id || deleting) return;
+    setDeleting(true);
+    try {
+      const result = await dispatch(deleteLocation(selectedRow._id));
+      if (deleteLocation.fulfilled.match(result)) {
+        if (locations.length === 1 && currentPage > 1) {
+          setCurrentPage((p) => p - 1);
+        } else {
+          dispatch(getAllLocations({ page: currentPage, limit: PAGE_SIZE }));
+        }
       }
+    } finally {
+      setDeleting(false);
       setShowDeleteModal(false);
       setSelectedRow(null);
     }
@@ -157,8 +162,9 @@ const LocationManagement = () => {
             />
             <input
               type="text"
+              aria-label="Search city, state or pincode"
               placeholder="Search city, state or pincode..."
-              className="pl-9 pr-3 py-2 border border-gray-200 rounded-lg w-full text-sm bg-[#F7F8F9] focus:outline-none focus:ring-1 focus:ring-green-500"
+              className="pl-9 pr-3 py-2 border border-gray-200 rounded-lg w-full text-sm bg-[#F7F8F9] focus:outline-none focus:ring-1 focus:ring-orange-200"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -200,7 +206,7 @@ const LocationManagement = () => {
             </div>
             <button
               onClick={() => navigate("/add-city")}
-              className="flex cursor-pointer items-center gap-2 bg-[#16A34A] text-white text-sm font-semibold px-5 py-2.5 rounded-lg shadow-sm hover:bg-green-600 transition-all"
+              className="flex cursor-pointer items-center gap-2 bg-[#E8431A] text-white text-sm font-semibold px-5 py-2.5 rounded-lg shadow-sm hover:bg-[#D03B15] transition-all"
             >
               <Plus size={16} /> Add City
             </button>
@@ -227,6 +233,21 @@ const LocationManagement = () => {
                 <tr>
                   <td colSpan={5} className="py-20 text-center">
                     <LoaderSpinner />
+                  </td>
+                </tr>
+              ) : error && locations.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="p-20 text-center">
+                    <p className="text-sm font-semibold text-red-600">{error}</p>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        dispatch(getAllLocations({ page: currentPage, limit: PAGE_SIZE }))
+                      }
+                      className="mt-3 px-4 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer"
+                    >
+                      Retry
+                    </button>
                   </td>
                 </tr>
               ) : filteredData.length === 0 ? (
@@ -278,14 +299,16 @@ const LocationManagement = () => {
 
         {/* Pagination Section */}
         <div className="flex flex-col sm:flex-row justify-between items-center mt-6 gap-4">
-          <p className="text-[#16A34A] font-medium">
-            Showing <span className="text-[#16A34A]">{showingFrom}</span> to{" "}
-            <span className="text-[#16A34A]">{showingTo}</span> of{" "}
-            <span className="text-[#16A34A]">{totalRecords}</span> Entries
+          <p className="text-[#E8431A] font-medium">
+            Showing <span className="text-[#E8431A]">{showingFrom}</span> to{" "}
+            <span className="text-[#E8431A]">{showingTo}</span> of{" "}
+            <span className="text-[#E8431A]">{totalRecords}</span> Entries
           </p>
 
           <div className="flex items-center gap-2">
             <button
+              type="button"
+              aria-label="Previous page"
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               disabled={currentPage === 1}
               className="w-9 h-9 border border-gray-300 rounded-full flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed hover:bg-gray-100 transition-all"
@@ -297,6 +320,8 @@ const LocationManagement = () => {
             <div className="flex gap-1">{renderPageButtons()}</div>
 
             <button
+              type="button"
+              aria-label="Next page"
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
               disabled={currentPage === totalPages}
               className="w-9 h-9 border border-gray-300 rounded-full flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed hover:bg-gray-100 transition-all"
@@ -314,8 +339,11 @@ const LocationManagement = () => {
         message={`Are you sure you want to delete this location? This action cannot be undone.`}
         confirmText="Delete"
         cancelText="Cancel"
+        loading={deleting}
         onConfirm={handleDelete}
-        onCancel={() => setShowDeleteModal(false)}
+        onCancel={() => {
+          if (!deleting) setShowDeleteModal(false);
+        }}
       />
     </div>
   );

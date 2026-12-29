@@ -28,7 +28,7 @@ export default function SearchableSelect({
   disabled = false,
   loading = false,
   className = "",
-  accentColor = "#0e9a64",
+  accentColor = "#E8431A",
   allowClear = true,
 }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -188,7 +188,7 @@ export default function SearchableSelect({
           disabled
             ? "bg-slate-100/80 border-slate-200 text-slate-400 cursor-not-allowed opacity-75"
             : isOpen
-            ? "bg-white border-[#0e9a64] ring-2 ring-emerald-500/15 shadow-sm text-slate-800"
+            ? "bg-white border-[#E8431A] ring-2 ring-orange-500/15 shadow-sm text-slate-800"
             : selectedOption
             ? "bg-white border-slate-200 text-slate-900 hover:border-slate-300 shadow-2xs"
             : "bg-[#F8FAFC] border-slate-200 text-slate-500 hover:bg-white hover:border-slate-300"
@@ -199,7 +199,7 @@ export default function SearchableSelect({
         <div className="flex items-center gap-2 min-w-0 flex-1">
           {loading ? (
             <div className="flex items-center gap-2 text-slate-400">
-              <Loader2 className="w-3.5 h-3.5 animate-spin text-[#0e9a64]" />
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-[#E8431A]" />
               <span className="truncate">Loading options...</span>
             </div>
           ) : selectedOption ? (
@@ -235,7 +235,7 @@ export default function SearchableSelect({
           )}
           <ChevronDown
             className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
-              isOpen ? "rotate-180 text-[#0e9a64]" : ""
+              isOpen ? "rotate-180 text-[#E8431A]" : ""
             }`}
           />
         </div>
@@ -257,7 +257,7 @@ export default function SearchableSelect({
                 value={searchTerm}
                 onChange={handleInputChange}
                 placeholder={searchPlaceholder}
-                className="w-full pl-8 pr-7 py-1.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 outline-none focus:border-[#0e9a64] focus:ring-1 focus:ring-emerald-500/30 transition-all font-medium"
+                className="w-full pl-8 pr-7 py-1.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 outline-none focus:border-[#E8431A] focus:ring-1 focus:ring-orange-500/30 transition-all font-medium"
               />
               {searchTerm && (
                 <button
@@ -298,7 +298,7 @@ export default function SearchableSelect({
                     onClick={() => handleSelect(opt)}
                     className={`w-full px-3 py-2 rounded-xl text-left flex items-center justify-between gap-2 transition-all cursor-pointer text-xs ${
                       isSelected
-                        ? "bg-emerald-50/90 text-[#0e9a64] font-bold"
+                        ? "bg-orange-50 text-[#E23E08] font-bold"
                         : "text-slate-700 hover:bg-slate-100/80 font-medium"
                     }`}
                     role="option"
@@ -318,7 +318,7 @@ export default function SearchableSelect({
                         <span
                           className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold ${
                             isSelected
-                              ? "bg-[#0e9a64] text-white"
+                              ? "bg-[#E8431A] text-white"
                               : "bg-slate-100 text-slate-600 border border-slate-200/80"
                           }`}
                         >
@@ -326,7 +326,7 @@ export default function SearchableSelect({
                         </span>
                       )}
                       {isSelected && (
-                        <Check className="w-3.5 h-3.5 text-[#0e9a64] stroke-[2.5]" />
+                        <Check className="w-3.5 h-3.5 text-[#E8431A] stroke-[2.5]" />
                       )}
                     </div>
                   </button>

@@ -45,7 +45,7 @@ const ToolbarBtn = ({ onClick, active, title, children }) => (
       onClick();
     }}
     className={`p-1.5 rounded cursor-pointer transition-colors ${
-      active ? "bg-[#16A34A] text-white" : "text-gray-600 hover:bg-gray-100"
+      active ? "bg-[#E8431A] text-white" : "text-gray-600 hover:bg-gray-100"
     }`}
   >
     {children}
@@ -65,6 +65,7 @@ const AddBlog = () => {
     categoryId: "",
     image: null,
   });
+  const [imagePreview, setImagePreview] = useState(null);
   const [titleError, setTitleError] = useState("");
   const [authorError, setAuthorError] = useState("");
 
@@ -118,16 +119,46 @@ const AddBlog = () => {
   }, [dispatch]);
 
   useEffect(() => {
+    return () => {
+      if (imagePreview && imagePreview.startsWith("blob:")) {
+        URL.revokeObjectURL(imagePreview);
+      }
+    };
+  }, [imagePreview]);
+
+  useEffect(() => {
     if (successMessage) {
       toast.success("Blog created successfully", { toastId: "add-blog-toast" });
       dispatch(clearBlogState());
       navigate("/blog");
     }
-    if (error) {
-      toast.error(error, { toastId: "add-blog-toast" });
+  }, [successMessage, dispatch, navigate]);
+
+  useEffect(() => {
+    return () => {
       dispatch(clearBlogState());
+    };
+  }, [dispatch]);
+
+  const handleImageChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select a valid image file.", { toastId: "add-blog-img-error" });
+      e.target.value = "";
+      return;
     }
-  }, [successMessage, error, dispatch, navigate]);
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error("Image size must be less than 2MB.", { toastId: "add-blog-img-size" });
+      e.target.value = "";
+      return;
+    }
+    if (imagePreview && imagePreview.startsWith("blob:")) {
+      URL.revokeObjectURL(imagePreview);
+    }
+    setFormData((prev) => ({ ...prev, image: file }));
+    setImagePreview(URL.createObjectURL(file));
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -178,7 +209,7 @@ const AddBlog = () => {
         <button
           type="button"
           onClick={() => navigate(-1)}
-          className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#16A34A] hover:border-green-200 transition-all shadow-sm flex-shrink-0"
+          className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#E8431A] hover:border-orange-300 transition-all shadow-sm flex-shrink-0"
         >
           <ArrowLeft size={17} />
         </button>
@@ -195,6 +226,11 @@ const AddBlog = () => {
           onSubmit={handleSubmit}
           className="w-full space-y-6 animate-fadeIn"
         >
+          {error && (
+            <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              {error}
+            </div>
+          )}
           {/* Title & Author */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
@@ -208,7 +244,7 @@ const AddBlog = () => {
                 className={`w-full h-12 border rounded-lg px-4 focus:outline-none bg-[#F7F8F9] transition-all ${
                   titleError
                     ? "border-red-500 focus:border-red-500"
-                    : "border-gray-200 focus:border-[#16A34A]"
+                    : "border-gray-200 focus:border-[#E8431A]"
                 }`}
                 value={formData.title}
                 onChange={(e) => {
@@ -234,7 +270,7 @@ const AddBlog = () => {
                 className={`w-full h-12 border rounded-lg px-4 focus:outline-none bg-[#F7F8F9] transition-all ${
                   authorError
                     ? "border-red-500 focus:border-red-500"
-                    : "border-gray-200 focus:border-[#16A34A]"
+                    : "border-gray-200 focus:border-[#E8431A]"
                 }`}
                 value={formData.author}
                 onChange={(e) => {
@@ -258,7 +294,7 @@ const AddBlog = () => {
             </label>
             <div className="relative">
               <select
-                className="w-full h-12 border border-gray-200 rounded-lg px-4 focus:outline-none focus:border-[#16A34A] bg-[#F7F8F9] appearance-none cursor-pointer"
+                className="w-full h-12 border border-gray-200 rounded-lg px-4 focus:outline-none focus:border-[#E8431A] bg-[#F7F8F9] appearance-none cursor-pointer"
                 onChange={(e) =>
                   setFormData({ ...formData, categoryId: e.target.value })
                 }
@@ -298,26 +334,38 @@ const AddBlog = () => {
             <label className="text-sm font-semibold text-gray-700">
               Blog Image <span className="text-red-500">*</span>
             </label>
-            <div className="border-2 border-dashed border-gray-200 rounded-xl p-8 flex flex-col items-center justify-center bg-[#F7F8F9] hover:border-[#16A34A] transition-all cursor-pointer relative group">
+            <div className="border-2 border-dashed border-gray-200 rounded-xl p-8 flex flex-col items-center justify-center bg-[#F7F8F9] hover:border-[#E8431A] transition-all cursor-pointer relative group">
               <input
                 type="file"
                 accept="image/*"
                 className="absolute inset-0 opacity-0 cursor-pointer z-10"
-                onChange={(e) =>
-                  setFormData({ ...formData, image: e.target.files[0] })
-                }
+                onChange={handleImageChange}
               />
-              <div className="p-3 bg-green-50 rounded-full mb-3 group-hover:scale-110 transition-transform">
-                <Upload className="text-[#16A34A]" size={24} />
-              </div>
-              <p className="text-sm text-gray-600 font-medium text-center">
-                {formData.image
-                  ? formData.image.name
-                  : "Click to upload or drag and drop"}
-              </p>
-              <p className="text-xs text-gray-400 mt-1 text-center">
-                PNG, JPG or WEBP (Max 2MB)
-              </p>
+              {imagePreview ? (
+                <div className="flex flex-col items-center gap-3">
+                  <img
+                    src={imagePreview}
+                    alt="Blog preview"
+                    className="max-h-48 w-auto rounded-lg object-contain border border-gray-200 bg-white shadow-xs"
+                  />
+                  <p className="text-sm text-gray-600 font-medium text-center">
+                    {formData.image?.name}
+                  </p>
+                  <p className="text-xs text-gray-400">Click to replace image</p>
+                </div>
+              ) : (
+                <>
+                  <div className="p-3 bg-orange-50 rounded-full mb-3 group-hover:scale-110 transition-transform">
+                    <Upload className="text-[#E8431A]" size={24} />
+                  </div>
+                  <p className="text-sm text-gray-600 font-medium text-center">
+                    Click to upload or drag and drop
+                  </p>
+                  <p className="text-xs text-gray-400 mt-1 text-center">
+                    PNG, JPG or WEBP (Max 2MB)
+                  </p>
+                </>
+              )}
             </div>
           </div>
 
@@ -326,7 +374,7 @@ const AddBlog = () => {
             <label className="text-sm font-semibold text-gray-700">
               Description <span className="text-red-500">*</span>
             </label>
-            <div className="border border-gray-200 rounded-lg overflow-hidden focus-within:border-[#16A34A] transition-all bg-[#F7F8F9]">
+            <div className="border border-gray-200 rounded-lg overflow-hidden focus-within:border-[#E8431A] transition-all bg-[#F7F8F9]">
               {/* Toolbar */}
               {editor && (
                 <div className="flex flex-wrap items-center gap-0.5 px-2 py-1.5 border-b border-gray-200 bg-white">
@@ -462,7 +510,7 @@ const AddBlog = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-44 h-12 bg-[#16A34A] text-white rounded-lg font-bold hover:bg-[#15803D] transition-all shadow-md active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              className="w-44 h-12 bg-[#E8431A] text-white rounded-lg font-bold hover:bg-[#D03B15] transition-all shadow-md active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
               {loading ? (
                 <>

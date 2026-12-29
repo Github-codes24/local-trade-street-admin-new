@@ -1,33 +1,22 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
-
-const BASE_URL = import.meta.env.VITE_API_BASE_URL;
+import { getBlogById } from "../../../services/blogService";
 
 export const fetchBlogById = createAsyncThunk(
   "blogDetail/fetchBlogById",
   async (id, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      // BASE_URL (/api/admin) + /blog/getbyId/${id}
-      const response = await axios.get(`${BASE_URL}/admin/blog/getbyId/${id}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-
-      // API ek object deta hai ya array — dono handle karo
-      const resData = response.data?.data;
-
+      const response = await getBlogById(id);
+      const resData = response?.data;
       if (Array.isArray(resData)) {
-        // Agar array hai to id se match karo
         return resData.find((b) => b._id === id) || resData[0] || null;
-      } else {
-        // Directly object hai
-        return resData || null;
       }
-
+      return resData || null;
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || error.message);
+      return rejectWithValue(
+        error.response?.data?.message || error.message || "Failed to fetch blog",
+      );
     }
-  }
+  },
 );
 
 const blogDetailSlice = createSlice({

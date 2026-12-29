@@ -12,7 +12,7 @@ import { ArrowLeft } from "lucide-react";
 // Loader Spinner Component
 const LoaderSpinner = () => (
   <div className="flex justify-center items-center h-64 w-full">
-    <div className="inline-block animate-spin rounded-full h-12 w-12 border-t-4 border-b-4 border-green-600"></div>
+    <div className="inline-block animate-spin rounded-full h-12 w-12 border-t-4 border-b-4 border-[#E8431A]"></div>
   </div>
 );
 
@@ -149,8 +149,8 @@ const ViewCustomerProfile = () => {
     return "N/A";
   };
 
-  if (!location.state) {
-    return <p className="p-6">No data found</p>;
+  if (!customer && !enquiryFromState && !enquiryId) {
+    return <p className="p-6">No customer enquiry selected.</p>;
   }
 
   return (
@@ -158,8 +158,9 @@ const ViewCustomerProfile = () => {
       <div className="flex items-center gap-4 mb-4">
         <button
           type="button"
+          aria-label="Back"
           onClick={() => navigate(-1)}
-          className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#16A34A] hover:border-green-200 transition-all shadow-sm flex-shrink-0"
+          className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#E8431A] hover:border-orange-300 transition-all shadow-sm flex-shrink-0"
         >
           <ArrowLeft size={17} />
         </button>
@@ -168,7 +169,7 @@ const ViewCustomerProfile = () => {
       <hr className="border-gray-200 mt-2" />
 
       <div className="mt-4 rounded-xl">
-        <h2 className="text-2xl font-semibold text-[#16A34A]">
+        <h2 className="text-2xl font-semibold text-[#E8431A]">
           Customer Details
         </h2>
         <div className="flex items-center gap-6 py-5 border border-[#D9D9D9] p-3 rounded-lg my-4">
@@ -183,7 +184,7 @@ const ViewCustomerProfile = () => {
           </div>
         </div>
 
-        <h2 className="text-2xl font-semibold text-[#16A34A]">
+        <h2 className="text-2xl font-semibold text-[#E8431A]">
           Enquiry Details
         </h2>
 
@@ -191,7 +192,16 @@ const ViewCustomerProfile = () => {
           {loading && !activeEnquiry ? (
             <LoaderSpinner />
           ) : error && !activeEnquiry ? (
-            <p className="text-red-500 p-4">{error}</p>
+            <div className="p-4 text-red-600" role="alert">
+              <p>{error}</p>
+              <button
+                type="button"
+                onClick={() => enquiryId && dispatch(fetchCustomerEnquiryById(enquiryId))}
+                className="mt-3 rounded-lg bg-[#E8431A] px-4 py-2 text-sm font-semibold text-white"
+              >
+                Retry
+              </button>
+            </div>
           ) : (
             <div className="py-3 space-y-2 p-3">
               <div className="flex">

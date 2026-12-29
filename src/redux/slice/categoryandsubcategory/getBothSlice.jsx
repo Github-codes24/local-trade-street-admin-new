@@ -1,32 +1,21 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
-
-const getAuthHeaders = () => {
-  const token = localStorage.getItem("token");
-  return { Authorization: `Bearer ${token}` };
-};
+import {
+  getDropdownCategories,
+  getDropdownSubCategories,
+} from "../../../services/categoryService";
 
 // 1. Fetch Categories
 export const fetchCategories = createAsyncThunk(
   "categoryboth/fetchCategories",
   async (_, { rejectWithValue }) => {
     try {
-      let res;
-      try {
-        res = await axios.get(
-          `${import.meta.env.VITE_API_BASE_URL}/admin/category/getAllCategories?limit=1000`,
-          { headers: getAuthHeaders() }
-        );
-      } catch (e1) {
-        res = await axios.get(
-          `${import.meta.env.VITE_API_BASE_URL}/category/getAllCategories?limit=1000`,
-          { headers: getAuthHeaders() }
-        );
-      }
-      return res.data?.data || res.data || [];
+      const res = await getDropdownCategories({ limit: 1000 });
+      return res?.data || res || [];
     } catch (err) {
       return rejectWithValue(
-        err.response?.data?.message || "Failed to fetch categories",
+        err.response?.data?.message ||
+          err.message ||
+          "Failed to fetch categories",
       );
     }
   },
@@ -37,27 +26,22 @@ export const fetchSubCategories = createAsyncThunk(
   "categoryboth/fetchSubCategories",
   async (catId, { rejectWithValue }) => {
     try {
-      let res;
-      try {
-        res = await axios.get(
-          `${import.meta.env.VITE_API_BASE_URL}/admin/subCategory/getAllSubCategories?limit=1000`,
-          { headers: getAuthHeaders() }
-        );
-      } catch (e1) {
-        res = await axios.get(
-          `${import.meta.env.VITE_API_BASE_URL}/subCategory/getAllSubCategories?limit=1000`,
-          { headers: getAuthHeaders() }
-        );
-      }
-      const rawData = res.data?.data || res.data || [];
+      const res = await getDropdownSubCategories({ limit: 1000 });
+      const rawData = res?.data || res || [];
       const allSubs = Array.isArray(rawData) ? rawData : [];
       if (catId) {
         const catStr = String(catId).toLowerCase().trim();
         const filtered = allSubs.filter((sub) => {
           const subCatId =
-            (typeof sub.categoryId === "object" && sub.categoryId !== null ? sub.categoryId._id || sub.categoryId.id || sub.categoryId.name : sub.categoryId) ||
-            (typeof sub.category === "object" && sub.category !== null ? sub.category._id || sub.category.id || sub.category.name : sub.category) ||
-            (typeof sub.categoryName === "object" && sub.categoryName !== null ? sub.categoryName._id || sub.categoryName.id : sub.categoryName);
+            (typeof sub.categoryId === "object" && sub.categoryId !== null
+              ? sub.categoryId._id || sub.categoryId.id || sub.categoryId.name
+              : sub.categoryId) ||
+            (typeof sub.category === "object" && sub.category !== null
+              ? sub.category._id || sub.category.id || sub.category.name
+              : sub.category) ||
+            (typeof sub.categoryName === "object" && sub.categoryName !== null
+              ? sub.categoryName._id || sub.categoryName.id
+              : sub.categoryName);
           return (
             String(subCatId) === String(catId) ||
             String(subCatId).toLowerCase().trim() === catStr ||
@@ -70,7 +54,9 @@ export const fetchSubCategories = createAsyncThunk(
       return allSubs;
     } catch (err) {
       return rejectWithValue(
-        err.response?.data?.message || "Failed to fetch sub-categories",
+        err.response?.data?.message ||
+          err.message ||
+          "Failed to fetch sub-categories",
       );
     }
   },
@@ -111,7 +97,7 @@ const getBothSlice = createSlice({
             cat.isActive !== false &&
             cat.isActive !== "inactive" &&
             cat.status !== "inactive" &&
-            cat.status !== false
+            cat.status !== false,
         );
       })
       .addCase(fetchCategories.rejected, (state, action) => {
@@ -132,7 +118,7 @@ const getBothSlice = createSlice({
             sub.isActive !== false &&
             sub.isActive !== "inactive" &&
             sub.status !== "inactive" &&
-            sub.status !== false
+            sub.status !== false,
         );
       })
       .addCase(fetchSubCategories.rejected, (state, action) => {

@@ -1,25 +1,21 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
-
-const BASE_URL = import.meta.env.VITE_API_BASE_URL;
+import { getCustomerCityDropdown } from "../../../services/locationService";
 
 export const fetchCities = createAsyncThunk(
   "city/fetchCities",
   async (_, { rejectWithValue }) => {
     try {
-      const cleanBaseUrl = BASE_URL ? BASE_URL.replace(/\/admin\/?$/, "") : "";
-      const cityApiUrl = `${cleanBaseUrl}/customer/dropdown`;
-
-      const response = await axios.get(cityApiUrl);
-
-      // API response mapping
-      return response.data.data.map((city) => ({
+      const response = await getCustomerCityDropdown();
+      const list = Array.isArray(response?.data) ? response.data : [];
+      return list.map((city) => ({
         value: city.name,
         label: city.name,
       }));
     } catch (error) {
       return rejectWithValue(
-        error.response?.data?.message || "Failed to fetch cities",
+        error.response?.data?.message ||
+          error.message ||
+          "Failed to fetch cities",
       );
     }
   },
@@ -37,6 +33,7 @@ const citySlice = createSlice({
     builder
       .addCase(fetchCities.pending, (state) => {
         state.loading = true;
+        state.error = null;
       })
       .addCase(fetchCities.fulfilled, (state, action) => {
         state.loading = false;

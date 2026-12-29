@@ -1,50 +1,36 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
 import { toast } from "react-toastify";
+import { createSubCategory as createSubCategoryRequest } from "../../../services/categoryService";
 
-const BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL ||
-  "https://e-talash-backend.onrender.com/api"
-).replace(/\/admin\/?$/, "");
+const isCanceledError = (error, signal) =>
+  error?.code === "ERR_CANCELED" ||
+  error?.name === "CanceledError" ||
+  signal?.aborted;
 
-// ─── Thunk ────────────────────────────────────────────────────────────────────
 export const createSubCategory = createAsyncThunk(
   "createSubCategory/create",
   async (formData, { signal, rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-
-      const response = await axios.post(
-        `${BASE_URL}/admin/subCategory/createSubCategory`,
-        formData,
-        {
-          headers: {
-            "Content-Type": "multipart/form-data",
-            Authorization: `Bearer ${token}`,
-          },
-          signal,
-        },
-      );
+      const data = await createSubCategoryRequest(formData, { signal });
       if (signal.aborted) {
         return rejectWithValue("canceled");
       }
-      toast.success(
-        response.data?.message || "Sub-category created successfully!",
-      );
-      return response.data;
+      toast.success(data?.message || "Sub-category created successfully!");
+      return data;
     } catch (error) {
-      if (axios.isCancel(error) || signal.aborted) {
+      if (isCanceledError(error, signal)) {
         return rejectWithValue("canceled");
       }
       const message =
-        error?.response?.data?.message || "Failed to create sub-category";
+        error?.response?.data?.message ||
+        error?.message ||
+        "Failed to create sub-category";
       toast.error(message);
       return rejectWithValue(message);
     }
   },
 );
 
-// ─── Slice ────────────────────────────────────────────────────────────────────
 const createSubCategorySlice = createSlice({
   name: "createSubCategory",
   initialState: {

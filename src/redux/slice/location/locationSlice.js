@@ -1,23 +1,22 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
 import { toast } from "react-toastify";
-
-const API_URL = `${import.meta.env.VITE_API_BASE_URL}/admin/location`;
+import {
+  getLocations,
+  createLocation as createLocationRequest,
+  deleteLocation as deleteLocationRequest,
+} from "../../../services/locationService";
 
 // 1. Get All Locations (with server-side pagination)
 export const getAllLocations = createAsyncThunk(
   "location/getAll",
   async ({ page = 1, limit = 10 } = {}, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.get(`${API_URL}/getall`, {
-        headers: { Authorization: `Bearer ${token}` },
-        params: { page, limit },
-      });
-      return response.data;
+      return await getLocations({ page, limit });
     } catch (error) {
       return rejectWithValue(
-        error.response?.data?.message || "Failed to fetch",
+        error.response?.data?.message ||
+          error.message ||
+          "Failed to fetch locations",
       );
     }
   },
@@ -28,14 +27,14 @@ export const createLocation = createAsyncThunk(
   "location/create",
   async (formData, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.post(`${API_URL}/create`, formData, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const data = await createLocationRequest(formData);
       toast.success("Location added successfully!");
-      return response.data;
+      return data;
     } catch (error) {
-      const msg = error.response?.data?.message || "Failed to add location";
+      const msg =
+        error.response?.data?.message ||
+        error.message ||
+        "Failed to add location";
       toast.error(msg);
       return rejectWithValue(msg);
     }
@@ -47,15 +46,14 @@ export const deleteLocation = createAsyncThunk(
   "location/delete",
   async (id, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      await axios.delete(`${API_URL}/delete/${id}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      await deleteLocationRequest(id);
       toast.success("Location deleted successfully");
       return id;
     } catch (error) {
-      toast.error("Delete failed");
-      return rejectWithValue(error.response?.data?.message);
+      const msg =
+        error.response?.data?.message || error.message || "Delete failed";
+      toast.error(msg);
+      return rejectWithValue(msg);
     }
   },
 );
@@ -81,31 +79,41 @@ const locationSlice = createSlice({
     builder
       .addCase(getAllLocations.pending, (state) => {
         state.loading = true;
+        state.error = null;
       })
       .addCase(getAllLocations.fulfilled, (state, action) => {
         state.loading = false;
-        state.locations = Array.isArray(action.payload.data)
+        state.locations = Array.isArray(action.payload?.data)
           ? action.payload.data
           : [];
-        state.totalPages = action.payload.pagination?.totalPages ?? 1;
-        state.totalRecords = action.payload.pagination?.total ?? 0;
+        state.totalPages = action.payload?.pagination?.totalPages ?? 1;
+        state.totalRecords = action.payload?.pagination?.total ?? 0;
       })
       .addCase(getAllLocations.rejected, (state, action) => {
         state.loading = false;
+        state.locations = [];
         state.error = action.payload;
       })
       .addCase(createLocation.pending, (state) => {
         state.loading = true;
+        state.error = null;
       })
       .addCase(createLocation.fulfilled, (state) => {
         state.loading = false;
         state.isSuccess = true;
       })
+      .addCase(createLocation.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
       .addCase(deleteLocation.fulfilled, (state, action) => {
         state.locations = state.locations.filter(
           (loc) => loc._id !== action.payload,
         );
-        if (state.totalRecords > 0) state.totalRecords -= 1;
+        state.totalRecords = Math.max(0, state.totalRecords - 1);
+      })
+      .addCase(deleteLocation.rejected, (state, action) => {
+        state.error = action.payload;
       });
   },
 });

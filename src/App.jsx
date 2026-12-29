@@ -19,7 +19,7 @@ function App() {
         transition={Slide}
         toastClassName="rounded-xl shadow-lg"
         bodyClassName="text-sm font-medium"
-        progressClassName="bg-gradient-to-r from-green-400 to-blue-500"
+        progressClassName="bg-gradient-to-r from-[#E8431A] to-[#EA740C]"
       />
       <AppRoutes />
     </>

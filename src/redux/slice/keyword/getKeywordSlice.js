@@ -1,24 +1,20 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
 import { toast } from "react-toastify";
-
-const BASE_URL = `${import.meta.env.VITE_API_BASE_URL}/admin/keywordmanagement`;
+import {
+  getKeywords,
+  deleteKeyword as deleteKeywordRequest,
+  toggleKeywordStatus as toggleKeywordStatusRequest,
+} from "../../../services/keywordService";
 
 // 1. Fetch Keywords with Pagination & Search
 export const fetchKeywords = createAsyncThunk(
   "keywords/fetchAll",
-  async ({ page = 1, limit = 10, search = "" }, { rejectWithValue }) => {
+  async ({ page = 1, limit = 10, search = "" } = {}, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      // Adjusting URL to include query params for server-side handling
-      const response = await axios.get(`${BASE_URL}/get-all`, {
-        params: { page, limit, search },
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      return response.data; // Expected: { data: [], totalPages: 5, totalRecords: 43, ... }
+      return await getKeywords({ page, limit, search });
     } catch (error) {
       return rejectWithValue(
-        error.response?.data?.message || "Failed to fetch",
+        error.response?.data?.message || error.message || "Failed to fetch",
       );
     }
   },
@@ -28,15 +24,16 @@ export const deleteKeyword = createAsyncThunk(
   "keywords/delete",
   async (id, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      await axios.delete(`${BASE_URL}/delete/${id}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      await deleteKeywordRequest(id);
       toast.success("Keyword deleted successfully");
       return id;
     } catch (error) {
-      toast.error("Failed to delete keyword");
-      return rejectWithValue(error.response?.data?.message);
+      const message =
+        error.response?.data?.message ||
+        error.message ||
+        "Failed to delete keyword";
+      toast.error(message);
+      return rejectWithValue(message);
     }
   },
 );
@@ -45,19 +42,16 @@ export const toggleKeywordStatus = createAsyncThunk(
   "keywords/toggleStatus",
   async (id, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.patch(
-        `${BASE_URL}/status/${id}`,
-        {},
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        },
-      );
-      toast.success(response.data?.message || "Status updated");
-      return response.data.data;
+      const response = await toggleKeywordStatusRequest(id);
+      toast.success(response?.message || "Status updated");
+      return response?.data;
     } catch (error) {
-      toast.error(error.response?.data?.message || "Failed to update status");
-      return rejectWithValue(error.response?.data?.message);
+      const message =
+        error.response?.data?.message ||
+        error.message ||
+        "Failed to update status";
+      toast.error(message);
+      return rejectWithValue(message);
     }
   },
 );
@@ -80,26 +74,32 @@ const keywordManagementSlice = createSlice({
     builder
       .addCase(fetchKeywords.pending, (state) => {
         state.loading = true;
+        state.error = null;
       })
       .addCase(fetchKeywords.fulfilled, (state, action) => {
         state.loading = false;
-        state.data = action.payload.data || [];
+        state.data = action.payload?.data || [];
         state.pagination = {
-          currentPage: action.payload.page || 1,
-          totalPages: action.payload.totalPages || 1,
-          totalRecords: action.payload.totalRecords || 0,
-          limit: action.payload.limit || 10,
+          currentPage: action.payload?.page || 1,
+          totalPages: action.payload?.totalPages || 1,
+          totalRecords: action.payload?.totalRecords || 0,
+          limit: action.payload?.limit || 10,
         };
       })
       .addCase(fetchKeywords.rejected, (state, action) => {
         state.loading = false;
+        state.data = [];
         state.error = action.payload;
       })
       .addCase(deleteKeyword.fulfilled, (state, action) => {
         state.data = state.data.filter((item) => item._id !== action.payload);
-        state.pagination.totalRecords -= 1;
+        state.pagination.totalRecords = Math.max(
+          0,
+          (state.pagination.totalRecords || 0) - 1,
+        );
       })
       .addCase(toggleKeywordStatus.fulfilled, (state, action) => {
+        if (!action.payload?._id) return;
         const index = state.data.findIndex(
           (item) => item._id === action.payload._id,
         );

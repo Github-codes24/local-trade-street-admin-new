@@ -17,8 +17,8 @@ import {
 const THEME_STYLES = {
   emerald: {
     badgeBg: "bg-emerald-100 text-emerald-800 border-emerald-200",
-    primaryBg: "bg-[#006838] hover:bg-[#00522c] text-white",
-    accentText: "text-[#006838]",
+    primaryBg: "bg-[#E23E08] hover:bg-[#C43507] text-white",
+    accentText: "text-[#E23E08]",
     borderHover: "hover:border-emerald-500",
     ring: "ring-emerald-500",
     gradient: "from-emerald-50 to-green-50/30",

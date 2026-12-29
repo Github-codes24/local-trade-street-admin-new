@@ -1,28 +1,19 @@
 
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
 import { toast } from "react-toastify";
-
-const BASE_URL = import.meta.env.VITE_API_BASE_URL;
+import { toggleVendorTopRating } from "../../../services/vendorService";
 
 // ── Thunk ──
 export const toggleTopRated = createAsyncThunk(
   "topRated/toggleTopRated",
   async (vendorId, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.patch(
-        `${BASE_URL}/admin/vendor/toprating/${vendorId}`,
-        {},
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-        }
-      );
-      toast.success(response.data?.message || "Top rated status updated!");
-      return response.data;
+      const response = await toggleVendorTopRating(vendorId);
+      if (response?.success === false) {
+        throw new Error(response.message || "Failed to update top-rated status");
+      }
+      toast.success(response?.message || "Top-rated status updated");
+      return response;
     } catch (error) {
       const message =
         error?.response?.data?.message ||

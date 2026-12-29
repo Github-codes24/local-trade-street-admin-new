@@ -6,6 +6,7 @@ import {
   Tag,
   IndianRupee,
   User,
+  ImageIcon,
 } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
@@ -78,28 +79,42 @@ const ViewService = () => {
             <div className="bg-red-50 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
               <span className="text-red-500 text-2xl font-bold">!</span>
             </div>
-            <p className="text-slate-800 font-semibold text-lg mb-2">{error}</p>
-            <button
-              onClick={() => navigate(`/vendor/${id}/items`)}
-              className="px-8 py-2.5 bg-slate-900 text-white rounded-xl font-bold hover:bg-slate-800 transition-all shadow-lg active:scale-95"
-            >
-              Back to Services
-            </button>
+            <p role="alert" className="text-slate-800 font-semibold text-lg mb-4">{error}</p>
+            <div className="flex items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => serviceId && dispatch(fetchServiceById(serviceId))}
+                className="px-6 py-2.5 bg-[#E8431A] text-white rounded-xl font-bold hover:opacity-90 transition-all shadow-sm cursor-pointer"
+              >
+                Retry
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate(`/vendor/${id}/items`)}
+                className="px-6 py-2.5 bg-slate-900 text-white rounded-xl font-bold hover:bg-slate-800 transition-all shadow-sm cursor-pointer"
+              >
+                Back to Services
+              </button>
+            </div>
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             {/* Left Column: Image Preview */}
             <div className="lg:col-span-5">
               <div className="bg-white p-4 rounded-[2.5rem] shadow-xl shadow-slate-200/50 border border-slate-100 sticky top-6">
-                <div className="aspect-square bg-slate-50 rounded-[2rem] overflow-hidden border border-slate-50">
-                  <img
-                    src={
-                      service?.image ||
-                      "https://cdn-icons-png.flaticon.com/512/7486/7486740.png"
-                    }
-                    alt="Service"
-                    className="w-full h-full object-cover transition-transform duration-700 hover:scale-110"
-                  />
+                <div className="aspect-square bg-slate-50 rounded-[2rem] overflow-hidden border border-slate-100 flex items-center justify-center">
+                  {service?.image ? (
+                    <img
+                      src={service.image}
+                      alt={service?.name || "Service"}
+                      className="w-full h-full object-cover transition-transform duration-700 hover:scale-110"
+                    />
+                  ) : (
+                    <div className="flex flex-col items-center justify-center text-slate-300">
+                      <ImageIcon size={56} />
+                      <span className="text-xs font-medium mt-2 text-slate-400">No image uploaded</span>
+                    </div>
+                  )}
                 </div>
                 <div className="mt-6 px-2 pb-2">
                   <div className="flex items-center justify-between text-slate-400 mb-2">
@@ -182,17 +197,19 @@ const ViewService = () => {
               </div>
 
               {/* Action Section */}
-              <div className="mt-2 flex flex-col sm:flex-row gap-4">
-                <a
-                  href={service?.image}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-1 flex items-center justify-center gap-2 bg-white text-slate-700 py-4 px-6 rounded-2xl font-bold border border-slate-200 hover:bg-slate-50 transition-all shadow-sm active:scale-[0.98]"
-                >
-                  <ExternalLink size={18} />
-                  View Full Asset
-                </a>
-              </div>
+              {service?.image && (
+                <div className="mt-2 flex flex-col sm:flex-row gap-4">
+                  <a
+                    href={service.image}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 flex items-center justify-center gap-2 bg-white text-slate-700 py-4 px-6 rounded-2xl font-bold border border-slate-200 hover:bg-slate-50 transition-all shadow-sm active:scale-[0.98]"
+                  >
+                    <ExternalLink size={18} />
+                    View Full Asset
+                  </a>
+                </div>
+              )}
             </div>
           </div>
         )}

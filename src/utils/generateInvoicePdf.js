@@ -1,5 +1,5 @@
 import { jsPDF } from "jspdf";
-import logoImg from "../assets/LOGO (jpg) (1).png";
+import logoImg from "../assets/ltsicon.png";
 
 // Number to Words Converter Utility
 const numberToWords = (num) => {
@@ -155,14 +155,13 @@ export const generateAdminInvoicePdf = async (item) => {
   // Left Side Platform Branding
   doc.setFontSize(16);
   doc.setFont("helvetica", "bold");
-  doc.setTextColor(22, 163, 74); // #16A34A (Brand Green)
-  doc.text("eTalash", 18, 21);
+  doc.setTextColor(232, 67, 26);
+  doc.text("Local Trade Street", 18, 21);
 
   doc.setFontSize(8.5);
   doc.setFont("helvetica", "normal");
   doc.setTextColor(80, 80, 80);
-  doc.text("Nagpur, Maharashtra", 18, 27);
-  doc.text("Email: support@e-talash.com", 18, 32.5);
+  doc.text("Admin Panel", 18, 27);
 
   // Right Side Logo (aspect-ratio preserved)
   try {
@@ -364,7 +363,7 @@ export const generateAdminInvoicePdf = async (item) => {
   doc.setFontSize(8.5);
   doc.setFont("helvetica", "normal");
   doc.setTextColor(130, 130, 130);
-  doc.text("Thank you for your business with eTalash.", 105, 274, { align: "center" });
+  doc.text("Thank you for your business with Local Trade Street.", 105, 274, { align: "center" });
   doc.text("This is an electronically generated tax invoice and does not require a signature.", 105, 279, { align: "center" });
 
   // Save PDF

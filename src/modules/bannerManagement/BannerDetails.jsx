@@ -11,7 +11,7 @@ import {
 const LoaderSpinner = () => {
   return (
     <div className="flex justify-center items-center h-[60vh]">
-      <div className="inline-block animate-spin rounded-full h-12 w-12 border-t-4 border-b-4 border-green-600"></div>
+      <div className="inline-block animate-spin rounded-full h-12 w-12 border-t-4 border-b-4 border-[#E8431A]"></div>
     </div>
   );
 };
@@ -60,7 +60,7 @@ const BannerDetails = () => {
             <button
               type="button"
               onClick={() => navigate(-1)}
-              className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#16A34A] hover:border-green-200 transition-all shadow-sm flex-shrink-0"
+              className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#E8431A] hover:border-orange-300 transition-all shadow-sm flex-shrink-0"
             >
               <ArrowLeft size={17} />
             </button>
@@ -73,7 +73,7 @@ const BannerDetails = () => {
             <button
               type="button"
               onClick={() => handleDownload(data.bannerImage)}
-              className="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors shadow-sm font-medium text-sm flex-shrink-0 cursor-pointer"
+              className="flex items-center gap-2 px-4 py-2 bg-[#E8431A] hover:bg-[#D03B15] text-white rounded-lg transition-colors shadow-sm font-medium text-sm flex-shrink-0 cursor-pointer"
             >
               <Download size={18} />
               <span className="hidden sm:inline">Download</span>
@@ -88,19 +88,30 @@ const BannerDetails = () => {
         {loading ? (
           <LoaderSpinner />
         ) : error ? (
-          <div className="flex flex-col items-center justify-center h-[50vh]">
-            <p className="text-red-500 font-bold text-lg">Error: {error}</p>
-            <button
-              type="button"
-              onClick={() => navigate(-1)}
-              className="mt-4 px-4 py-2 bg-gray-900 text-white rounded-lg"
-            >
-              Go Back
-            </button>
+          <div className="flex flex-col items-center justify-center h-[50vh] gap-3">
+            <p className="text-red-600 font-semibold text-sm">{error}</p>
+            <div className="flex items-center gap-3">
+              {id && (
+                <button
+                  type="button"
+                  onClick={() => dispatch(fetchBannerById(id))}
+                  className="px-4 py-2 border border-gray-300 bg-white text-gray-700 rounded-lg text-sm font-semibold hover:bg-gray-50 cursor-pointer"
+                >
+                  Retry
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => navigate(-1)}
+                className="px-4 py-2 bg-gray-900 text-white rounded-lg text-sm font-semibold cursor-pointer"
+              >
+                Go Back
+              </button>
+            </div>
           </div>
         ) : (
           <>
-            <p className="text-[#16A34A] font-semibold text-lg mb-4">
+            <p className="text-[#E8431A] font-semibold text-lg mb-4">
               Banner Specifications
             </p>
 
@@ -149,7 +160,7 @@ const BannerDetails = () => {
                 </div>
               )}
 
-              {data?.createdAt && (
+              {data?.createdAt && !Number.isNaN(new Date(data.createdAt).getTime()) && (
                 <div className="text-xs font-medium text-gray-500 bg-gray-50 px-3 py-1.5 rounded-lg border border-gray-200">
                   Created: {new Date(data.createdAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}
                 </div>
@@ -171,7 +182,7 @@ const BannerDetails = () => {
                       rel="noopener noreferrer"
                       className="font-bold tracking-wider uppercase text-xs px-4 py-2 rounded-full shadow-sm inline-flex items-center gap-1.5 transition-transform hover:scale-105 border border-black/10"
                       style={{
-                        backgroundColor: btn.bgColor || "#0e9a64",
+                        backgroundColor: btn.bgColor || "#E8431A",
                         color: btn.textColor || "#ffffff",
                       }}
                     >

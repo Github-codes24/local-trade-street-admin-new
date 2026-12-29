@@ -1,30 +1,21 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
 import { toast } from "react-toastify";
-
-const BASE_URL = import.meta.env.VITE_API_BASE_URL;
+import { toggleCategoryStatus as toggleCategoryStatusRequest } from "../../../services/categoryService";
 
 export const toggleCategoryStatus = createAsyncThunk(
   "category/toggleStatus",
   async (id, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.put(
-        `${BASE_URL}/admin/category/toggleCategoryStatus/${id}`,
-        {},
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-      return response.data;
+      return await toggleCategoryStatusRequest(id);
     } catch (error) {
-      const message = error.response?.data?.message || "Failed to update status";
+      const message =
+        error.response?.data?.message ||
+        error.message ||
+        "Failed to update status";
       toast.error(message);
       return rejectWithValue(message);
     }
-  }
+  },
 );
 
 const updateStatusSlice = createSlice({
@@ -38,6 +29,7 @@ const updateStatusSlice = createSlice({
     builder
       .addCase(toggleCategoryStatus.pending, (state) => {
         state.loading = true;
+        state.error = null;
       })
       .addCase(toggleCategoryStatus.fulfilled, (state) => {
         state.loading = false;

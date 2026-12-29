@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   Star,
   Search,
@@ -14,10 +14,14 @@ import {
   CheckCircle2,
   ExternalLink,
 } from "lucide-react";
-import axiosInstance from "../../redux/slice/auth/axiosInstance";
 import LoaderSpinner from "../../components/common/LoaderSpinner";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
+import {
+  getTopListedItems,
+  getTopListedStats,
+  toggleTopListedEntity,
+} from "../../services/topListedService";
 
 export default function TopListedManagement() {
   const navigate = useNavigate();
@@ -33,14 +37,11 @@ export default function TopListedManagement() {
   const pageSize = 15;
 
   // Data States
-  const [stats, setStats] = useState({
-    vendors: { topCount: 0, totalCount: 0 },
-    listings: { topCount: 0, totalCount: 0 },
-    services: { topCount: 0, totalCount: 0 },
-    totalTopCombined: 0,
-  });
+  const [stats, setStats] = useState(null);
+  const [statsError, setStatsError] = useState("");
   const [items, setItems] = useState([]);
-  const [totalItems, setTotalItems] = useState(0);
+  const [itemsError, setItemsError] = useState("");
+  const [totalItems, setTotalItems] = useState(null);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [statsLoading, setStatsLoading] = useState(false);
@@ -59,12 +60,19 @@ export default function TopListedManagement() {
   const fetchStats = useCallback(async () => {
     try {
       setStatsLoading(true);
-      const res = await axiosInstance.get("/top-listed/stats");
-      if (res.data?.success && res.data?.data) {
-        setStats(res.data.data);
+      const response = await getTopListedStats();
+      const hasCompleteStats = ["listings", "vendors", "services"].every(
+        (key) =>
+          Number.isFinite(response?.data?.[key]?.topCount) &&
+          Number.isFinite(response?.data?.[key]?.totalCount)
+      );
+      if (!response?.success || !hasCompleteStats) {
+        throw new Error(response?.message || "Failed to load Top Listed statistics");
       }
-    } catch (err) {
-      console.error("Failed to fetch top listed stats:", err);
+      setStats(response.data);
+      setStatsError("");
+    } catch (error) {
+      setStatsError(error.response?.data?.message || error.message);
     } finally {
       setStatsLoading(false);
     }
@@ -74,25 +82,27 @@ export default function TopListedManagement() {
   const fetchItems = useCallback(async () => {
     try {
       setLoading(true);
-      const res = await axiosInstance.get("/top-listed/items", {
-        params: {
+      const response = await getTopListedItems({
           type: activeTab,
           search: searchTerm,
           topOnly: topOnlyFilter ? "true" : "false",
           page: currentPage,
           limit: pageSize,
-        },
       });
-
-      if (res.data?.success) {
-        setItems(res.data.data || []);
-        setTotalItems(res.data.total || 0);
-        setTotalPages(res.data.totalPages || 1);
+      if (
+        !response?.success ||
+        !Array.isArray(response.data) ||
+        !Number.isFinite(response.total) ||
+        !Number.isFinite(response.totalPages)
+      ) {
+        throw new Error(response?.message || "Failed to load Top Listed records");
       }
-    } catch (err) {
-      console.error("Failed to fetch items:", err);
-      toast.error(err.response?.data?.message || "Failed to load records");
-      setItems([]);
+      setItems(response.data);
+      setTotalItems(response.total);
+      setTotalPages(response.totalPages);
+      setItemsError("");
+    } catch (error) {
+      setItemsError(error.response?.data?.message || error.message);
     } finally {
       setLoading(false);
     }
@@ -128,13 +138,12 @@ export default function TopListedManagement() {
 
     setTogglingId(itemId);
     try {
-      const res = await axiosInstance.patch("/top-listed/toggle", {
-        entityType,
-        entityId: itemId,
-      });
-
-      if (res.data?.success) {
-        const isNowTop = res.data.data?.isTopListed;
+      const response = await toggleTopListedEntity(entityType, itemId);
+      if (!response?.success) {
+        throw new Error(response?.message || "Failed to toggle Top Listed status");
+      }
+      const isNowTop = response.data?.isTopListed;
+      if (typeof isNowTop === "boolean") {
         setItems((prev) =>
           prev.map((i) =>
             (i._id === itemId || i.id === itemId)
@@ -146,18 +155,18 @@ export default function TopListedManagement() {
               : i
           )
         );
-
-        toast.success(
-          res.data.message ||
-            `${item.title} ${isNowTop ? "marked as Top Listed" : "removed from Top Listed"}`
-        );
-
-        // Refresh stats
-        fetchStats();
+      } else {
+        await fetchItems();
       }
-    } catch (err) {
-      console.error("Toggle error:", err);
-      toast.error(err.response?.data?.message || "Failed to toggle top-listed status");
+      toast.success(
+        response.message ||
+          `${item.title || "Item"} ${
+              isNowTop === false ? "removed from" : "marked as"
+          } Top Listed`
+      );
+      await fetchStats();
+    } catch (error) {
+      toast.error(error.response?.data?.message || error.message);
     } finally {
       setTogglingId(null);
     }
@@ -190,10 +199,19 @@ export default function TopListedManagement() {
           }}
           className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-gray-700 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 shadow-xs transition-all cursor-pointer self-start sm:self-auto"
         >
-          <RefreshCw size={14} className={loading || statsLoading ? "animate-spin text-[#16A34A]" : ""} />
+          <RefreshCw size={14} className={loading || statsLoading ? "animate-spin text-[#E8431A]" : ""} />
           <span>Refresh Data</span>
         </button>
       </div>
+
+      {statsError && (
+        <div role="alert" className="flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <span>{statsError}</span>
+          <button type="button" onClick={fetchStats} className="font-semibold underline">
+            Retry
+          </button>
+        </div>
+      )}
 
       {/* ── Stats Summary Cards ─────────────────────────────────────── */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -210,24 +228,24 @@ export default function TopListedManagement() {
             <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">
               Listed Businesses
             </span>
-            <div className="w-8 h-8 rounded-lg bg-emerald-100/70 text-[#16A34A] flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-emerald-100/70 text-[#E8431A] flex items-center justify-center">
               <Building2 size={18} />
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
             <span className="text-2xl font-extrabold text-gray-900">
-              {stats.listings.topCount}
+              {stats?.listings?.topCount ?? "—"}
             </span>
             <span className="text-xs text-gray-500">
-              of {stats.listings.totalCount} active listings Top Listed
+              of {stats?.listings?.totalCount ?? "—"} active listings Top Listed
             </span>
           </div>
           <div className="mt-2 w-full bg-gray-100 rounded-full h-1.5 overflow-hidden">
             <div
-              className="bg-[#16A34A] h-1.5 rounded-full transition-all duration-500"
+              className="bg-[#E8431A] h-1.5 rounded-full transition-all duration-500"
               style={{
                 width: `${
-                  stats.listings.totalCount > 0
+                  stats?.listings?.totalCount > 0
                     ? Math.min(100, (stats.listings.topCount / stats.listings.totalCount) * 100)
                     : 0
                 }%`,
@@ -255,10 +273,10 @@ export default function TopListedManagement() {
           </div>
           <div className="mt-3 flex items-baseline gap-2">
             <span className="text-2xl font-extrabold text-gray-900">
-              {stats.vendors.topCount}
+              {stats?.vendors?.topCount ?? "—"}
             </span>
             <span className="text-xs text-gray-500">
-              of {stats.vendors.totalCount} active vendors Top Listed
+              of {stats?.vendors?.totalCount ?? "—"} active vendors Top Listed
             </span>
           </div>
           <div className="mt-2 w-full bg-gray-100 rounded-full h-1.5 overflow-hidden">
@@ -266,7 +284,7 @@ export default function TopListedManagement() {
               className="bg-blue-600 h-1.5 rounded-full transition-all duration-500"
               style={{
                 width: `${
-                  stats.vendors.totalCount > 0
+                  stats?.vendors?.totalCount > 0
                     ? Math.min(100, (stats.vendors.topCount / stats.vendors.totalCount) * 100)
                     : 0
                 }%`,
@@ -294,10 +312,10 @@ export default function TopListedManagement() {
           </div>
           <div className="mt-3 flex items-baseline gap-2">
             <span className="text-2xl font-extrabold text-gray-900">
-              {stats.services.topCount}
+              {stats?.services?.topCount ?? "—"}
             </span>
             <span className="text-xs text-gray-500">
-              of {stats.services.totalCount} active services Top Listed
+              of {stats?.services?.totalCount ?? "—"} active services Top Listed
             </span>
           </div>
           <div className="mt-2 w-full bg-gray-100 rounded-full h-1.5 overflow-hidden">
@@ -305,7 +323,7 @@ export default function TopListedManagement() {
               className="bg-amber-500 h-1.5 rounded-full transition-all duration-500"
               style={{
                 width: `${
-                  stats.services.totalCount > 0
+                  stats?.services?.totalCount > 0
                     ? Math.min(100, (stats.services.topCount / stats.services.totalCount) * 100)
                     : 0
                 }%`,
@@ -324,14 +342,14 @@ export default function TopListedManagement() {
               onClick={() => handleTabChange("listings")}
               className={`pb-3.5 px-3 text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-2 ${
                 activeTab === "listings"
-                  ? "border-[#16A34A] text-[#16A34A]"
+                  ? "border-[#E8431A] text-[#E8431A]"
                   : "border-transparent text-gray-500 hover:text-gray-800"
               }`}
             >
               <Building2 size={16} />
               <span>Listed Businesses</span>
               <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">
-                {stats.listings.topCount} Top
+                {stats?.listings?.topCount ?? "—"} Top
               </span>
             </button>
 
@@ -339,14 +357,14 @@ export default function TopListedManagement() {
               onClick={() => handleTabChange("vendors")}
               className={`pb-3.5 px-3 text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-2 ${
                 activeTab === "vendors"
-                  ? "border-[#16A34A] text-[#16A34A]"
+                  ? "border-[#E8431A] text-[#E8431A]"
                   : "border-transparent text-gray-500 hover:text-gray-800"
               }`}
             >
               <Users size={16} />
               <span>Service Providers</span>
               <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">
-                {stats.vendors.topCount} Top
+                {stats?.vendors?.topCount ?? "—"} Top
               </span>
             </button>
 
@@ -354,14 +372,14 @@ export default function TopListedManagement() {
               onClick={() => handleTabChange("services")}
               className={`pb-3.5 px-3 text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-2 ${
                 activeTab === "services"
-                  ? "border-[#16A34A] text-[#16A34A]"
+                  ? "border-[#E8431A] text-[#E8431A]"
                   : "border-transparent text-gray-500 hover:text-gray-800"
               }`}
             >
               <Sparkles size={16} />
               <span>Services</span>
               <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">
-                {stats.services.topCount} Top
+                {stats?.services?.topCount ?? "—"} Top
               </span>
             </button>
           </div>
@@ -376,7 +394,7 @@ export default function TopListedManagement() {
                   setTopOnlyFilter(e.target.checked);
                   setCurrentPage(1);
                 }}
-                className="w-4 h-4 rounded border-gray-300 text-[#16A34A] focus:ring-green-500 cursor-pointer"
+                className="w-4 h-4 rounded border-gray-300 text-[#E8431A] focus:ring-orange-200 cursor-pointer"
               />
               <span className="inline-flex items-center gap-1">
                 <Star size={13} className="text-amber-500 fill-amber-400" />
@@ -392,10 +410,11 @@ export default function TopListedManagement() {
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
             <input
               type="text"
+              aria-label={`Search ${activeTab}`}
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder={`Search ${activeTab}...`}
-              className="w-full pl-10 pr-4 py-2 bg-white border border-gray-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] transition-all"
+              className="w-full pl-10 pr-4 py-2 bg-white border border-gray-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#E8431A]/20 focus:border-[#E8431A] transition-all"
             />
             {searchInput && (
               <button
@@ -408,9 +427,18 @@ export default function TopListedManagement() {
           </div>
 
           <div className="text-xs text-gray-500 font-medium">
-            Found <span className="font-bold text-gray-800">{totalItems}</span> {activeTab}
+            Found <span className="font-bold text-gray-800">{totalItems ?? "—"}</span> {activeTab}
           </div>
         </div>
+
+        {itemsError && (
+          <div role="alert" className="flex items-center justify-between gap-3 border-b border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <span>{itemsError}</span>
+            <button type="button" onClick={fetchItems} className="font-semibold underline">
+              Retry
+            </button>
+          </div>
+        )}
 
         {/* Table Content */}
         <div className="overflow-x-auto flex-1 min-h-[380px]">
@@ -429,14 +457,28 @@ export default function TopListedManagement() {
             <tbody className="divide-y divide-gray-100 text-sm">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="py-24 text-center">
+                  <td colSpan={activeTab === "services" ? 5 : 7} className="py-24 text-center">
                     <LoaderSpinner />
                     <p className="mt-3 text-xs text-gray-400">Loading {activeTab}...</p>
                   </td>
                 </tr>
+              ) : itemsError && items.length === 0 ? (
+                <tr>
+                  <td colSpan={activeTab === "services" ? 5 : 7} className="py-20 text-center text-red-700">
+                    <p className="text-base font-semibold">Unable to load {activeTab}</p>
+                    <p className="mt-1 text-xs">{itemsError}</p>
+                    <button
+                      type="button"
+                      onClick={fetchItems}
+                      className="mt-3 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 shadow-sm ring-1 ring-gray-200"
+                    >
+                      Retry
+                    </button>
+                  </td>
+                </tr>
               ) : items.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-20 text-center text-gray-400">
+                  <td colSpan={activeTab === "services" ? 5 : 7} className="py-20 text-center text-gray-400">
                     <Star size={40} className="mx-auto mb-2 opacity-20 text-amber-500" />
                     <p className="text-base font-semibold text-gray-600">No {activeTab} found</p>
                     <p className="text-xs text-gray-400 mt-1">
@@ -568,7 +610,7 @@ export default function TopListedManagement() {
                           <button
                             type="button"
                             onClick={() => navigate(`/ViewBusinessEnquery/${itemId}`)}
-                            className="p-1.5 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors cursor-pointer"
+                            className="p-1.5 text-[#E8431A] hover:bg-orange-50 rounded-lg transition-colors cursor-pointer"
                             title="View Business Listing Enquiries"
                           >
                             <ExternalLink size={16} />
@@ -620,6 +662,8 @@ export default function TopListedManagement() {
 
             <div className="flex items-center gap-1.5">
               <button
+                type="button"
+                aria-label="Previous page"
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
                 className="p-1.5 border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
@@ -632,6 +676,8 @@ export default function TopListedManagement() {
               </span>
 
               <button
+                type="button"
+                aria-label="Next page"
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                 disabled={currentPage === totalPages}
                 className="p-1.5 border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all"

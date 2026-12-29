@@ -1,12 +1,8 @@
-import axios from "axios";
+import { apiClient } from "./api";
 import fallbackStates from "../data/lgd/states.json";
 import fallbackDistricts from "../data/lgd/districts.json";
 import fallbackSubdistricts from "../data/lgd/subdistricts.json";
 import fallbackVillages from "../data/lgd/sample_villages.json";
-
-const API_BASE = (
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:8001/api"
-).replace(/\/admin$/, "");
 
 // Client-side cache for high performance and zero redundant requests
 const clientCache = {
@@ -29,7 +25,7 @@ export const getLgdStates = async ({ type = "", search = "" } = {}) => {
     if (type) params.type = type;
     if (search) params.search = search;
 
-    const res = await axios.get(`${API_BASE}/location/lgd/states`, {
+    const res = await apiClient.get("location/lgd/states", {
       params,
       timeout: 3500,
     });
@@ -129,7 +125,7 @@ export const getLgdDistricts = async (stateCode, { search = "" } = {}) => {
   }
 
   try {
-    const res = await axios.get(`${API_BASE}/location/lgd/districts/${encodeURIComponent(sCode)}`, {
+    const res = await apiClient.get(`location/lgd/districts/${encodeURIComponent(sCode)}`, {
       params: search ? { search } : {},
       timeout: 3500,
     });
@@ -177,7 +173,7 @@ export const getLgdSubdistricts = async (districtCode, { search = "", stateCode 
   }
 
   try {
-    const res = await axios.get(`${API_BASE}/location/lgd/subdistricts/${encodeURIComponent(dCode)}`, {
+    const res = await apiClient.get(`location/lgd/subdistricts/${encodeURIComponent(dCode)}`, {
       params: search ? { search } : {},
       timeout: 3500,
     });
@@ -224,7 +220,7 @@ export const getLgdBlocks = async (districtCode, { search = "" } = {}) => {
   }
 
   try {
-    const res = await axios.get(`${API_BASE}/location/lgd/blocks/${encodeURIComponent(dCode)}`, {
+    const res = await apiClient.get(`location/lgd/blocks/${encodeURIComponent(dCode)}`, {
       params: search ? { search } : {},
       timeout: 3500,
     });
@@ -272,7 +268,7 @@ export const getLgdVillages = async (arg1 = {}, arg2 = {}) => {
     if (distCode) params.districtCode = distCode;
     if (search) params.search = search;
 
-    const res = await axios.get(`${API_BASE}/location/lgd/villages`, {
+    const res = await apiClient.get("location/lgd/villages", {
       params,
       timeout: 5000,
     });
@@ -347,7 +343,7 @@ export const searchLgdLocations = async (query, { level = "all", limit = 20 } = 
   if (!query || query.trim().length < 2) return [];
 
   try {
-    const res = await axios.get(`${API_BASE}/location/lgd/search`, {
+    const res = await apiClient.get("location/lgd/search", {
       params: { q: query.trim(), query: query.trim(), level, limit },
       timeout: 4000,
     });
@@ -466,7 +462,7 @@ export const getLgdLocationDetails = async (code, level = null) => {
     const params = {};
     if (level) params.level = level;
 
-    const res = await axios.get(`${API_BASE}/location/lgd/details/${encodeURIComponent(cleanCode)}`, {
+    const res = await apiClient.get(`location/lgd/details/${encodeURIComponent(cleanCode)}`, {
       params,
       timeout: 3500,
     });
@@ -485,7 +481,7 @@ export const getLgdLocationDetails = async (code, level = null) => {
  */
 export const validateLgdHierarchy = async (hierarchyObj) => {
   try {
-    const res = await axios.post(`${API_BASE}/location/lgd/validate`, hierarchyObj, {
+    const res = await apiClient.post("location/lgd/validate", hierarchyObj, {
       timeout: 3500,
     });
     return res.data;
@@ -504,14 +500,16 @@ export const validateLgdHierarchy = async (hierarchyObj) => {
 export const reverseGeocodeToLgd = async (latitude, longitude) => {
   let d = null;
   try {
-    const res = await axios.get(
-      `${API_BASE}/location/reverse-geocode?lat=${encodeURIComponent(latitude)}&lng=${encodeURIComponent(longitude)}`,
+    const res = await apiClient.get(
+      `location/reverse-geocode?lat=${encodeURIComponent(latitude)}&lng=${encodeURIComponent(longitude)}`,
       { timeout: 8000 }
     );
     if (res.data?.success && res.data.data) {
       d = res.data.data;
     }
-  } catch {}
+  } catch {
+    // Fallback to OpenStreetMap Nominatim below
+  }
 
   if (!d) {
     try {
@@ -534,7 +532,9 @@ export const reverseGeocodeToLgd = async (latitude, longitude) => {
           };
         }
       }
-    } catch {}
+    } catch {
+      // Fallback to BigDataCloud below
+    }
   }
 
   if (!d) {
@@ -628,7 +628,9 @@ export const reverseGeocodeToLgd = async (latitude, longitude) => {
           village = exact.name;
           villageCode = String(exact.villageCode || "");
         }
-      } catch {}
+      } catch {
+        // Keep village optional if village lookup fails
+      }
     }
   }
 

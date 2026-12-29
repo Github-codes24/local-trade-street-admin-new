@@ -477,7 +477,7 @@ export default function EditSubscriptions() {
             type="button"
             onClick={handleSubmit}
             disabled={updateLoading}
-            className="px-6 py-2.5 rounded-xl font-bold text-sm text-white bg-[#006838] hover:bg-[#00522c] shadow-md transition flex items-center gap-2 cursor-pointer disabled:opacity-50"
+            className="px-6 py-2.5 rounded-xl font-bold text-sm text-white bg-[#E23E08] hover:bg-[#C43507] shadow-md transition flex items-center gap-2 cursor-pointer disabled:opacity-50"
           >
             {updateLoading ? (
               <span>Updating Plan...</span>
@@ -504,7 +504,7 @@ export default function EditSubscriptions() {
           <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-xs space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100">
               <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
-                <span className="w-2 h-5 bg-[#006838] rounded-full inline-block" />
+                <span className="w-2 h-5 bg-[#E23E08] rounded-full inline-block" />
                 1. Plan Identity & Branding
               </h2>
               {/* Active / Inactive switch */}
@@ -538,7 +538,7 @@ export default function EditSubscriptions() {
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#006838] text-gray-800 bg-gray-50/30"
+                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#E23E08] text-gray-800 bg-gray-50/30"
                 />
               </div>
 
@@ -550,7 +550,7 @@ export default function EditSubscriptions() {
                   type="text"
                   value={tagline}
                   onChange={(e) => setTagline(e.target.value)}
-                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#006838] text-gray-800 bg-gray-50/30"
+                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#E23E08] text-gray-800 bg-gray-50/30"
                 />
               </div>
 
@@ -562,7 +562,7 @@ export default function EditSubscriptions() {
                   type="text"
                   value={badge}
                   onChange={(e) => setBadge(e.target.value)}
-                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#006838] text-gray-800 bg-gray-50/30"
+                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#E23E08] text-gray-800 bg-gray-50/30"
                 />
               </div>
 
@@ -654,7 +654,7 @@ export default function EditSubscriptions() {
                 ) : (
                   <div
                     onClick={() => imageInputRef.current?.click()}
-                    className="border-2 border-dashed border-gray-300 hover:border-emerald-500 rounded-2xl p-6 text-center bg-gray-50/50 hover:bg-emerald-50/30 transition-all cursor-pointer group flex flex-col items-center justify-center gap-2"
+                    className="border-2 border-dashed border-gray-300 hover:border-[#E8431A] rounded-2xl p-6 text-center bg-gray-50/50 hover:bg-emerald-50/30 transition-all cursor-pointer group flex flex-col items-center justify-center gap-2"
                   >
                     <div className="w-12 h-12 rounded-2xl bg-white border border-gray-200 group-hover:border-emerald-300 flex items-center justify-center text-gray-400 group-hover:text-emerald-600 transition shadow-2xs">
                       <UploadCloud size={24} />
@@ -669,7 +669,7 @@ export default function EditSubscriptions() {
                     </div>
                     <button
                       type="button"
-                      className="mt-1 px-4 py-1.5 rounded-xl bg-white border border-gray-200 text-xs font-bold text-gray-700 group-hover:bg-emerald-600 group-hover:text-white group-hover:border-emerald-600 transition shadow-2xs pointer-events-none"
+                      className="mt-1 px-4 py-1.5 rounded-xl bg-white border border-gray-200 text-xs font-bold text-gray-700 group-hover:bg-[#E8431A] group-hover:text-white group-hover:border-[#E8431A] transition shadow-2xs pointer-events-none"
                     >
                       फ़ाइल चुनें (Browse File)
                     </button>
@@ -688,7 +688,7 @@ export default function EditSubscriptions() {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="योजना के बारे में संक्षिप्त विवरण लिखें (उदा. यह प्लान तेज़ी से बढ़ते सर्विस प्रोवाइडर्स के लिए श्रेष्ठ है)..."
-                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#006838] text-gray-800 bg-gray-50/30 resize-none"
+                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#E23E08] text-gray-800 bg-gray-50/30 resize-none"
                 />
               </div>
             </div>
@@ -698,7 +698,7 @@ export default function EditSubscriptions() {
           <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-xs space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100">
               <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
-                <span className="w-2 h-5 bg-[#006838] rounded-full inline-block" />
+                <span className="w-2 h-5 bg-[#E23E08] rounded-full inline-block" />
                 2. Plan Type, Free Trial & Pricing
               </h2>
               <div className="flex items-center gap-2">
@@ -707,7 +707,7 @@ export default function EditSubscriptions() {
                   type="button"
                   onClick={() => setIsTrial(!isTrial)}
                   className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer ${
-                    isTrial ? "bg-emerald-600" : "bg-gray-300"
+                    isTrial ? "bg-[#E8431A]" : "bg-gray-300"
                   }`}
                 >
                   <span
@@ -740,7 +740,7 @@ export default function EditSubscriptions() {
                         onClick={() => setTrialDays(days)}
                         className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer border ${
                           trialDays === days
-                            ? "bg-emerald-700 text-white border-emerald-700"
+                            ? "bg-[#D03B15] text-white border-emerald-700"
                             : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50"
                         }`}
                       >
@@ -780,7 +780,7 @@ export default function EditSubscriptions() {
                           key={preset.duration}
                           type="button"
                           onClick={() => handleAddPresetDuration(preset)}
-                          className="px-2 py-1 rounded-md text-[11px] font-bold bg-white hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 border border-gray-200 transition cursor-pointer flex items-center gap-0.5 shadow-2xs"
+                          className="px-2 py-1 rounded-md text-[11px] font-bold bg-white hover:bg-orange-50 hover:text-[#E23E08] hover:border-orange-300 border border-gray-200 transition cursor-pointer flex items-center gap-0.5 shadow-2xs"
                           title={`Add ${preset.label} (${preset.duration} days)`}
                         >
                           <Plus size={11} />
@@ -821,7 +821,7 @@ export default function EditSubscriptions() {
                       <button
                         type="button"
                         onClick={handleAddCustomDuration}
-                        className="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer flex items-center gap-1.5 shadow-xs"
+                        className="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#E8431A] hover:bg-[#D03B15] text-white transition cursor-pointer flex items-center gap-1.5 shadow-xs"
                       >
                         <Plus size={13} />
                         <span>+ Add Duration</span>
@@ -1026,7 +1026,7 @@ export default function EditSubscriptions() {
           <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-xs space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100">
               <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
-                <span className="w-2 h-5 bg-[#006838] rounded-full inline-block" />
+                <span className="w-2 h-5 bg-[#E23E08] rounded-full inline-block" />
                 3. Service Provider Panel Limits & Controls (सर्विस प्रोवाइडर सीमा)
               </h2>
               <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
@@ -1048,7 +1048,7 @@ export default function EditSubscriptions() {
                       onChange={(e) =>
                         setLimits({ ...limits, isLeadsUnlimited: e.target.checked })
                       }
-                      className="rounded text-[#006838]"
+                      className="rounded text-[#E23E08]"
                     />
                     Unlimited
                   </label>
@@ -1081,7 +1081,7 @@ export default function EditSubscriptions() {
                       setLimits({ ...limits, categoryPoolAccess: !limits.categoryPoolAccess })
                     }
                     className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors cursor-pointer ${
-                      limits.categoryPoolAccess ? "bg-emerald-600" : "bg-gray-300"
+                      limits.categoryPoolAccess ? "bg-[#E8431A]" : "bg-gray-300"
                     }`}
                   >
                     <span
@@ -1110,7 +1110,7 @@ export default function EditSubscriptions() {
                       onChange={(e) =>
                         setLimits({ ...limits, isListingsUnlimited: e.target.checked })
                       }
-                      className="rounded text-[#006838]"
+                      className="rounded text-[#E23E08]"
                     />
                     Unlimited
                   </label>
@@ -1141,7 +1141,7 @@ export default function EditSubscriptions() {
                       onChange={(e) =>
                         setLimits({ ...limits, isServicesUnlimited: e.target.checked })
                       }
-                      className="rounded text-[#006838]"
+                      className="rounded text-[#E23E08]"
                     />
                     Unlimited
                   </label>
@@ -1172,7 +1172,7 @@ export default function EditSubscriptions() {
                       onChange={(e) =>
                         setLimits({ ...limits, isGalleryUnlimited: e.target.checked })
                       }
-                      className="rounded text-[#006838]"
+                      className="rounded text-[#E23E08]"
                     />
                     Unlimited
                   </label>
@@ -1205,7 +1205,7 @@ export default function EditSubscriptions() {
                       })
                     }
                     className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors cursor-pointer ${
-                      featuresToggles.allowBannerPromotion ? "bg-emerald-600" : "bg-gray-300"
+                      featuresToggles.allowBannerPromotion ? "bg-[#E8431A]" : "bg-gray-300"
                     }`}
                   >
                     <span
@@ -1251,7 +1251,7 @@ export default function EditSubscriptions() {
           <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-xs space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100">
               <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
-                <span className="w-2 h-5 bg-[#006838] rounded-full inline-block" />
+                <span className="w-2 h-5 bg-[#E23E08] rounded-full inline-block" />
                 4. Customer Website Badges & Search Priority
               </h2>
             </div>
@@ -1269,7 +1269,7 @@ export default function EditSubscriptions() {
                     onChange={(e) =>
                       setFeaturesToggles({ ...featuresToggles, verifiedBadge: e.target.checked })
                     }
-                    className="rounded text-[#006838] cursor-pointer"
+                    className="rounded text-[#E23E08] cursor-pointer"
                   />
                 </div>
               </div>
@@ -1286,7 +1286,7 @@ export default function EditSubscriptions() {
                     onChange={(e) =>
                       setFeaturesToggles({ ...featuresToggles, topBadge: e.target.checked })
                     }
-                    className="rounded text-[#006838] cursor-pointer"
+                    className="rounded text-[#E23E08] cursor-pointer"
                   />
                 </div>
               </div>
@@ -1303,7 +1303,7 @@ export default function EditSubscriptions() {
                     onChange={(e) =>
                       setFeaturesToggles({ ...featuresToggles, trustedBadge: e.target.checked })
                     }
-                    className="rounded text-[#006838] cursor-pointer"
+                    className="rounded text-[#E23E08] cursor-pointer"
                   />
                 </div>
               </div>
@@ -1315,7 +1315,7 @@ export default function EditSubscriptions() {
                   <TrendingUp size={14} className="text-emerald-700" />
                   Search Ranking Priority Weight (1 - 10)
                 </label>
-                <span className="px-3 py-0.5 rounded-full text-xs font-black bg-emerald-700 text-white">
+                <span className="px-3 py-0.5 rounded-full text-xs font-black bg-[#D03B15] text-white">
                   Score: {featuresToggles.searchPriority || 3}
                 </span>
               </div>
@@ -1339,7 +1339,7 @@ export default function EditSubscriptions() {
           <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-xs space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100">
               <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
-                <span className="w-2 h-5 bg-[#006838] rounded-full inline-block" />
+                <span className="w-2 h-5 bg-[#E23E08] rounded-full inline-block" />
                 5. Marketing Feature Bullets (UI Display)
               </h2>
             </div>
@@ -1377,12 +1377,12 @@ export default function EditSubscriptions() {
                   }
                 }}
                 placeholder="Type any custom feature and hit Enter..."
-                className="flex-1 px-4 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#006838] text-gray-800 bg-gray-50/30"
+                className="flex-1 px-4 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#E23E08] text-gray-800 bg-gray-50/30"
               />
               <button
                 type="button"
                 onClick={() => handleAddFeature()}
-                className="px-4 py-2 bg-[#006838] hover:bg-[#00522c] text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer"
+                className="px-4 py-2 bg-[#E23E08] hover:bg-[#C43507] text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer"
               >
                 Add Bullet
               </button>

@@ -32,7 +32,6 @@ const AddSubCategory = () => {
   const [subCategoryName, setSubCategoryName] = useState(prefillName);
   const [subCategoryNameError, setSubCategoryNameError] = useState("");
   const [imageFile, setImageFile] = useState(null);
-  const [fileName, setFileName] = useState("No File Chosen");
   const [imagePreview, setImagePreview] = useState(null);
   const [isFullScreenOpen, setIsFullScreenOpen] = useState(false);
   const [categoryError, setCategoryError] = useState("");
@@ -119,18 +118,25 @@ const AddSubCategory = () => {
     };
   }, []);
 
+  useEffect(() => {
+    return () => {
+      if (imagePreview && imagePreview.startsWith("blob:")) {
+        URL.revokeObjectURL(imagePreview);
+      }
+    };
+  }, [imagePreview]);
+
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (file) {
       if (!file.type.startsWith("image/")) {
         setImageError("Enter proper sub-category image (image files only)");
         setImageFile(null);
-        setFileName("No File Chosen");
         setImagePreview(null);
+        e.target.value = "";
         return;
       }
       setImageFile(file);
-      setFileName(file.name);
       setImageError("");
       setImagePreview(URL.createObjectURL(file));
     } else {
@@ -179,7 +185,7 @@ const AddSubCategory = () => {
         <div className="flex items-center gap-4 mb-4">
           <Link
             to="/sub-category"
-            className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#16A34A] hover:border-green-200 transition-all shadow-sm flex-shrink-0"
+            className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#E8431A] hover:border-orange-300 transition-all shadow-sm flex-shrink-0"
           >
             <ArrowLeft size={17} />
           </Link>
@@ -207,7 +213,7 @@ const AddSubCategory = () => {
                       type="button"
                       onClick={() => setDropdownOpen(!dropdownOpen)}
                       className={`w-full h-[48px] bg-[#F7F8F9] border rounded-[8px] px-4 flex items-center justify-between text-[15px] transition-colors cursor-pointer text-left ${
-                        categoryError ? "border-red-500" : "border-gray-300 focus:border-[#16A34A]"
+                        categoryError ? "border-red-500" : "border-gray-300 focus:border-[#E8431A]"
                       }`}
                     >
                       <span className={categoryId ? "text-gray-900" : "text-gray-400"}>
@@ -228,7 +234,7 @@ const AddSubCategory = () => {
                           placeholder="Search category..."
                           value={categorySearch}
                           onChange={(e) => setCategorySearch(e.target.value)}
-                          className="w-full h-[36px] px-3 border border-gray-300 rounded-[6px] text-sm outline-none focus:border-[#16A34A]"
+                          className="w-full h-[36px] px-3 border border-gray-300 rounded-[6px] text-sm outline-none focus:border-[#E8431A]"
                           onClick={(e) => e.stopPropagation()}
                         />
                         <div className="max-h-60 overflow-y-auto flex flex-col">
@@ -246,7 +252,7 @@ const AddSubCategory = () => {
                                   setCategorySearch("");
                                 }}
                                 className={`w-full text-left px-3 py-2 rounded-[6px] text-sm hover:bg-[#F3F4F6] transition-colors ${
-                                  categoryId === cat._id ? "bg-green-50 font-semibold text-[#16A34A]" : "text-gray-700"
+                                  categoryId === cat._id ? "bg-green-50 font-semibold text-[#E8431A]" : "text-gray-700"
                                 }`}
                               >
                                 {cat.name}
@@ -279,10 +285,10 @@ const AddSubCategory = () => {
                     type="text"
                     value={subCategoryName}
                     onChange={handleNameChange}
-                    maxLength={50}
+                    maxLength={80}
                     placeholder="Enter Sub-Category Name"
                     className={`w-full h-[48px] bg-[#F7F8F9] border rounded-[8px] px-4 outline-none text-[15px] transition-colors placeholder:text-gray-600 ${
-                      subCategoryNameError ? "border-red-500 focus:border-red-500" : "border-gray-300 focus:border-[#16A34A]"
+                      subCategoryNameError ? "border-red-500 focus:border-red-500" : "border-gray-300 focus:border-[#E8431A]"
                     }`}
                   />
                   {subCategoryNameError && (
@@ -299,7 +305,7 @@ const AddSubCategory = () => {
                      className={`relative w-full h-36 bg-[#F7F8F9] border-2 border-dashed rounded-xl flex items-center justify-center overflow-hidden transition ${
                        imageError
                          ? "border-red-500"
-                         : "border-gray-300 hover:border-[#16A34A]"
+                         : "border-gray-300 hover:border-[#E8431A]"
                      }`}
                    >
                      {imagePreview ? (
@@ -313,12 +319,12 @@ const AddSubCategory = () => {
                            <button
                              type="button"
                              onClick={() => setIsFullScreenOpen(true)}
-                             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/95 text-[#16A34A] border border-emerald-200 shadow-xs hover:bg-emerald-50 cursor-pointer"
+                             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/95 text-[#E8431A] border border-emerald-200 shadow-xs hover:bg-orange-50 cursor-pointer"
                            >
                              <Maximize2 size={12} />
                              Full Screen
                            </button>
-                           <label className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#16A34A] text-white shadow-xs hover:bg-green-700 cursor-pointer">
+                           <label className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#E8431A] text-white shadow-xs hover:bg-[#D03B15] cursor-pointer">
                              Change
                              <input
                                type="file"
@@ -330,8 +336,8 @@ const AddSubCategory = () => {
                          </div>
                        </>
                      ) : (
-                       <label className="w-full h-full flex flex-col items-center justify-center gap-1.5 cursor-pointer hover:bg-emerald-50/40 transition">
-                         <UploadCloud size={26} className="text-[#16A34A]" />
+                       <label className="w-full h-full flex flex-col items-center justify-center gap-1.5 cursor-pointer hover:bg-orange-50 transition">
+                         <UploadCloud size={26} className="text-[#E8431A]" />
                          <span className="text-sm font-semibold text-gray-700">
                            Click to upload Sub-Category Image
                          </span>
@@ -370,7 +376,7 @@ const AddSubCategory = () => {
               <button
                 onClick={handleSubmit}
                 disabled={creating}
-                className="w-40 py-2.5 bg-[#16A34A] border border-[#16A34A] text-white rounded-lg font-semibold text-[15px] hover:bg-green-600 transition shadow-sm disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+                className="w-40 py-2.5 bg-[#E8431A] border border-[#E8431A] text-white rounded-lg font-semibold text-[15px] hover:bg-[#D03B15] transition shadow-sm disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
               >
                 {creating ? "Saving..." : "Add Sub Category"}
               </button>

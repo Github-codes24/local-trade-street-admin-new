@@ -1,23 +1,21 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
+import { getVendorServiceById } from "../../../services/vendorService";
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
-
-// Thunk to fetch single service details
 export const fetchServiceById = createAsyncThunk(
   "serviceDetails/fetchById",
   async (serviceId, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.get(
-        `${API_BASE_URL}/admin/vendor/getVendorServicebyId/${serviceId}`,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
-      return response.data.data;
+      const response = await getVendorServiceById(serviceId);
+      if (response?.success === false) {
+        throw new Error(response.message || "Failed to fetch details");
+      }
+      return response?.data ?? response;
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || "Failed to fetch details");
+      return rejectWithValue(
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to fetch details"
+      );
     }
   }
 );
@@ -32,6 +30,7 @@ const serviceDetailsSlice = createSlice({
   reducers: {
     clearServiceDetails: (state) => {
       state.service = null;
+      state.error = null;
     },
   },
   extraReducers: (builder) => {

@@ -22,11 +22,6 @@ import {
   Filter,
 } from "lucide-react";
 import SearchableSelect from "./SearchableSelect";
-import axios from "axios";
-
-const API_BASE = (
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:8001/api"
-).replace(/\/admin$/, "");
 import { POPULAR_CITIES } from "../../utils/locationData";
 import {
   getLgdStates,
@@ -505,7 +500,7 @@ export default function LocationPickerModal({
           } else {
             handleSelectLocation(detectedLoc);
           }
-        } catch (err) {
+        } catch {
           setDetectionError("Could not determine your city from GPS coordinates.");
         } finally {
           setIsDetecting(false);
@@ -954,7 +949,7 @@ export default function LocationPickerModal({
         {/* Header */}
         <div className="p-4 sm:p-5 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-emerald-50/50 via-white to-white">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-2xl bg-[#0e9a64]/10 text-[#0e9a64] flex items-center justify-center flex-shrink-0">
+            <div className="w-10 h-10 rounded-2xl bg-[#E8431A]/10 text-[#E8431A] flex items-center justify-center flex-shrink-0">
               <MapPin size={22} className="stroke-[2.5]" />
             </div>
             <div>
@@ -962,7 +957,7 @@ export default function LocationPickerModal({
                 <h2 className="text-base sm:text-lg font-bold text-gray-900 leading-tight">
                   Choose Business Location
                 </h2>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-[#0e9a64] uppercase tracking-wider">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-[#E8431A] uppercase tracking-wider">
                   India LGD Directory
                 </span>
               </div>
@@ -995,7 +990,7 @@ export default function LocationPickerModal({
                 }}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                   isTabActive
-                    ? "bg-[#0e9a64] text-white shadow-xs"
+                    ? "bg-[#E8431A] text-white shadow-xs"
                     : "text-gray-600 hover:bg-gray-200/70"
                 }`}
               >
@@ -1016,7 +1011,7 @@ export default function LocationPickerModal({
             className="w-full p-3.5 rounded-2xl border border-emerald-300 bg-gradient-to-r from-emerald-50/80 via-teal-50/40 to-white hover:from-emerald-100/70 hover:to-emerald-50 text-left flex items-center justify-between transition-all cursor-pointer shadow-xs group"
           >
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-[#0e9a64] text-white flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
+              <div className="w-10 h-10 rounded-2xl bg-[#E8431A] text-white flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
                 {isDetecting ? (
                   <Loader2 size={20} className="animate-spin" />
                 ) : (
@@ -1025,10 +1020,10 @@ export default function LocationPickerModal({
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <p className="text-sm font-bold text-gray-900 group-hover:text-[#0e9a64] transition-colors">
+                  <p className="text-sm font-bold text-gray-900 group-hover:text-[#E8431A] transition-colors">
                     {isDetecting ? "Detecting Your GPS Location..." : "Use Current GPS Location"}
                   </p>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-[#0e9a64] uppercase tracking-wider">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-[#E8431A] uppercase tracking-wider">
                     GPS Auto-Detect
                   </span>
                 </div>
@@ -1078,7 +1073,7 @@ export default function LocationPickerModal({
           {activeTab === "dropdown" && (
             <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 space-y-4 shadow-2xs">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#0e9a64] uppercase tracking-wider">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#E8431A] uppercase tracking-wider">
                   <Building2 className="w-4 h-4" />
                   <span>Official India Administrative Directory (LGD)</span>
                 </div>
@@ -1111,7 +1106,7 @@ export default function LocationPickerModal({
                         setQuickPinSuccess("");
                       }}
                       placeholder="Enter 6-digit PIN (e.g. 442703)..."
-                      className="w-full pl-3 pr-8 py-1.5 bg-white border border-gray-300 rounded-lg text-xs text-gray-800 placeholder-gray-400 focus:border-[#0e9a64] focus:ring-1 focus:ring-emerald-500 outline-none font-mono"
+                      className="w-full pl-3 pr-8 py-1.5 bg-white border border-gray-300 rounded-lg text-xs text-gray-800 placeholder-gray-400 focus:border-[#E8431A] focus:ring-1 focus:ring-orange-200 outline-none font-mono"
                     />
                     {quickPinInput && (
                       <button
@@ -1132,7 +1127,7 @@ export default function LocationPickerModal({
                     type="button"
                     disabled={quickPinLoading || quickPinInput.trim().length !== 6}
                     onClick={() => handleAutoFillFromPin(quickPinInput)}
-                    className="px-3.5 py-1.5 rounded-lg bg-[#0e9a64] hover:bg-[#0a7d54] text-white text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shrink-0 shadow-2xs"
+                    className="px-3.5 py-1.5 rounded-lg bg-[#E8431A] hover:bg-[#D03B15] text-white text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shrink-0 shadow-2xs"
                   >
                     {quickPinLoading ? (
                       <>
@@ -1168,7 +1163,7 @@ export default function LocationPickerModal({
 
                 {quickPinSuccess && (
                   <p className="text-xs text-emerald-700 font-semibold flex items-center gap-1 bg-emerald-100/70 p-2 rounded-lg border border-emerald-200">
-                    <CheckCircle2 size={14} className="text-[#0e9a64] shrink-0" />
+                    <CheckCircle2 size={14} className="text-[#E8431A] shrink-0" />
                     <span>{quickPinSuccess}</span>
                   </p>
                 )}
@@ -1185,7 +1180,7 @@ export default function LocationPickerModal({
                 {/* 1. State / UT Dropdown */}
                 <div className="space-y-1">
                   <label className="text-xs font-bold text-gray-700 flex items-center gap-1">
-                    <MapPin size={12} className="text-[#0e9a64]" />
+                    <MapPin size={12} className="text-[#E8431A]" />
                     <span>1. State / UT</span>
                     <span className="text-red-500">*</span>
                   </label>
@@ -1207,7 +1202,7 @@ export default function LocationPickerModal({
                 {/* 2. District Dropdown */}
                 <div className="space-y-1">
                   <label className="text-xs font-bold text-gray-700 flex items-center gap-1">
-                    <Building2 size={12} className="text-[#0e9a64]" />
+                    <Building2 size={12} className="text-[#E8431A]" />
                     <span>2. District</span>
                     <span className="text-red-500">*</span>
                   </label>
@@ -1236,7 +1231,7 @@ export default function LocationPickerModal({
                 {/* 3. Sub-district / Taluka / Tehsil Dropdown */}
                 <div className="space-y-1">
                   <label className="text-xs font-bold text-gray-700 flex items-center gap-1">
-                    <Navigation size={12} className="text-[#0e9a64]" />
+                    <Navigation size={12} className="text-[#E8431A]" />
                     <span>3. Taluka / Tehsil</span>
                     <span className="text-red-500">*</span>
                   </label>
@@ -1265,7 +1260,7 @@ export default function LocationPickerModal({
                 {/* 4. Village / Town Dropdown (Searchable & Debounced) */}
                 <div className="space-y-1">
                   <label className="text-xs font-bold text-gray-700 flex items-center gap-1">
-                    <Home size={12} className="text-[#0e9a64]" />
+                    <Home size={12} className="text-[#E8431A]" />
                     <span>4. Village / Town</span>
                   </label>
                   <SearchableSelect
@@ -1296,7 +1291,7 @@ export default function LocationPickerModal({
               {selectedDistrictName && (
                 <div className="pt-3 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-gray-100">
                   <div className="text-xs text-gray-600 flex items-center gap-1.5 truncate">
-                    <MapPin size={15} className="text-[#0e9a64] shrink-0" />
+                    <MapPin size={15} className="text-[#E8431A] shrink-0" />
                     <span className="truncate">
                       Selected:{" "}
                       <strong className="text-gray-900 font-bold">
@@ -1310,7 +1305,7 @@ export default function LocationPickerModal({
                   <button
                     type="button"
                     onClick={handleApplyDropdownLocation}
-                    className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-[#0e9a64] hover:bg-[#0a7d54] text-white text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs shrink-0"
+                    className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-[#E8431A] hover:bg-[#D03B15] text-white text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs shrink-0"
                   >
                     <span>Apply Location</span>
                     <ArrowRight size={14} />
@@ -1340,7 +1335,7 @@ export default function LocationPickerModal({
                     setFastSearchFilter("all");
                   }}
                   placeholder={currentTabObj.placeholder}
-                  className="w-full pl-10 pr-10 py-3 bg-gray-50 border border-gray-200 rounded-2xl text-sm text-gray-800 placeholder-gray-400 focus:bg-white focus:border-[#0e9a64] focus:ring-2 focus:ring-emerald-500/20 outline-none transition-all"
+                  className="w-full pl-10 pr-10 py-3 bg-gray-50 border border-gray-200 rounded-2xl text-sm text-gray-800 placeholder-gray-400 focus:bg-white focus:border-[#E8431A] focus:ring-2 focus:ring-orange-200 outline-none transition-all"
                 />
                 {query ? (
                   <button
@@ -1356,7 +1351,7 @@ export default function LocationPickerModal({
                 ) : loading ? (
                   <Loader2
                     size={16}
-                    className="absolute right-3.5 text-[#0e9a64] animate-spin"
+                    className="absolute right-3.5 text-[#E8431A] animate-spin"
                   />
                 ) : null}
               </div>
@@ -1365,7 +1360,7 @@ export default function LocationPickerModal({
               {!query.trim() && (
                 <div className="p-4 bg-slate-50/70 rounded-2xl border border-gray-100 space-y-3">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-gray-600">
-                    <Sparkles size={14} className="text-[#0e9a64]" />
+                    <Sparkles size={14} className="text-[#E8431A]" />
                     <span>Try Quick Search by PIN or Location Name:</span>
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -1374,7 +1369,7 @@ export default function LocationPickerModal({
                         key={idx}
                         type="button"
                         onClick={() => setQuery(item.query)}
-                        className="px-3 py-1.5 rounded-xl text-xs font-medium bg-white hover:bg-emerald-50 text-gray-700 hover:text-[#0e9a64] border border-gray-200 hover:border-emerald-300 transition-all cursor-pointer shadow-2xs"
+                        className="px-3 py-1.5 rounded-xl text-xs font-medium bg-white hover:bg-orange-50 text-gray-700 hover:text-[#E8431A] border border-gray-200 hover:border-orange-300 transition-all cursor-pointer shadow-2xs"
                       >
                         {item.label}
                       </button>
@@ -1401,7 +1396,7 @@ export default function LocationPickerModal({
                         onClick={() => setFastSearchFilter("all")}
                         className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer transition-all ${
                           fastSearchFilter === "all"
-                            ? "bg-[#0e9a64] text-white"
+                            ? "bg-[#E8431A] text-white"
                             : "bg-gray-100 text-gray-600 hover:bg-gray-200"
                         }`}
                       >
@@ -1413,8 +1408,8 @@ export default function LocationPickerModal({
                           onClick={() => setFastSearchFilter("village")}
                           className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer transition-all ${
                             fastSearchFilter === "village"
-                              ? "bg-emerald-600 text-white"
-                              : "bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200"
+                              ? "bg-[#E8431A] text-white"
+                              : "bg-orange-50 text-[#E23E08] hover:bg-orange-100 border border-orange-200"
                           }`}
                         >
                           🏡 Villages ({counts.village})
@@ -1451,7 +1446,7 @@ export default function LocationPickerModal({
 
                   {loading ? (
                     <div className="py-12 flex flex-col items-center justify-center text-gray-400">
-                      <Loader2 className="w-6 h-6 animate-spin text-[#0e9a64] mb-2" />
+                      <Loader2 className="w-6 h-6 animate-spin text-[#E8431A] mb-2" />
                       <span className="text-xs font-medium">Searching Official Administrative Directory...</span>
                     </div>
                   ) : filteredResults.length > 0 ? (
@@ -1464,7 +1459,7 @@ export default function LocationPickerModal({
                         return (
                           <div
                             key={idx}
-                            className="p-3 text-left hover:bg-emerald-50/50 flex items-center justify-between gap-3 transition-colors group border-b border-gray-50 last:border-b-0"
+                            className="p-3 text-left hover:bg-orange-50/50 flex items-center justify-between gap-3 transition-colors group border-b border-gray-50 last:border-b-0"
                           >
                             <div
                               onClick={() => handleSelectLocation(loc)}
@@ -1494,7 +1489,7 @@ export default function LocationPickerModal({
 
                               <div className="min-w-0 flex-1">
                                 <div className="flex items-center gap-2 flex-wrap">
-                                  <span className="text-sm font-bold text-gray-900 group-hover:text-[#0e9a64] transition-colors truncate">
+                                  <span className="text-sm font-bold text-gray-900 group-hover:text-[#E8431A] transition-colors truncate">
                                     {loc.name || loc.village || loc.city || loc.district}
                                   </span>
                                   {loc.nameLocal && loc.nameLocal !== loc.name && (
@@ -1505,7 +1500,7 @@ export default function LocationPickerModal({
                                   <span
                                     className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${
                                       isVillage
-                                        ? "bg-emerald-100 text-[#0e9a64]"
+                                        ? "bg-emerald-100 text-[#E8431A]"
                                         : isTaluka
                                         ? "bg-blue-100 text-blue-800"
                                         : isDistrict
@@ -1557,7 +1552,7 @@ export default function LocationPickerModal({
                               <button
                                 type="button"
                                 onClick={() => handleSelectLocation(loc)}
-                                className="px-3 py-1.5 rounded-lg bg-[#0e9a64] hover:bg-[#0a7d54] text-white text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors shadow-2xs"
+                                className="px-3 py-1.5 rounded-lg bg-[#E8431A] hover:bg-[#D03B15] text-white text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors shadow-2xs"
                               >
                                 <span>Select</span>
                                 <Check size={12} strokeWidth={2.5} />
@@ -1589,7 +1584,7 @@ export default function LocationPickerModal({
           {activeTab === "pincode" && (
             <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 space-y-4 shadow-2xs">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#0e9a64] uppercase tracking-wider">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#E8431A] uppercase tracking-wider">
                   <Landmark className="w-4 h-4" />
                   <span>Administrative PIN Code Directory Lookup</span>
                 </div>
@@ -1622,7 +1617,7 @@ export default function LocationPickerModal({
                         setPinError(err.message);
                       });
                     }}
-                    className="px-2.5 py-1 rounded-lg text-xs font-medium bg-gray-50 hover:bg-emerald-50 text-gray-700 hover:text-[#0e9a64] border border-gray-200 transition-colors cursor-pointer"
+                    className="px-2.5 py-1 rounded-lg text-xs font-medium bg-gray-50 hover:bg-orange-50 text-gray-700 hover:text-[#E8431A] border border-gray-200 transition-colors cursor-pointer"
                   >
                     {p.label}
                   </button>
@@ -1643,7 +1638,7 @@ export default function LocationPickerModal({
                       setPinError("");
                     }}
                     placeholder="Enter 6-digit PIN code (e.g. 442703, 342001, 110001)..."
-                    className="w-full pl-4 pr-10 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-800 placeholder-gray-400 focus:bg-white focus:border-[#0e9a64] focus:ring-2 focus:ring-emerald-500/20 outline-none transition-all font-mono"
+                    className="w-full pl-4 pr-10 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-800 placeholder-gray-400 focus:bg-white focus:border-[#E8431A] focus:ring-2 focus:ring-orange-200 outline-none transition-all font-mono"
                   />
                   {pinInput && (
                     <button
@@ -1663,7 +1658,7 @@ export default function LocationPickerModal({
                 <button
                   type="submit"
                   disabled={pinLoading || pinInput.trim().length !== 6}
-                  className="px-5 py-2.5 rounded-xl bg-[#0e9a64] text-white text-xs font-bold hover:bg-[#0a7d54] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-xs shrink-0"
+                  className="px-5 py-2.5 rounded-xl bg-[#E8431A] text-white text-xs font-bold hover:bg-[#D03B15] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-xs shrink-0"
                 >
                   {pinLoading ? (
                     <>
@@ -1692,7 +1687,7 @@ export default function LocationPickerModal({
                         {pinResolvedData.state} ➔ {pinResolvedData.district} {pinResolvedData.subdistrict ? `➔ ${pinResolvedData.subdistrict} (Taluka)` : ""}
                       </strong>
                     </div>
-                    <span className="px-3 py-1 bg-[#0e9a64] text-white text-xs font-bold rounded-lg shadow-2xs">
+                    <span className="px-3 py-1 bg-[#E8431A] text-white text-xs font-bold rounded-lg shadow-2xs">
                       PIN: {pinResolvedData.pincode}
                     </span>
                   </div>
@@ -1722,7 +1717,7 @@ export default function LocationPickerModal({
                     <button
                       type="button"
                       onClick={handleApplyPinLocation}
-                      className="py-2.5 px-4 rounded-xl bg-[#0e9a64] hover:bg-[#0a7d54] text-white text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+                      className="py-2.5 px-4 rounded-xl bg-[#E8431A] hover:bg-[#D03B15] text-white text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs"
                     >
                       <span>
                         Apply {pinSelectedVillageName ? `${pinSelectedVillageName}, ` : ""}{pinResolvedData.subdistrict || pinResolvedData.district}
@@ -1733,7 +1728,7 @@ export default function LocationPickerModal({
                     <button
                       type="button"
                       onClick={() => handleAutoFillFromPin(pinResolvedData.pincode)}
-                      className="py-2.5 px-4 rounded-xl bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-300 text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
+                      className="py-2.5 px-4 rounded-xl bg-white hover:bg-orange-50 text-[#E23E08] border border-orange-200 text-xs font-boldold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
                     >
                       <Building2 size={14} />
                       <span>Open in 4-Tier Directory</span>
@@ -1765,7 +1760,7 @@ export default function LocationPickerModal({
                         setSelectedStateName(name);
                         setActiveTab("dropdown");
                       }}
-                      className="p-2.5 text-left rounded-xl border border-gray-200 hover:border-[#0e9a64] hover:bg-emerald-50/40 text-xs font-semibold text-gray-800 transition-all cursor-pointer truncate flex items-center justify-between"
+                      className="p-2.5 text-left rounded-xl border border-gray-200 hover:border-[#E8431A] hover:bg-orange-50 text-xs font-semibold text-gray-800 transition-all cursor-pointer truncate flex items-center justify-between"
                     >
                       <span className="truncate">{name}</span>
                       {st.type === "UT" && (
@@ -1785,7 +1780,7 @@ export default function LocationPickerModal({
               ───────────────────────────────────────────────────────────── */}
           <div className="pt-2 border-t border-gray-100">
             <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
-              <Sparkles size={12} className="text-[#0e9a64]" />
+              <Sparkles size={12} className="text-[#E8431A]" />
               <span>Popular Cities</span>
             </p>
             <div className="flex flex-wrap gap-1.5">

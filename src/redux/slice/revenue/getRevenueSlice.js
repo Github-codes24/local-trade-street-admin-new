@@ -1,43 +1,45 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
-
-const BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || "https://e-talash-backend.onrender.com/api";
+import {
+  getRevenueDashboardStats,
+  getRevenueRecords,
+} from "../../../services/revenueService";
 
 export const fetchDashboardStats = createAsyncThunk(
   "revenue/fetchStats",
   async (_, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-
-      const response = await axios.get(`${BASE_URL}/admin/revenue/dashboard`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-
-      return response.data;
+      return await getRevenueDashboardStats();
     } catch (error) {
-      return rejectWithValue(error.response?.data || "Stats API Error");
+      return rejectWithValue(
+        error.response?.data || {
+          message: error.message || "Stats API Error",
+        },
+      );
     }
   },
 );
 
-// ✅ Revenue Table Thunk
+// Supports verified local-trade-street-admin date range params (startDate, endDate)
 export const fetchRevenue = createAsyncThunk(
   "revenue/fetchAll",
-  async (params = { page: 1, limit: 10, paymentStatus: "" }, { rejectWithValue }) => {
+  async (
+    params = { page: 1, limit: 10, paymentStatus: "", startDate: "", endDate: "" },
+    { rejectWithValue },
+  ) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.get(`${BASE_URL}/admin/revenue/getall`, {
-        params: {
-          page: params.page,
-          limit: params.limit,
-          ...(params.paymentStatus && { paymentStatus: params.paymentStatus }),
-        },
-        headers: { Authorization: `Bearer ${token}` },
+      return await getRevenueRecords({
+        page: params.page,
+        limit: params.limit,
+        ...(params.paymentStatus && { paymentStatus: params.paymentStatus }),
+        ...(params.startDate && { startDate: params.startDate }),
+        ...(params.endDate && { endDate: params.endDate }),
       });
-      return response.data;
     } catch (error) {
-      return rejectWithValue(error.response?.data || "API Error");
+      return rejectWithValue(
+        error.response?.data || {
+          message: error.message || "Failed to fetch revenue records",
+        },
+      );
     }
   },
 );
@@ -48,6 +50,7 @@ const revenueSlice = createSlice({
     items: [],
     loading: false,
     error: null,
+    statsError: null,
     stats: {
       totalRevenue: 0,
       totalTransactions: 0,
@@ -63,29 +66,38 @@ const revenueSlice = createSlice({
   reducers: {},
   extraReducers: (builder) => {
     builder
-      // Dashboard Stats Handlers (Cards data fix)
+      .addCase(fetchDashboardStats.pending, (state) => {
+        state.statsError = null;
+      })
       .addCase(fetchDashboardStats.fulfilled, (state, action) => {
-        if (action.payload.success) {
+        if (action.payload?.success && action.payload?.summary) {
           state.stats.totalRevenue = action.payload.summary.totalAmount;
           state.stats.totalTransactions = action.payload.summary.paymentPaid;
           state.stats.failedPayments = action.payload.summary.paymentFailed;
         }
       })
-
-      // Revenue Table Handlers
+      .addCase(fetchDashboardStats.rejected, (state, action) => {
+        state.statsError =
+          action.payload?.message || "Failed to load revenue statistics";
+      })
       .addCase(fetchRevenue.pending, (state) => {
         state.loading = true;
+        state.error = null;
       })
       .addCase(fetchRevenue.fulfilled, (state, action) => {
         state.loading = false;
-        state.items = action.payload.data || [];
-        if (action.payload.pagination) {
+        state.items = Array.isArray(action.payload?.data)
+          ? action.payload.data
+          : [];
+        if (action.payload?.pagination) {
           state.pagination = action.payload.pagination;
         }
       })
       .addCase(fetchRevenue.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload?.message || "Error fetching table data";
+        state.items = [];
+        state.error =
+          action.payload?.message || "Error fetching revenue records";
       });
   },
 });

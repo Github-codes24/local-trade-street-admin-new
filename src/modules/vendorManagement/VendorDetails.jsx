@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -17,8 +17,13 @@ import {
   clearTopRatedError,
   resetTopRated,
 } from "../../redux/slice/vendor/topRatedSlice";
+import {
+  fetchVendorPlanHistory,
+  clearPlanHistory,
+} from "../../redux/slice/vendor/getVendorSlice";
 import LoaderSpinner from "../../components/common/LoaderSpinner";
 import ImagePreviewModal from "../../components/common/ImagePreviewModal";
+import VendorPlanHistoryModal from "./VendorPlanHistoryModal";
 import {
   ArrowLeft,
   Mail,
@@ -33,15 +38,11 @@ import {
   Calendar,
   Hash,
   Star,
-  KeyRound,
   ZoomIn,
   CheckCircle2,
   XCircle,
   AlertCircle,
   Eye,
-  EyeOff,
-  Copy,
-  Check,
   FileText,
   ExternalLink,
   ShieldCheck,
@@ -53,9 +54,14 @@ import {
   Activity,
   Power,
   HelpCircle,
+  History,
 } from "lucide-react";
 import { toast } from "react-toastify";
-import axiosInstance from "../../redux/slice/auth/axiosInstance";
+import { reviewBusinessListing } from "../../services/businessUserService";
+import {
+  toggleVendorBusinessListingStatus,
+  toggleVendorListingStatus,
+} from "../../services/vendorService";
 
 const TABS = [
   { label: "Banners", icon: <ImageIcon size={13} />, route: "banners" },
@@ -73,7 +79,7 @@ const InfoRow = ({ label, value, accent = false, icon: Icon }) => (
       </p>
     </div>
     <p
-      className={`text-sm font-semibold mt-0.5 ${accent ? "text-[#16A34A]" : "text-slate-700"}`}
+      className={`text-sm font-semibold mt-0.5 ${accent ? "text-[#E8431A]" : "text-slate-700"}`}
     >
       {value || "—"}
     </p>
@@ -83,7 +89,7 @@ const InfoRow = ({ label, value, accent = false, icon: Icon }) => (
 const SectionHeader = ({ icon: Icon, title }) => (
   <div className="flex items-center gap-3 mb-5">
     <div className="w-8 h-8 rounded-lg bg-green-50 border border-green-100 flex items-center justify-center flex-shrink-0">
-      <Icon size={15} className="text-[#16A34A]" />
+      <Icon size={15} className="text-[#E8431A]" />
     </div>
     <h3 className="text-sm font-bold text-slate-800 tracking-widest uppercase">
       {title}
@@ -207,9 +213,14 @@ export default function VendorDetails() {
   const { id } = useParams();
   const dispatch = useDispatch();
 
-  const { vendor, loading, error, toggleLoading, toggleError } = useSelector(
+  const { vendor, loading, error, toggleLoading, toggleError, kycLoading } = useSelector(
     (state) => state.vendorDetail,
   );
+  const {
+    planHistory = [],
+    planHistoryLoading = false,
+    planHistoryError = null,
+  } = useSelector((state) => state.vendorList || {});
 
   const {
     loading: topRatedLoading,
@@ -218,18 +229,27 @@ export default function VendorDetails() {
   } = useSelector((state) => state.topRated);
 
   const isTopRated =
-    topRatedData !== null ? topRatedData.topRated : (vendor?.topRated ?? false);
+    topRatedData !== null
+      ? topRatedData.topRated
+      : typeof vendor?.topRated === "boolean"
+        ? vendor.topRated
+        : null;
   const showTopRatedToggle = vendor?.verificationStatus !== "rejected";
 
   const categoryboth = useSelector((state) => state.categoryboth);
-  const categories = Array.isArray(categoryboth?.categories)
-    ? categoryboth.categories
-    : [];
-  const subCategories = Array.isArray(categoryboth?.subCategories)
-    ? categoryboth.subCategories
-    : [];
+  const categories = useMemo(
+    () => (Array.isArray(categoryboth?.categories) ? categoryboth.categories : []),
+    [categoryboth?.categories]
+  );
+  const subCategories = useMemo(
+    () => (Array.isArray(categoryboth?.subCategories) ? categoryboth.subCategories : []),
+    [categoryboth?.subCategories]
+  );
 
   const isActive = vendor?.status === "active";
+  const hasAccountStatus = ["active", "inactive"].includes(
+    String(vendor?.status || "").toLowerCase()
+  );
 
   const [vendorListingStatus, setVendorListingStatus] = useState(null);
   const [listingToggleLoading, setListingToggleLoading] = useState(false);
@@ -238,48 +258,65 @@ export default function VendorDetails() {
 
   useEffect(() => {
     if (vendor) {
-      setVendorListingStatus(vendor.listingStatus || "active");
+      setVendorListingStatus(vendor.listingStatus || null);
       setLocalBusinessListings(vendor.businessListings || []);
     }
   }, [vendor]);
 
-  const currentListingStatus = vendorListingStatus ?? (vendor?.listingStatus || "active");
-  const isListingActive = currentListingStatus !== "inactive";
+  const currentListingStatus = vendorListingStatus ?? vendor?.listingStatus ?? null;
+  const isListingActive = String(currentListingStatus || "").toLowerCase() === "active";
+  const hasListingStatus = ["active", "inactive"].includes(
+    String(currentListingStatus || "").toLowerCase()
+  );
 
   const handleToggleListingStatus = async () => {
     if (!vendor?._id || listingToggleLoading) return;
     setListingToggleLoading(true);
     try {
-      const res = await axiosInstance.patch(`/admin/vendor/toggle-listing-status/${vendor._id}`);
-      const nextStatus = res.data?.data?.listingStatus || (isListingActive ? "inactive" : "active");
-      setVendorListingStatus(nextStatus);
-      setLocalBusinessListings((prev) =>
-        prev.map((l) => ({ ...l, status: nextStatus }))
-      );
-      toast.success(res.data?.message || `Listing status updated to ${nextStatus}`);
+      const response = await toggleVendorListingStatus(vendor._id);
+      if (response?.success === false) {
+        throw new Error(response.message || "Failed to update listing status");
+      }
+      const nextStatus = response?.data?.listingStatus || response?.listingStatus;
+      if (nextStatus === "active" || nextStatus === "inactive") {
+        setVendorListingStatus(nextStatus);
+        setLocalBusinessListings((prev) =>
+          prev.map((listing) => ({ ...listing, status: nextStatus }))
+        );
+      } else {
+        await dispatch(fetchVendorById(vendor._id)).unwrap();
+      }
+      toast.success(response?.message || "Listing status updated");
     } catch (err) {
-      toast.error(err.response?.data?.message || "Failed to update listing status");
+      toast.error(err?.response?.data?.message || err?.message || "Failed to update listing status");
     } finally {
       setListingToggleLoading(false);
     }
   };
 
-  const handleToggleSingleListing = async (listingId, currentStatus) => {
+  const handleToggleSingleListing = async (listingId) => {
     if (!listingId || togglingListingId) return;
     setTogglingListingId(listingId);
     try {
-      const res = await axiosInstance.patch(`/admin/vendor/listing/${listingId}/toggle-status`);
-      const newStatus = res.data?.data?.status || (currentStatus === "active" ? "inactive" : "active");
-      setLocalBusinessListings((prev) =>
-        prev.map((l) =>
-          (l._id === listingId || l.listingId === listingId)
-            ? { ...l, status: newStatus }
-            : l
-        )
-      );
-      toast.success(res.data?.message || `Listing is now ${newStatus}`);
+      const response = await toggleVendorBusinessListingStatus(listingId);
+      if (response?.success === false) {
+        throw new Error(response.message || "Failed to update listing status");
+      }
+      const newStatus = response?.data?.status || response?.status;
+      if (newStatus === "active" || newStatus === "inactive") {
+        setLocalBusinessListings((prev) =>
+          prev.map((listing) =>
+            (listing._id === listingId || listing.listingId === listingId)
+              ? { ...listing, status: newStatus }
+              : listing
+          )
+        );
+      } else {
+        await dispatch(fetchVendorById(vendor._id)).unwrap();
+      }
+      toast.success(response?.message || "Business listing status updated");
     } catch (err) {
-      toast.error(err.response?.data?.message || "Failed to update listing status");
+      toast.error(err?.response?.data?.message || err?.message || "Failed to update listing status");
     } finally {
       setTogglingListingId(null);
     }
@@ -297,10 +334,10 @@ export default function VendorDetails() {
     if (!listingId || verifyingListingId) return;
     setVerifyingListingId(listingId);
     try {
-      const res = await axiosInstance.patch(
-        `/admin/vendor/business-listing/${listingId}/verify`,
-        { status, rejectionReason: reason }
-      );
+      const response = await reviewBusinessListing(listingId, status, reason);
+      if (response?.success === false) {
+        throw new Error(response.message || "Failed to update business verification");
+      }
       setLocalBusinessListings((prev) =>
         prev.map((l) =>
           l._id === listingId || l.listingId === listingId
@@ -313,12 +350,12 @@ export default function VendorDetails() {
         )
       );
       toast.success(
-        res.data?.message ||
+        response?.message ||
           `Business listing ${status === "verified" ? "approved" : "rejected"}`
       );
     } catch (err) {
       toast.error(
-        err.response?.data?.message || "Failed to update business verification"
+        err?.response?.data?.message || err?.message || "Failed to update business verification"
       );
     } finally {
       setVerifyingListingId(null);
@@ -333,33 +370,49 @@ export default function VendorDetails() {
     subtitle: "",
   });
 
-  // Password visibility & copy state
-  const [showPassword, setShowPassword] = useState(false);
-  const [copiedPassword, setCopiedPassword] = useState(false);
   const [rejectModalOpen, setRejectModalOpen] = useState(false);
   const [rejectionReason, setRejectionReason] = useState("");
+  const [rejectionError, setRejectionError] = useState("");
   const [kycConfirmOpen, setKycConfirmOpen] = useState(false);
-  const [kycPendingAction, setKycPendingAction] = useState(null); // { status: "verified" | "rejected" | "pending" }
+  const [showPlanHistoryModal, setShowPlanHistoryModal] = useState(false);
+
+  const handleOpenPlanHistory = () => {
+    setShowPlanHistoryModal(true);
+    if (vendor?._id) {
+      dispatch(fetchVendorPlanHistory(vendor._id));
+    }
+  };
+
+  const handleClosePlanHistory = () => {
+    setShowPlanHistoryModal(false);
+    dispatch(clearPlanHistory());
+  };
 
   const handleApproveKyc = () => {
-    if (!vendor?._id) return;
+    if (!vendor?._id || kycLoading) return;
     dispatch(updateVendorKycStatus({ vendorId: vendor._id, status: "verified" }));
     setKycConfirmOpen(false);
   };
 
   const handleRejectKyc = () => {
-    if (!vendor?._id) return;
+    if (!vendor?._id || kycLoading) return;
+    const trimmedReason = rejectionReason.trim();
+    if (!trimmedReason) {
+      setRejectionError("Please provide a reason for rejecting KYC.");
+      return;
+    }
     dispatch(updateVendorKycStatus({
       vendorId: vendor._id,
       status: "rejected",
-      rejectionReason: rejectionReason.trim() || "Documents submitted do not meet platform verification guidelines."
+      rejectionReason: trimmedReason,
     }));
     setRejectModalOpen(false);
     setRejectionReason("");
+    setRejectionError("");
   };
 
   const handleResetKyc = () => {
-    if (!vendor?._id) return;
+    if (!vendor?._id || kycLoading) return;
     dispatch(updateVendorKycStatus({ vendorId: vendor._id, status: "pending" }));
   };
 
@@ -375,6 +428,7 @@ export default function VendorDetails() {
     return () => {
       dispatch(resetVendorDetail());
       dispatch(resetTopRated());
+      dispatch(clearPlanHistory());
     };
   }, [dispatch, id]);
 
@@ -509,8 +563,10 @@ export default function VendorDetails() {
         <div className="flex items-center justify-between mb-6 flex-wrap gap-4">
           <div className="flex items-center gap-3">
             <button
+              type="button"
+              aria-label="Back to service providers"
               onClick={() => navigate("/vendor")}
-              className="w-9 h-9 rounded-xl bg-white flex items-center justify-center text-slate-500 hover:text-[#16A34A] transition-all cursor-pointer"
+              className="w-9 h-9 rounded-xl bg-white flex items-center justify-center text-slate-500 hover:text-[#E8431A] transition-all cursor-pointer"
               style={{
                 border: "1.5px solid #e2e8f0",
                 boxShadow: "0 1px 3px rgba(0,0,0,0.07)",
@@ -561,7 +617,7 @@ export default function VendorDetails() {
 
             <button
               onClick={() => navigate(`/vendor/${id}/edit`)}
-              className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold text-white bg-[#16A34A] hover:bg-[#15803d] shadow-sm transition-all"
+              className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold text-white bg-[#E8431A] hover:bg-[#D03B15] shadow-sm transition-all"
             >
               <Edit size={14} />
               Edit Provider
@@ -576,8 +632,18 @@ export default function VendorDetails() {
         ) : (
           <>
             {error && (
-              <div className="mb-4 px-4 py-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-600 font-medium">
-                {error}
+              <div
+                role="alert"
+                className="mb-4 flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-600 font-medium"
+              >
+                <span>{error}</span>
+                <button
+                  type="button"
+                  onClick={() => id && dispatch(fetchVendorById(id))}
+                  className="rounded-lg bg-[#E8431A] px-3 py-1.5 text-xs font-semibold text-white cursor-pointer"
+                >
+                  Retry
+                </button>
               </div>
             )}
             {toggleError && (
@@ -634,7 +700,7 @@ export default function VendorDetails() {
                             openPreview(
                               profileImageUrl,
                               vendor.name || "Service Provider",
-                              `Profile Photo • ${vendor.companyName || "eTalash"}`
+                              `Profile Photo • ${vendor.companyName || "Local Trade Street"}`
                             );
                           }
                         }}
@@ -644,7 +710,7 @@ export default function VendorDetails() {
                             openPreview(
                               profileImageUrl,
                               vendor.name || "Service Provider",
-                              `Profile Photo • ${vendor.companyName || "eTalash"}`
+                              `Profile Photo • ${vendor.companyName || "Local Trade Street"}`
                             );
                           }
                         }}
@@ -655,7 +721,7 @@ export default function VendorDetails() {
                         }
                         className={`w-[76px] h-[76px] rounded-2xl flex items-center justify-center flex-shrink-0 overflow-hidden relative group transition-all duration-200 select-none ${
                           profileImageUrl
-                            ? "cursor-pointer hover:shadow-lg hover:scale-[1.03] focus:outline-none focus:ring-2 focus:ring-[#16A34A] focus:ring-offset-2"
+                            ? "cursor-pointer hover:shadow-lg hover:scale-[1.03] focus:outline-none focus:ring-2 focus:ring-[#E8431A] focus:ring-offset-2"
                             : ""
                         }`}
                         style={{
@@ -680,7 +746,7 @@ export default function VendorDetails() {
                         ) : (
                           <Building2
                             size={32}
-                            className="text-[#16A34A]"
+                            className="text-[#E8431A]"
                             style={{ opacity: 0.55 }}
                           />
                         )}
@@ -738,7 +804,7 @@ export default function VendorDetails() {
 
                     {/* Toggles */}
                     <div className="flex items-end gap-3 flex-shrink-0">
-                      {showTopRatedToggle && (
+                      {showTopRatedToggle && typeof isTopRated === "boolean" && (
                         <div className="flex flex-col items-end gap-1.5">
                           <div
                             className="flex items-center gap-3 px-4 py-2.5 rounded-xl"
@@ -824,6 +890,9 @@ export default function VendorDetails() {
                           </span>
                         </div>
                       )}
+                      {showTopRatedToggle && typeof isTopRated !== "boolean" && (
+                        <span className="text-xs text-slate-500">Top Rated status unavailable</span>
+                      )}
 
                       <div className="flex flex-col items-end gap-1.5">
                         <div
@@ -834,15 +903,23 @@ export default function VendorDetails() {
                           }}
                         >
                           <span
-                            className={`text-sm font-bold ${isActive ? "text-emerald-600" : "text-rose-600"}`}
+                            className={`text-sm font-bold ${
+                              !hasAccountStatus
+                                ? "text-slate-500"
+                                : isActive
+                                  ? "text-emerald-600"
+                                  : "text-rose-600"
+                            }`}
                           >
                             {toggleLoading
                               ? "Updating..."
-                              : isActive
-                                ? "Account: Active"
-                                : "Account: Blocked"}
+                              : hasAccountStatus
+                                ? isActive
+                                  ? "Account: Active"
+                                  : "Account: Blocked"
+                                : "Account status unavailable"}
                           </span>
-                          <button
+                          {hasAccountStatus && <button
                             onClick={handleToggleStatus}
                             disabled={toggleLoading}
                             className="toggle-track relative rounded-full focus:outline-none flex-shrink-0 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
@@ -892,12 +969,14 @@ export default function VendorDetails() {
                                 }}
                               />
                             )}
-                          </button>
+                          </button>}
                         </div>
                         <span className="text-xs text-slate-400">
                           {toggleLoading
                             ? "Please wait..."
-                            : isActive
+                            : !hasAccountStatus
+                              ? "Status was not returned by the service"
+                              : isActive
                               ? "Click to block account"
                               : "Click to unblock account"}
                         </span>
@@ -908,20 +987,34 @@ export default function VendorDetails() {
                         <div
                           className="flex items-center gap-3 px-4 py-2.5 rounded-xl"
                           style={{
-                            background: isListingActive ? "#ecfdf5" : "#fff1f2",
-                            border: `1.5px solid ${isListingActive ? "#a7f3d0" : "#fecdd3"}`,
+                            background: hasListingStatus
+                              ? isListingActive ? "#ecfdf5" : "#fff1f2"
+                              : "#f8fafc",
+                            border: `1.5px solid ${
+                              hasListingStatus
+                                ? isListingActive ? "#a7f3d0" : "#fecdd3"
+                                : "#e2e8f0"
+                            }`,
                           }}
                         >
                           <span
-                            className={`text-sm font-bold ${isListingActive ? "text-emerald-700" : "text-rose-700"}`}
+                            className={`text-sm font-bold ${
+                              !hasListingStatus
+                                ? "text-slate-500"
+                                : isListingActive
+                                  ? "text-emerald-700"
+                                  : "text-rose-700"
+                            }`}
                           >
                             {listingToggleLoading
                               ? "Updating..."
-                              : isListingActive
-                                ? "Listing: Active"
-                                : "Listing: Deactivated"}
+                              : hasListingStatus
+                                ? isListingActive
+                                  ? "Listing: Active"
+                                  : "Listing: Deactivated"
+                                : "Listing status unavailable"}
                           </span>
-                          <button
+                          {hasListingStatus && <button
                             onClick={handleToggleListingStatus}
                             disabled={listingToggleLoading}
                             className="toggle-track relative rounded-full focus:outline-none flex-shrink-0 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
@@ -971,12 +1064,14 @@ export default function VendorDetails() {
                                 }}
                               />
                             )}
-                          </button>
+                          </button>}
                         </div>
                         <span className="text-xs text-slate-400">
                           {listingToggleLoading
                             ? "Please wait..."
-                            : isListingActive
+                            : !hasListingStatus
+                              ? "Status was not returned by the service"
+                              : isListingActive
                               ? "Visible on website"
                               : "Hidden from website"}
                         </span>
@@ -1034,7 +1129,7 @@ export default function VendorDetails() {
                             border: "1.5px solid #fcd5c4",
                           }}
                         >
-                          <Icon size={14} className="text-[#16A34A]" />
+                          <Icon size={14} className="text-[#E8431A]" />
                         </div>
                         <div className="min-w-0">
                           <p className="text-xs text-slate-400 font-medium mb-0.5">
@@ -1042,7 +1137,7 @@ export default function VendorDetails() {
                           </p>
                           <p
                             className={`text-sm font-semibold truncate ${
-                              accent ? "text-[#16A34A]" : "text-slate-700"
+                              accent ? "text-[#E8431A]" : "text-slate-700"
                             } ${noCapitalize ? "" : "capitalize"}`}
                           >
                             {value || "—"}
@@ -1127,7 +1222,7 @@ export default function VendorDetails() {
                           <button
                             type="button"
                             onClick={() => setKycConfirmOpen(true)}
-                            className="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition cursor-pointer"
+                            className="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-bold bg-[#E8431A] hover:bg-[#D03B15] text-white shadow-xs transition cursor-pointer"
                           >
                             <CheckCircle2 size={12} />
                             Approve KYC
@@ -1172,9 +1267,13 @@ export default function VendorDetails() {
                       title="Aadhaar Card (Front)"
                       subtitle="Identity Document - Front"
                       fileUrl={
+                        vendor.businessDocuments?.aadhaarCardUrl ||
                         vendor.businessDocuments?.aadharFile ||
                         vendor.businessDocuments?.aadhaarFile ||
-                        vendor.aadharFile
+                        vendor.businessDocuments?.aadhaarCard ||
+                        vendor.aadhaarCardUrl ||
+                        vendor.aadharFile ||
+                        vendor.aadhaarFile
                       }
                       onPreview={openPreview}
                     />
@@ -1182,9 +1281,11 @@ export default function VendorDetails() {
                       title="Aadhaar Card (Back)"
                       subtitle="Identity Document - Back"
                       fileUrl={
+                        vendor.businessDocuments?.aadhaarCardBackUrl ||
                         vendor.businessDocuments?.aadharFileBack ||
                         vendor.businessDocuments?.aadhaarFileBack ||
-                        vendor.aadharFileBack
+                        vendor.aadharFileBack ||
+                        vendor.aadhaarFileBack
                       }
                       onPreview={openPreview}
                     />
@@ -1192,8 +1293,12 @@ export default function VendorDetails() {
                       title="PAN Card"
                       subtitle="Tax Identification"
                       fileUrl={
+                        vendor.businessDocuments?.panCardUrl ||
                         vendor.businessDocuments?.panFile ||
-                        vendor.panFile
+                        vendor.businessDocuments?.panCard ||
+                        vendor.panCardUrl ||
+                        vendor.panFile ||
+                        vendor.panCard
                       }
                       onPreview={openPreview}
                     />
@@ -1201,8 +1306,12 @@ export default function VendorDetails() {
                       title="GST Certificate"
                       subtitle="Business Registration"
                       fileUrl={
+                        vendor.businessDocuments?.gstCertificateUrl ||
                         vendor.businessDocuments?.gstFile ||
-                        vendor.gstFile
+                        vendor.businessDocuments?.gstCertificate ||
+                        vendor.gstCertificateUrl ||
+                        vendor.gstFile ||
+                        vendor.gstCertificate
                       }
                       onPreview={openPreview}
                     />
@@ -1213,16 +1322,26 @@ export default function VendorDetails() {
                 <div className="vcard p-5 mb-4">
                   <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
                     <SectionHeader icon={CreditCard} title="Active Subscription & Plan Details" />
-                    {vendor.subscription?.status === "Active" ? (
-                      <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                        <CheckCircle2 size={13} className="text-emerald-600" />
-                        Active Subscription Plan
-                      </span>
-                    ) : (
-                      <span className="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-600">
-                        {vendor.subscription?.status || "No Active Subscription"}
-                      </span>
-                    )}
+                    <div className="flex items-center gap-2 flex-wrap">
+                      {vendor.subscription?.status === "Active" ? (
+                        <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                          <CheckCircle2 size={13} className="text-emerald-600" />
+                          Active Subscription Plan
+                        </span>
+                      ) : (
+                        <span className="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-600">
+                          {vendor.subscription?.status || "No Active Subscription"}
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={handleOpenPlanHistory}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition cursor-pointer"
+                      >
+                        <History size={13} />
+                        View Subscription History
+                      </button>
+                    </div>
                   </div>
 
                   {vendor.subscription ? (
@@ -1428,24 +1547,28 @@ export default function VendorDetails() {
                                 )}
                               </td>
                               <td className="p-3">
-                                <button
-                                  type="button"
-                                  disabled={togglingListingId === (bl._id || bl.listingId)}
-                                  onClick={() => handleToggleSingleListing(bl._id || bl.listingId, bl.status || "active")}
-                                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold transition-all cursor-pointer shadow-xs ${
-                                    (bl.status || "active") !== "inactive"
-                                      ? "bg-emerald-50 text-emerald-700 border border-emerald-300 hover:bg-emerald-100"
-                                      : "bg-rose-50 text-rose-700 border border-rose-300 hover:bg-rose-100"
-                                  } disabled:opacity-50`}
-                                  title={
-                                    (bl.status || "active") !== "inactive"
-                                      ? "Listing is Active on website. Click to deactivate"
-                                      : "Listing is Inactive. Click to activate"
-                                  }
-                                >
-                                  <Power size={11} className={togglingListingId === (bl._id || bl.listingId) ? "animate-spin" : ""} />
-                                  <span>{(bl.status || "active") !== "inactive" ? "Active" : "Inactive"}</span>
-                                </button>
+                                {["active", "inactive"].includes(String(bl.status || "").toLowerCase()) ? (
+                                  <button
+                                    type="button"
+                                    disabled={togglingListingId === (bl._id || bl.listingId)}
+                                    onClick={() => handleToggleSingleListing(bl._id || bl.listingId)}
+                                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold transition-all cursor-pointer shadow-xs ${
+                                      String(bl.status).toLowerCase() === "active"
+                                        ? "bg-emerald-50 text-emerald-700 border border-emerald-300 hover:bg-emerald-100"
+                                        : "bg-rose-50 text-rose-700 border border-rose-300 hover:bg-rose-100"
+                                    } disabled:opacity-50`}
+                                    title={
+                                      String(bl.status).toLowerCase() === "active"
+                                        ? "Listing is Active on website. Click to deactivate"
+                                        : "Listing is Inactive. Click to activate"
+                                    }
+                                  >
+                                    <Power size={11} className={togglingListingId === (bl._id || bl.listingId) ? "animate-spin" : ""} />
+                                    <span>{String(bl.status).toLowerCase() === "active" ? "Active" : "Inactive"}</span>
+                                  </button>
+                                ) : (
+                                  <span className="text-xs text-slate-500">—</span>
+                                )}
                               </td>
                               <td className="p-3">
                                 <div className="flex items-center gap-1.5 flex-wrap">
@@ -1540,7 +1663,7 @@ export default function VendorDetails() {
                             {vendor.serviceSubcategories?.map((s, idx) => (
                               <span
                                 key={typeof s === "object" ? s._id || idx : s}
-                                className="text-xs font-bold px-3 py-1.5 rounded-lg bg-green-50 text-[#16A34A] border border-[#16A34A]/30 shadow-xs"
+                                className="text-xs font-bold px-3 py-1.5 rounded-lg bg-green-50 text-[#E8431A] border border-[#E8431A]/30 shadow-xs"
                               >
                                 {getSubCategoryName(s)}
                               </span>
@@ -1581,7 +1704,7 @@ export default function VendorDetails() {
                                 {allSrvs.map((srv, idx) => (
                                   <span
                                     key={`${srv}-${idx}`}
-                                    className="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-50 text-[#16A34A] border border-emerald-200 shadow-xs"
+                                    className="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-50 text-[#E8431A] border border-emerald-200 shadow-xs"
                                   >
                                     {srv}
                                   </span>
@@ -1650,7 +1773,7 @@ export default function VendorDetails() {
                                   className="day-pill"
                                   style={
                                     isDayActive
-                                      ? { background: "#16A34A", color: "#fff" }
+                                      ? { background: "#E8431A", color: "#fff" }
                                       : {
                                           background: "#f1f5f9",
                                           color: "#94a3b8",
@@ -1786,7 +1909,7 @@ export default function VendorDetails() {
                               {label}
                             </p>
                             <p
-                              className={`text-sm font-bold ${accent ? "text-[#16A34A]" : "text-slate-700"}`}
+                              className={`text-sm font-bold ${accent ? "text-[#E8431A]" : "text-slate-700"}`}
                             >
                               {value || "—"}
                             </p>
@@ -1896,22 +2019,34 @@ export default function VendorDetails() {
             <textarea
               rows={3}
               value={rejectionReason}
-              onChange={(e) => setRejectionReason(e.target.value)}
+              onChange={(e) => {
+                setRejectionReason(e.target.value);
+                setRejectionError("");
+              }}
+              aria-invalid={Boolean(rejectionError)}
               placeholder="e.g. Aadhaar image is blurry, PAN card details do not match business name..."
               className="w-full text-xs border border-slate-200 rounded-xl p-3 outline-none focus:border-rose-500 bg-slate-50/50"
             />
+            {rejectionError && (
+              <p role="alert" className="text-xs text-red-600">{rejectionError}</p>
+            )}
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
-                onClick={() => setRejectModalOpen(false)}
-                className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer"
+                disabled={kycLoading}
+                onClick={() => {
+                  setRejectModalOpen(false);
+                  setRejectionError("");
+                }}
+                className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer disabled:opacity-50"
               >
                 Cancel
               </button>
               <button
                 type="button"
+                disabled={kycLoading}
                 onClick={handleRejectKyc}
-                className="px-4 py-2 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition cursor-pointer"
+                className="px-4 py-2 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition cursor-pointer disabled:opacity-50"
               >
                 Confirm Rejection
               </button>
@@ -2006,7 +2141,21 @@ export default function VendorDetails() {
         }
         imageUrl={previewData.url}
         title={previewData.title || vendor?.name || "Service Provider Document"}
-        subtitle={previewData.subtitle || `Document Preview • ${vendor?.companyName || "eTalash"}`}
+        subtitle={previewData.subtitle || `Document Preview • ${vendor?.companyName || "Local Trade Street"}`}
+      />
+
+      <VendorPlanHistoryModal
+        isOpen={showPlanHistoryModal}
+        onClose={handleClosePlanHistory}
+        vendor={vendor}
+        planHistory={planHistory}
+        loading={planHistoryLoading}
+        error={planHistoryError}
+        onRefresh={() => {
+          if (vendor?._id) {
+            dispatch(fetchVendorPlanHistory(vendor._id));
+          }
+        }}
       />
     </div>
   );

@@ -1,35 +1,22 @@
 
 
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
-
-const getBaseUrl = () => {
-  let base =
-    import.meta.env.VITE_API_BASE_URL ||
-    "https://e-talash-backend.onrender.com/api";
-  base = base.replace(/\/+$/, "");
-  if (base.endsWith("/admin")) {
-    base = base.slice(0, -6);
-  }
-  return base;
-};
-
-const getVendorUrl = (endpoint) => {
-  const base = getBaseUrl();
-  const cleanEndpoint = endpoint.replace(/^\/+/, "");
-  return `${base}/admin/${cleanEndpoint}`;
-};
+import {
+  getVendorRecord,
+  toggleVendorAccountStatus,
+  updateVendorVerification,
+} from "../../../services/vendorService";
 
 // ── Fetch Vendor By ID ──
 export const fetchVendorById = createAsyncThunk(
   "vendorDetail/fetchVendorById",
   async (id, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.get(getVendorUrl(`vendor/viewbyid/${id}`), {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      return response.data;
+      const response = await getVendorRecord(id);
+      if (response?.success === false || !response?.data || typeof response.data !== "object") {
+        throw new Error(response?.message || "Invalid service-provider detail response");
+      }
+      return response;
     } catch (error) {
       const message =
         error?.response?.data?.message ||
@@ -46,13 +33,11 @@ export const updateVendorKycStatus = createAsyncThunk(
   "vendorDetail/updateVendorKycStatus",
   async ({ vendorId, status, rejectionReason }, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.patch(
-        getVendorUrl(`vendor/toggleverification/${vendorId}/${status}`),
-        { rejectionReason },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      return { status, rejectionReason, data: response.data };
+      const data = await updateVendorVerification(vendorId, status, rejectionReason);
+      if (data?.success === false) {
+        throw new Error(data.message || "Failed to update KYC status");
+      }
+      return { status, rejectionReason, data };
     } catch (error) {
       const message =
         error?.response?.data?.message ||
@@ -67,13 +52,11 @@ export const toggleVendorActiveStatus = createAsyncThunk(
   "vendorDetail/toggleVendorActiveStatus",
   async (vendorId, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.patch(
-        getVendorUrl(`vendor/togglestatus/${vendorId}`),
-        {},
-        { headers: { Authorization: `Bearer ${token}` } },
-      );
-      return response.data;
+      const response = await toggleVendorAccountStatus(vendorId);
+      if (response?.success === false) {
+        throw new Error(response.message || "Failed to toggle service-provider status");
+      }
+      return response;
     } catch (error) {
       const message =
         error?.response?.data?.message ||

@@ -1,20 +1,16 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
-
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://e-talash-backend.onrender.com/api";
+import { getDashboardOverview } from "../../../services/dashboardService";
 
 export const fetchDashboardOverview = createAsyncThunk(
   "dashboard/fetchOverview",
   async (_, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.get(`${BASE_URL}/admin/dashboard/overview`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      return response.data;
+      return await getDashboardOverview();
     } catch (error) {
       return rejectWithValue(
-        error.response?.data?.message || "Failed to fetch dashboard overview"
+        error.response?.data?.message ||
+          error.message ||
+          "Failed to fetch dashboard overview"
       );
     }
   }
@@ -26,20 +22,8 @@ const dashboardSlice = createSlice({
     loading: false,
     success: false,
     error: null,
-    summary: {
-      totalCustomers: 0,
-      activeBusinesses: 0,
-      totalRevenue: 0,
-      paymentPaid: 0,
-      paymentFailed: 0,
-    },
-    revenueOverview: {
-      currentYear: new Date().getFullYear(),
-      previousYear: new Date().getFullYear() - 1,
-      months: [],
-      thisYearData: [],
-      lastYearData: [],
-    },
+    summary: null,
+    revenueOverview: null,
     top5Categories: [],
     recentListings: [],
     topLocations: [],
@@ -53,18 +37,23 @@ const dashboardSlice = createSlice({
       })
       .addCase(fetchDashboardOverview.fulfilled, (state, action) => {
         state.loading = false;
-        state.success = action.payload.success;
-        if (action.payload.success) {
-          state.summary = action.payload.summary || state.summary;
-          state.revenueOverview = action.payload.revenueOverview || state.revenueOverview;
-          state.top5Categories = action.payload.top5Categories || [];
-          state.recentListings = action.payload.recentListings || [];
-          state.topLocations = action.payload.topLocations || [];
-        }
+        state.success = true;
+        state.summary = action.payload.summary || null;
+        state.revenueOverview = action.payload.revenueOverview || null;
+        state.top5Categories = Array.isArray(action.payload.top5Categories)
+          ? action.payload.top5Categories
+          : [];
+        state.recentListings = Array.isArray(action.payload.recentListings)
+          ? action.payload.recentListings
+          : [];
+        state.topLocations = Array.isArray(action.payload.topLocations)
+          ? action.payload.topLocations
+          : [];
       })
       .addCase(fetchDashboardOverview.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload;
+        state.error =
+          action.payload || action.error.message || "Dashboard request failed.";
       });
   },
 });

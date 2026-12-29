@@ -1,32 +1,24 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
 import { toast } from "react-toastify";
-
-const getAdminApiUrl = (endpoint) => {
-  let base =
-    import.meta.env.VITE_API_BASE_URL ||
-    "https://e-talash-backend.onrender.com/api/admin";
-  base = base.replace(/\/+$/, "");
-  if (!base.endsWith("/admin")) {
-    base = `${base}/admin`;
-  }
-  const cleanEndpoint = endpoint.replace(/^\/+/, "");
-  return `${base}/${cleanEndpoint}`;
-};
+import { createPlan as createPlanRequest } from "../../../services/subscriptionService";
 
 export const createPlan = createAsyncThunk(
   "createPlan/create",
   async (planData, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-
       let payloadToSend;
       if (planData instanceof FormData) {
         payloadToSend = planData;
       } else {
         const formData = new FormData();
-        formData.append("name", planData.name || planData.subCategory || "New Plan");
-        formData.append("title", planData.name || planData.subCategory || "New Plan");
+        formData.append(
+          "name",
+          planData.name || planData.subCategory || "New Plan",
+        );
+        formData.append(
+          "title",
+          planData.name || planData.subCategory || "New Plan",
+        );
         formData.append("tagline", planData.tagline || "");
         formData.append("badge", planData.badge || "");
         formData.append("colorTheme", planData.colorTheme || "emerald");
@@ -34,14 +26,20 @@ export const createPlan = createAsyncThunk(
         formData.append("isTrial", String(Boolean(planData.isTrial)));
         formData.append("trialDays", String(planData.trialDays || 7));
         formData.append("category", planData.category || "PLAN");
-        formData.append("subCategory", planData.subCategory || planData.name || "Custom");
+        formData.append(
+          "subCategory",
+          planData.subCategory || planData.name || "Custom",
+        );
         formData.append("description", planData.description || "");
 
         if (planData.limits) {
           formData.append("limits", JSON.stringify(planData.limits));
         }
         if (planData.featuresToggles) {
-          formData.append("featuresToggles", JSON.stringify(planData.featuresToggles));
+          formData.append(
+            "featuresToggles",
+            JSON.stringify(planData.featuresToggles),
+          );
         }
         if (Array.isArray(planData.durations)) {
           formData.append("durations", JSON.stringify(planData.durations));
@@ -55,18 +53,16 @@ export const createPlan = createAsyncThunk(
         payloadToSend = formData;
       }
 
-      const response = await axios.post(getAdminApiUrl("plan/create"), payloadToSend, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      toast.success(response.data.message || "Plan created successfully", {
+      const response = await createPlanRequest(payloadToSend);
+      toast.success(response?.message || "Plan created successfully", {
         toastId: "create-plan-toast",
       });
-      return response.data;
+      return response;
     } catch (error) {
-      let message = error.response?.data?.message || "Failed to create plan";
+      const message =
+        error.response?.data?.message ||
+        error.message ||
+        "Failed to create plan";
       toast.error(message, { toastId: "create-plan-toast" });
       return rejectWithValue(message);
     }
@@ -99,7 +95,7 @@ const createPlanSlice = createSlice({
       .addCase(createPlan.fulfilled, (state, action) => {
         state.loading = false;
         state.success = true;
-        state.data = action.payload.data;
+        state.data = action.payload?.data || null;
       })
       .addCase(createPlan.rejected, (state, action) => {
         state.loading = false;

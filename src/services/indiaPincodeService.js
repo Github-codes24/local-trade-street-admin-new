@@ -1,8 +1,4 @@
-import axios from "axios";
-
-const API_BASE = (
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:8001/api"
-).replace(/\/admin$/, "");
+import { apiClient } from "./api";
 
 const FALLBACK_API_BASE = "https://aniket-thapa.github.io/india-pincode-api";
 
@@ -19,7 +15,7 @@ export const toSlug = (value) => {
  */
 export const fetchStatesApi = async () => {
   try {
-    const res = await axios.get(`${API_BASE}/location/states`);
+    const res = await apiClient.get("location/states");
     if (res.data?.success && Array.isArray(res.data.data)) {
       return res.data.data;
     }
@@ -41,7 +37,7 @@ export const fetchDistrictsApi = async (stateInput) => {
   if (!slug) return [];
 
   try {
-    const res = await axios.get(`${API_BASE}/location/states/${encodeURIComponent(slug)}`);
+    const res = await apiClient.get(`location/states/${encodeURIComponent(slug)}`);
     const list = res.data?.data?.districts || res.data?.districts;
     if (res.data?.success && Array.isArray(list)) {
       return list;
@@ -65,8 +61,8 @@ export const fetchOfficesApi = async (stateInput, districtInput) => {
   if (!stateSlug || !districtSlug) return [];
 
   try {
-    const res = await axios.get(
-      `${API_BASE}/location/districts/${encodeURIComponent(stateSlug)}/${encodeURIComponent(districtSlug)}`
+    const res = await apiClient.get(
+      `location/districts/${encodeURIComponent(stateSlug)}/${encodeURIComponent(districtSlug)}`
     );
     const offices = res.data?.data?.offices || res.data?.offices;
     if (res.data?.success && Array.isArray(offices)) {
@@ -95,17 +91,17 @@ export const lookupPincodeApi = async (pincode) => {
 
   // 1. Try Official LGD Administrative PIN Resolution
   try {
-    const lgdRes = await axios.get(`${API_BASE}/location/lgd/pincode/${cleanPin}`);
+    const lgdRes = await apiClient.get(`location/lgd/pincode/${cleanPin}`);
     if (lgdRes.data?.success && lgdRes.data.data) {
       return lgdRes.data.data;
     }
-  } catch (lgdErr) {
+  } catch {
     // Fallback to legacy endpoint if LGD resolution fails
   }
 
   // 2. Standard location pincode endpoint
   try {
-    const res = await axios.get(`${API_BASE}/location/pincode/${cleanPin}`);
+    const res = await apiClient.get(`location/pincode/${cleanPin}`);
     if (res.data?.success && res.data.data) {
       return res.data.data;
     }

@@ -1,33 +1,21 @@
-// redux/slice/blog/editBlogSlice.js
-
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
-
-// Environment variable ka use karte hue BASE_URL set kiya gaya hai
-const BASE_URL = import.meta.env.VITE_API_BASE_URL;
+import { updateBlog as updateBlogRequest } from "../../../services/blogService";
 
 export const updateBlog = createAsyncThunk(
   "editBlog/updateBlog",
   async ({ id, formData }, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      // BASE_URL (/api/admin) + /blog/update/${id}
-      const response = await axios.put(`${BASE_URL}/admin/blog/update/${id}`, formData, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "multipart/form-data",
-        },
-      });
-      return response.data;
+      return await updateBlogRequest(id, formData);
     } catch (error) {
       return rejectWithValue(
-        error?.response?.data?.message || "Failed to update blog."
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to update blog.",
       );
     }
-  }
+  },
 );
 
-// ── Slice ──
 const editBlogSlice = createSlice({
   name: "editBlog",
   initialState: {

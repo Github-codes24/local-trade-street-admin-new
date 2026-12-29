@@ -1,42 +1,41 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
 import { toast } from "react-toastify";
+import { toggleSubCategoryStatus as toggleSubCategoryStatusRequest } from "../../../services/categoryService";
 
-const BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL ||
-  "https://e-talash-backend.onrender.com/api"
-).replace(/\/admin\/?$/, "");
+const isCanceledError = (error, signal) =>
+  error?.code === "ERR_CANCELED" ||
+  error?.name === "CanceledError" ||
+  signal?.aborted;
 
 export const toggleSubCategoryStatus = createAsyncThunk(
   "toggleSubCategoryStatus/toggle",
   async ({ id, name, isActive }, { signal, rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.put(
-        `${BASE_URL}/admin/subCategory/toggleSubCategoryStatus/${id}`,
-        {},
-        {
-          headers: { Authorization: `Bearer ${token}` },
-          signal,
-        }
-      );
+      const data = await toggleSubCategoryStatusRequest(id, { signal });
       if (signal.aborted) {
         return rejectWithValue("canceled");
       }
       const newStatusText = !isActive ? "Active" : "Inactive";
       const successMessage =
-        response.data?.message || `"${name || "Sub-category"}" is now ${newStatusText}.`;
+        data?.message || `"${name || "Sub-category"}" is now ${newStatusText}.`;
       toast.success(successMessage, { toastId: `subcat-status-${id}` });
-      return { id, isActive: response.data?.data?.isActive ?? !isActive, message: successMessage };
+      return {
+        id,
+        isActive: data?.data?.isActive ?? !isActive,
+        message: successMessage,
+      };
     } catch (error) {
-      if (axios.isCancel(error) || signal.aborted) {
+      if (isCanceledError(error, signal)) {
         return rejectWithValue("canceled");
       }
-      const message = error?.response?.data?.message || "Failed to update status";
+      const message =
+        error?.response?.data?.message ||
+        error?.message ||
+        "Failed to update status";
       toast.error(message, { toastId: `subcat-status-${id}` });
       return rejectWithValue(message);
     }
-  }
+  },
 );
 
 const toggleSubCategoryStatusSlice = createSlice({

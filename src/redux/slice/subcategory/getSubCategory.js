@@ -1,5 +1,13 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
+import {
+  getSubCategories,
+  deleteSubCategory as deleteSubCategoryRequest,
+} from "../../../services/categoryService";
+
+const isCanceledError = (error, signal) =>
+  error?.code === "ERR_CANCELED" ||
+  error?.name === "CanceledError" ||
+  signal?.aborted;
 
 export const getAllSubCategories = createAsyncThunk(
   "getSubCategory/getAll",
@@ -8,39 +16,23 @@ export const getAllSubCategories = createAsyncThunk(
     { signal, rejectWithValue },
   ) => {
     try {
-      const params = new URLSearchParams();
-      params.append("page", page);
-      params.append("limit", limit);
-      if (search) params.append("search", search);
+      const params = { page, limit };
+      if (search) params.search = search;
+      if (categoryName) params.categoryName = categoryName;
 
-      if (categoryName) params.append("categoryName", categoryName);
-
-      const token = localStorage.getItem("token");
-
-      const baseUrl = import.meta.env.VITE_API_BASE_URL.replace(
-        /\/api\/admin\/?$/,
-        "",
-      );
-
-      const response = await axios.get(
-        `${baseUrl}/admin/subCategory/getAllSubCategories?${params.toString()}`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-          signal,
-        },
-      );
+      const data = await getSubCategories(params, { signal });
       if (signal.aborted) {
         return rejectWithValue("canceled");
       }
-      return response.data;
+      return data;
     } catch (error) {
-      if (axios.isCancel(error) || signal.aborted) {
+      if (isCanceledError(error, signal)) {
         return rejectWithValue("canceled");
       }
       const message =
-        error?.response?.data?.message || "Failed to fetch sub-categories";
+        error?.response?.data?.message ||
+        error?.message ||
+        "Failed to fetch sub-categories";
       return rejectWithValue(message);
     }
   },
@@ -50,32 +42,22 @@ export const deleteSubCategory = createAsyncThunk(
   "getSubCategory/delete",
   async (id, { signal, rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const baseUrl = import.meta.env.VITE_API_BASE_URL.replace(
-        /\/api\/admin\/?$/,
-        ""
-      );
-      await axios.delete(`${baseUrl}/admin/subCategory/deleteSubCategory/${id}`, {
-        headers: { Authorization: `Bearer ${token}` },
-        signal,
-      });
+      await deleteSubCategoryRequest(id, { signal });
       if (signal.aborted) {
         return rejectWithValue("canceled");
       }
-      return { id, isFallback: false };
+      return { id };
     } catch (error) {
-      if (axios.isCancel(error) || signal.aborted) {
+      if (isCanceledError(error, signal)) {
         return rejectWithValue("canceled");
       }
-      if (error.response?.status === 404) {
-        console.warn("Delete subcategory endpoint not found on backend. Falling back to local state deletion.");
-        return { id, isFallback: true };
-      }
       return rejectWithValue(
-        error.response?.data?.message || "Failed to delete sub-category"
+        error.response?.data?.message ||
+          error.message ||
+          "Failed to delete sub-category",
       );
     }
-  }
+  },
 );
 
 const getSubCategorySlice = createSlice({
@@ -122,9 +104,12 @@ const getSubCategorySlice = createSlice({
         state.loading = false;
         const deletedId = action.payload?.id || action.payload;
         state.subCategories = state.subCategories.filter(
-          (sub) => sub._id !== deletedId
+          (sub) => sub._id !== deletedId,
         );
-        state.pagination.totalItems = Math.max(0, (state.pagination.totalItems || 0) - 1);
+        state.pagination.totalItems = Math.max(
+          0,
+          (state.pagination.totalItems || 0) - 1,
+        );
       })
       .addCase(deleteSubCategory.rejected, (state, action) => {
         state.loading = false;

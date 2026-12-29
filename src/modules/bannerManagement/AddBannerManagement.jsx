@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useMemo, useCallback } from "react";
+import React, { useState, useRef, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -18,9 +18,6 @@ import {
   fetchCities,
   fetchSubdistricts,
   fetchVillages,
-  clearCities,
-  clearSubdistricts,
-  clearVillages,
 } from "../../redux/slice/bannermanagement/stateAndCitySlice";
 import { lookupPincodeApi } from "../../services/indiaPincodeService";
 import { searchLgdLocations } from "../../services/lgdLocationService";
@@ -43,7 +40,7 @@ const ImageUploadBox = ({ onRemove, onChange, preview }) => {
   const inputRef = useRef();
 
   return (
-    <div className="relative group flex flex-col items-center justify-center border-2 border-dashed border-gray-200 rounded-xl bg-gray-50 hover:border-[#16A34A] transition-all w-[140px] h-[120px]">
+    <div className="relative group flex flex-col items-center justify-center border-2 border-dashed border-gray-200 rounded-xl bg-gray-50 hover:border-[#E8431A] transition-all w-[140px] h-[120px]">
       {preview ? (
         <>
           <img
@@ -66,7 +63,7 @@ const ImageUploadBox = ({ onRemove, onChange, preview }) => {
           onClick={() => inputRef.current.click()}
           className="flex flex-col items-center gap-1 w-full h-full justify-center cursor-pointer"
         >
-          <span className="text-3xl text-[#16A34A] leading-none">+</span>
+          <span className="text-3xl text-[#E8431A] leading-none">+</span>
           <span className="text-[11px] text-gray-400 font-bold uppercase">
             Add Image
           </span>
@@ -211,10 +208,13 @@ const AddBannerManagement = () => {
       }, 2000);
       return () => clearTimeout(timer);
     }
-    if (error) {
+  }, [success, dispatch, navigate]);
+
+  useEffect(() => {
+    return () => {
       dispatch(resetBannerState());
-    }
-  }, [success, error, dispatch, navigate]);
+    };
+  }, [dispatch]);
 
   useEffect(() => {
     return () => {
@@ -455,6 +455,14 @@ const AddBannerManagement = () => {
   const [cropModalOpen, setCropModalOpen] = useState(false);
   const [rawImageForCrop, setRawImageForCrop] = useState(null);
 
+  useEffect(() => {
+    return () => {
+      if (rawImageForCrop && rawImageForCrop.startsWith("blob:")) {
+        URL.revokeObjectURL(rawImageForCrop);
+      }
+    };
+  }, [rawImageForCrop]);
+
   const handleImageFileChange = (file) => {
     if (!file.type.startsWith("image/")) {
       setImageError("Only image files are allowed.");
@@ -470,6 +478,9 @@ const AddBannerManagement = () => {
       return;
     }
 
+    if (rawImageForCrop && rawImageForCrop.startsWith("blob:")) {
+      URL.revokeObjectURL(rawImageForCrop);
+    }
     const objectUrl = URL.createObjectURL(file);
     setRawImageForCrop(objectUrl);
     setCropModalOpen(true);
@@ -484,13 +495,13 @@ const AddBannerManagement = () => {
           "Image must be landscape (width > height). Please upload a horizontal/rectangular image."
         );
         setImages([]);
-        URL.revokeObjectURL(objectUrl);
+        URL.revokeObjectURL(previewUrl);
       } else if (img.width < 1200 || img.height < 400) {
         setImageError(
           `Image resolution is too low (current: ${img.width}×${img.height}px). Recommended minimum is 1920×600px for sharp display.`
         );
         setImages([]);
-        URL.revokeObjectURL(objectUrl);
+        URL.revokeObjectURL(previewUrl);
       } else {
         if (images[0]?.preview) {
           URL.revokeObjectURL(images[0].preview);
@@ -498,7 +509,7 @@ const AddBannerManagement = () => {
         setImages([
           {
             file,
-            preview: objectUrl,
+            preview: previewUrl,
             width: img.width,
             height: img.height,
           },
@@ -510,10 +521,10 @@ const AddBannerManagement = () => {
     img.onerror = () => {
       setImageError("Could not read image. Please try a different file.");
       setImages([]);
-      URL.revokeObjectURL(objectUrl);
+      URL.revokeObjectURL(previewUrl);
     };
 
-    img.src = objectUrl;
+    img.src = previewUrl;
   };
 
   const handleImageRemove = () => {
@@ -771,7 +782,7 @@ const AddBannerManagement = () => {
         <button
           type="button"
           onClick={() => navigate(-1)}
-          className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#16A34A] hover:border-green-200 transition-all shadow-sm flex-shrink-0"
+          className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#E8431A] hover:border-orange-300 transition-all shadow-sm flex-shrink-0"
         >
           <ArrowLeft size={17} />
         </button>
@@ -788,6 +799,16 @@ const AddBannerManagement = () => {
         </div>
       ) : (
         <div className="max-w-5xl">
+          {error && (
+            <div role="alert" className="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              {error}
+            </div>
+          )}
+          {success && (
+            <div role="status" className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+              Banner added successfully! Redirecting...
+            </div>
+          )}
           {/* Target Geographic Scope Selector */}
           <div className="mb-8 p-5 bg-slate-50 rounded-2xl border border-slate-200/80">
             <div className="flex items-center justify-between mb-3">
@@ -812,14 +833,14 @@ const AddBannerManagement = () => {
                 }}
                 className={`p-3.5 rounded-xl border text-left flex items-start gap-3 transition-all cursor-pointer ${
                   targetScope === "all-india"
-                    ? "bg-emerald-50 border-[#16A34A] text-emerald-950 ring-2 ring-emerald-500/15 font-semibold"
+                    ? "bg-emerald-50 border-[#E8431A] text-emerald-950 ring-2 ring-emerald-500/15 font-semibold"
                     : "bg-white border-slate-200 text-slate-700 hover:bg-slate-100/70"
                 }`}
               >
                 <div
                   className={`p-2 rounded-lg ${
                     targetScope === "all-india"
-                      ? "bg-[#16A34A] text-white"
+                      ? "bg-[#E8431A] text-white"
                       : "bg-slate-100 text-slate-500"
                   }`}
                 >
@@ -844,14 +865,14 @@ const AddBannerManagement = () => {
                 }}
                 className={`p-3.5 rounded-xl border text-left flex items-start gap-3 transition-all cursor-pointer ${
                   targetScope === "state"
-                    ? "bg-emerald-50 border-[#16A34A] text-emerald-950 ring-2 ring-emerald-500/15 font-semibold"
+                    ? "bg-emerald-50 border-[#E8431A] text-emerald-950 ring-2 ring-emerald-500/15 font-semibold"
                     : "bg-white border-slate-200 text-slate-700 hover:bg-slate-100/70"
                 }`}
               >
                 <div
                   className={`p-2 rounded-lg ${
                     targetScope === "state"
-                      ? "bg-[#16A34A] text-white"
+                      ? "bg-[#E8431A] text-white"
                       : "bg-slate-100 text-slate-500"
                   }`}
                 >
@@ -875,14 +896,14 @@ const AddBannerManagement = () => {
                 }}
                 className={`p-3.5 rounded-xl border text-left flex items-start gap-3 transition-all cursor-pointer ${
                   targetScope === "district"
-                    ? "bg-emerald-50 border-[#16A34A] text-emerald-950 ring-2 ring-emerald-500/15 font-semibold"
+                    ? "bg-emerald-50 border-[#E8431A] text-emerald-950 ring-2 ring-emerald-500/15 font-semibold"
                     : "bg-white border-slate-200 text-slate-700 hover:bg-slate-100/70"
                 }`}
               >
                 <div
                   className={`p-2 rounded-lg ${
                     targetScope === "district"
-                      ? "bg-[#16A34A] text-white"
+                      ? "bg-[#E8431A] text-white"
                       : "bg-slate-100 text-slate-500"
                   }`}
                 >
@@ -905,14 +926,14 @@ const AddBannerManagement = () => {
                 }}
                 className={`p-3.5 rounded-xl border text-left flex items-start gap-3 transition-all cursor-pointer ${
                   targetScope === "subdistrict"
-                    ? "bg-emerald-50 border-[#16A34A] text-emerald-950 ring-2 ring-emerald-500/15 font-semibold"
+                    ? "bg-emerald-50 border-[#E8431A] text-emerald-950 ring-2 ring-emerald-500/15 font-semibold"
                     : "bg-white border-slate-200 text-slate-700 hover:bg-slate-100/70"
                 }`}
               >
                 <div
                   className={`p-2 rounded-lg ${
                     targetScope === "subdistrict"
-                      ? "bg-[#16A34A] text-white"
+                      ? "bg-[#E8431A] text-white"
                       : "bg-slate-100 text-slate-500"
                   }`}
                 >
@@ -934,14 +955,14 @@ const AddBannerManagement = () => {
                 }}
                 className={`p-3.5 rounded-xl border text-left flex items-start gap-3 transition-all cursor-pointer ${
                   targetScope === "village"
-                    ? "bg-emerald-50 border-[#16A34A] text-emerald-950 ring-2 ring-emerald-500/15 font-semibold"
+                    ? "bg-emerald-50 border-[#E8431A] text-emerald-950 ring-2 ring-emerald-500/15 font-semibold"
                     : "bg-white border-slate-200 text-slate-700 hover:bg-slate-100/70"
                 }`}
               >
                 <div
                   className={`p-2 rounded-lg ${
                     targetScope === "village"
-                      ? "bg-[#16A34A] text-white"
+                      ? "bg-[#E8431A] text-white"
                       : "bg-slate-100 text-slate-500"
                   }`}
                 >
@@ -980,14 +1001,14 @@ const AddBannerManagement = () => {
                         }
                       }}
                       placeholder="Quick Auto-fill: Type 6-digit PIN (e.g. 442703) or Village name (e.g. Mosam)..."
-                      className="w-full pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-emerald-500/20 font-medium"
+                      className="w-full pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 outline-none focus:border-[#E8431A] focus:ring-1 focus:ring-orange-200 font-medium"
                     />
                   </div>
                   <button
                     type="button"
                     onClick={handleQuickAutoFill}
                     disabled={quickLoading || !quickQuery.trim()}
-                    className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0 shadow-sm"
+                    className="px-4 py-2 bg-[#E8431A] hover:bg-[#D03B15] disabled:opacity-50 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0 shadow-sm"
                   >
                     {quickLoading ? (
                       <Loader2 size={14} className="animate-spin" />
@@ -1020,7 +1041,7 @@ const AddBannerManagement = () => {
                 {/* 1. State / UT */}
                 <div className="flex flex-col gap-1.5">
                   <label className="text-xs font-bold text-gray-700 uppercase tracking-wider flex items-center gap-1">
-                    <MapPin size={13} className="text-[#16A34A]" />
+                    <MapPin size={13} className="text-[#E8431A]" />
                     <span>1. State / UT</span>
                     <span className="text-red-500">*</span>
                   </label>
@@ -1042,7 +1063,7 @@ const AddBannerManagement = () => {
                 {/* 2. District / City */}
                 <div className="flex flex-col gap-1.5">
                   <label className="text-xs font-bold text-gray-700 uppercase tracking-wider flex items-center gap-1">
-                    <Building2 size={13} className="text-[#16A34A]" />
+                    <Building2 size={13} className="text-[#E8431A]" />
                     <span>2. District / City</span>
                     {targetScope !== "state" && <span className="text-red-500">*</span>}
                   </label>
@@ -1066,7 +1087,7 @@ const AddBannerManagement = () => {
                 {/* 3. Sub-district / Taluka */}
                 <div className="flex flex-col gap-1.5">
                   <label className="text-xs font-bold text-gray-700 uppercase tracking-wider flex items-center gap-1">
-                    <Landmark size={13} className="text-[#16A34A]" />
+                    <Landmark size={13} className="text-[#E8431A]" />
                     <span>3. Taluka / Tehsil</span>
                     {(targetScope === "subdistrict" || targetScope === "village") && (
                       <span className="text-red-500">*</span>
@@ -1092,7 +1113,7 @@ const AddBannerManagement = () => {
                 {/* 4. Village / Town */}
                 <div className="flex flex-col gap-1.5">
                   <label className="text-xs font-bold text-gray-700 uppercase tracking-wider flex items-center gap-1">
-                    <Home size={13} className="text-[#16A34A]" />
+                    <Home size={13} className="text-[#E8431A]" />
                     <span>4. Village / Town</span>
                     {targetScope === "village" && <span className="text-red-500">*</span>}
                   </label>
@@ -1136,7 +1157,7 @@ const AddBannerManagement = () => {
               </label>
               <select
                 className={`h-11 px-4 border rounded-xl bg-gray-50 outline-none cursor-pointer transition-colors text-xs font-medium ${
-                  pageLocationError ? "border-red-500 focus:border-red-500" : "border-gray-200 focus:border-[#16A34A]"
+                  pageLocationError ? "border-red-500 focus:border-red-500" : "border-gray-200 focus:border-[#E8431A]"
                 }`}
                 value={pageLocation}
                 onChange={(e) => {
@@ -1165,7 +1186,7 @@ const AddBannerManagement = () => {
           {pageLocation && (
             <div className="p-8 border-2 border-green-100 rounded-2xl bg-green-50/30 mb-10 shadow-sm transition-all">
               <div className="flex items-center gap-2 mb-8">
-                <span className="bg-[#16A34A] text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase">
+                <span className="bg-[#E8431A] text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase">
                   Target: {pageLocation}
                 </span>
               </div>
@@ -1195,7 +1216,7 @@ const AddBannerManagement = () => {
                       className={`h-12 px-4 border rounded-lg bg-white outline-none transition-colors ${
                         titleError
                           ? "border-red-500 focus:border-red-500"
-                          : "border-gray-300 focus:border-[#16A34A]"
+                          : "border-gray-300 focus:border-[#E8431A]"
                       }`}
                     />
                     <div className="flex justify-between items-center mt-1">
@@ -1236,7 +1257,7 @@ const AddBannerManagement = () => {
                       className={`h-12 px-4 border rounded-lg bg-white outline-none transition-colors ${
                         subtitleError
                           ? "border-red-500 focus:border-red-500"
-                          : "border-gray-300 focus:border-[#16A34A]"
+                          : "border-gray-300 focus:border-[#E8431A]"
                       }`}
                     />
                     <div className="flex justify-between items-center mt-1">
@@ -1268,7 +1289,7 @@ const AddBannerManagement = () => {
                       className={`h-12 px-4 border rounded-lg bg-white text-gray-900 text-sm outline-none cursor-pointer transition-colors ${
                         categoryError
                           ? "border-red-500 focus:border-red-500"
-                          : "border-gray-300 focus:border-[#16A34A]"
+                          : "border-gray-300 focus:border-[#E8431A]"
                       }`}
                       value={selectedCategory}
                       onChange={(e) => {
@@ -1303,7 +1324,7 @@ const AddBannerManagement = () => {
                         className={`h-12 px-4 border rounded-lg bg-white text-gray-900 text-sm outline-none cursor-pointer disabled:bg-gray-100 disabled:text-gray-400 transition-colors ${
                           subcategoryError
                             ? "border-red-500 focus:border-red-500"
-                            : "border-gray-300 focus:border-[#16A34A]"
+                            : "border-gray-300 focus:border-[#E8431A]"
                         }`}
                         value={selectedSubcategory}
                         onChange={(e) => {
@@ -1423,7 +1444,7 @@ const AddBannerManagement = () => {
               type="button"
               onClick={handleSubmit}
               disabled={submitLoading}
-              className="px-8 py-2.5 bg-[#16A34A] text-white rounded-lg text-sm font-bold hover:bg-green-700 disabled:opacity-50 transition-colors cursor-pointer shadow-sm"
+              className="px-8 py-2.5 bg-[#E8431A] text-white rounded-lg text-sm font-bold hover:bg-[#D03B15] disabled:opacity-50 transition-colors cursor-pointer shadow-sm"
             >
               {submitLoading ? "Submitting..." : "Save Banner"}
             </button>
@@ -1433,7 +1454,13 @@ const AddBannerManagement = () => {
       <BannerCropModal
         isOpen={cropModalOpen}
         imageSrc={rawImageForCrop}
-        onClose={() => setCropModalOpen(false)}
+        onClose={() => {
+          setCropModalOpen(false);
+          if (rawImageForCrop && rawImageForCrop.startsWith("blob:")) {
+            URL.revokeObjectURL(rawImageForCrop);
+          }
+          setRawImageForCrop(null);
+        }}
         onCropComplete={handleCroppedImageComplete}
       />
     </div>

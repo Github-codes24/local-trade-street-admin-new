@@ -1,41 +1,26 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
 import { toast } from "react-toastify";
+import { updateVendorServiceRecord } from "../../../services/vendorService";
 
-const API_URL = `${import.meta.env.VITE_API_BASE_URL}/admin/vendor/updateVendorService`;
-
-// Async thunk to update service
 export const updateVendorService = createAsyncThunk(
   "service/update",
   async ({ serviceId, formData }, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.put(`${API_URL}/${serviceId}`, formData, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "multipart/form-data",
-        },
-      });
-
-      // Sirf Success hone par toast dikhega
-      toast.success("Service updated successfully!", {
-        position: "top-right",
-        autoClose: 3000,
-      });
-
-      return response.data;
+      const response = await updateVendorServiceRecord(serviceId, formData);
+      if (response?.success === false) {
+        throw new Error(response.message || "Failed to update service");
+      }
+      toast.success(response?.message || "Service updated successfully!");
+      return response;
     } catch (error) {
-      const message = error.response?.data?.message || "Something went wrong";
-
-      // Error hone par toast dikhega
-      toast.error(message, {
-        position: "top-right",
-        autoClose: 3000,
-      });
-
+      const message =
+        error?.response?.data?.message ||
+        error?.message ||
+        "Something went wrong";
+      toast.error(message);
       return rejectWithValue(message);
     }
-  },
+  }
 );
 
 const updateServiceSlice = createSlice({

@@ -1,36 +1,28 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
+import { getCategories } from "../../../services/categoryService";
 
-const BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL ||
-  "https://e-talash-backend.onrender.com/api"
-).replace(/\/admin\/?$/, "");
+const isCanceledError = (error, signal) =>
+  error?.code === "ERR_CANCELED" ||
+  error?.name === "CanceledError" ||
+  signal?.aborted;
 
 export const getAllCategories = createAsyncThunk(
   "getAllCategories/fetch",
   async (_, { signal, rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-
-      const response = await axios.get(
-        `${BASE_URL}/admin/category/getAllCategories?limit=1000`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-          signal,
-        },
-      );
+      const data = await getCategories({ limit: 1000 }, { signal });
       if (signal.aborted) {
         return rejectWithValue("canceled");
       }
-      return response.data;
+      return data;
     } catch (error) {
-      if (axios.isCancel(error) || signal.aborted) {
+      if (isCanceledError(error, signal)) {
         return rejectWithValue("canceled");
       }
       const message =
-        error?.response?.data?.message || "Failed to fetch categories";
+        error?.response?.data?.message ||
+        error?.message ||
+        "Failed to fetch categories";
       return rejectWithValue(message);
     }
   },
@@ -60,7 +52,11 @@ const getAllCategoriesSlice = createSlice({
             ? payload
             : [];
         state.categories = rawCats.filter(
-          (cat) => cat && cat.isActive !== false && cat.isActive !== "inactive" && cat.status !== "inactive"
+          (cat) =>
+            cat &&
+            cat.isActive !== false &&
+            cat.isActive !== "inactive" &&
+            cat.status !== "inactive",
         );
       })
       .addCase(getAllCategories.rejected, (state, action) => {

@@ -1,21 +1,21 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
-
-const API_URL = `${import.meta.env.VITE_API_BASE_URL}/admin/vendor/getVendorGallery`;
+import { getVendorGallery } from "../../../services/vendorService";
 
 export const fetchVendorGallery = createAsyncThunk(
   "gallery/fetchGallery",
   async (vendorId, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.get(`${API_URL}/${vendorId}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-      return response.data.data; // Returning the array of images
+      const response = await getVendorGallery(vendorId);
+      if (response?.success === false) {
+        throw new Error(response.message || "Failed to fetch gallery");
+      }
+      return Array.isArray(response?.data) ? response.data : [];
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || "Failed to fetch gallery");
+      return rejectWithValue(
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to fetch gallery"
+      );
     }
   }
 );

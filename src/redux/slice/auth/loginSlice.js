@@ -1,18 +1,10 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
 import { toast } from "react-toastify";
+import { API_CONFIGURED, adminApiClient } from "../../../services/api";
+import { updateAdminProfileRequest } from "../../../services/adminProfileService";
 
-const getAdminAuthUrl = (endpoint) => {
-  let base =
-    import.meta.env.VITE_API_BASE_URL ||
-    "https://e-talash-backend.onrender.com/api";
-  base = base.replace(/\/+$/, "");
-  if (!base.endsWith("/admin")) {
-    base = `${base}/admin`;
-  }
-  const cleanEndpoint = endpoint.replace(/^\/+/, "");
-  return `${base}/${cleanEndpoint}`;
-};
+const API_CONFIGURATION_ERROR =
+  "Authentication service is not configured. Set VITE_API_BASE_URL to request an OTP.";
 
 const getStoredUser = () => {
   try {
@@ -29,38 +21,46 @@ const getStoredUser = () => {
 export const sendOtp = createAsyncThunk(
   "auth/sendOtp",
   async (mobile, { rejectWithValue }) => {
+    if (!API_CONFIGURED) {
+      toast.error(API_CONFIGURATION_ERROR, { toastId: "auth-api-not-configured" });
+      return rejectWithValue(API_CONFIGURATION_ERROR);
+    }
+
     try {
-      const response = await axios.post(getAdminAuthUrl("auth/send-otp"), {
+      const response = await adminApiClient.post("auth/send-otp", {
         mobile,
       });
-      if (response.data && (response.data.success === true || response.status === 200)) {
-        toast.success(response.data.message || "OTP sent successfully!", {
-          toastId: "otp-send-success",
-        });
-
-        // Extract OTP if present in response
-        const respData = response.data;
-        const extractedOtp =
-          respData?.otp ||
-          respData?.OTP ||
-          respData?.code ||
-          respData?.tempOtp ||
-          respData?.data?.otp ||
-          respData?.data?.OTP ||
-          respData?.data?.code ||
-          respData?.data?.tempOtp ||
-          (typeof respData?.data === "string" && /^\d{4,6}$/.test(respData.data) ? respData.data : null) ||
-          (typeof respData?.data === "number" ? String(respData.data) : null) ||
-          (typeof respData?.message === "string" ? respData.message.match(/\b\d{4,6}\b/)?.[0] : null);
-
-        return { mobile, data: response.data, otp: extractedOtp ? String(extractedOtp) : null };
+      if (response.data?.success === false) {
+        const message = response.data.message || "Failed to send OTP.";
+        toast.error(message, { toastId: "otp-send-error" });
+        return rejectWithValue(message);
       }
-      const msg = response.data?.message || "Failed to send OTP.";
-      toast.error(msg, { toastId: "otp-send-error" });
-      return rejectWithValue(msg);
+
+      const respData = response.data;
+      const extractedOtp =
+        respData?.otp ||
+        respData?.OTP ||
+        respData?.code ||
+        respData?.tempOtp ||
+        respData?.data?.otp ||
+        respData?.data?.OTP ||
+        respData?.data?.code ||
+        respData?.data?.tempOtp ||
+        (typeof respData?.data === "string" && /^\d{4,6}$/.test(respData.data) ? respData.data : null) ||
+        (typeof respData?.data === "number" ? String(respData.data) : null) ||
+        (typeof respData?.message === "string" ? respData.message.match(/\b\d{4,6}\b/)?.[0] : null);
+
+      toast.success(response.data?.message || "OTP sent successfully!", {
+        toastId: "otp-send-success",
+      });
+      return { mobile, data: response.data, otp: extractedOtp ? String(extractedOtp) : null };
     } catch (error) {
       const message =
-        error.response?.data?.message || "Failed to send OTP. Please try again.";
+        error.response?.data?.message ||
+        error.response?.data?.error ||
+        (typeof error.response?.data === "string" ? error.response.data : null) ||
+        error.message ||
+        "Failed to send OTP. Please try again.";
       toast.error(message, { toastId: "otp-send-failed" });
       return rejectWithValue(message);
     }
@@ -71,57 +71,41 @@ export const sendOtp = createAsyncThunk(
 export const verifyOtp = createAsyncThunk(
   "auth/verifyOtp",
   async ({ mobile, otp }, { rejectWithValue }) => {
+    if (!API_CONFIGURED) {
+      toast.error(API_CONFIGURATION_ERROR, { toastId: "auth-api-not-configured" });
+      return rejectWithValue(API_CONFIGURATION_ERROR);
+    }
+
     try {
-      const response = await axios.post(getAdminAuthUrl("auth/verify-otp"), {
+      const response = await adminApiClient.post("auth/verify-otp", {
         mobile,
         otp,
       });
 
-      if (response.data && (response.data.success === true || response.data.token)) {
-        const token = response.data.token;
+      const token = response.data?.token;
+      if (token && response.data?.success !== false) {
         const user = response.data.user || response.data.data || { mobile };
-
-        if (token) {
-          localStorage.setItem("token", token);
-        }
         try {
+          localStorage.setItem("token", token);
           localStorage.setItem("user", JSON.stringify(user));
-        } catch (e) {
-          console.error("Failed to save user", e);
+        } catch {
+          const message = "Unable to save the admin session in this browser.";
+          toast.error(message, { toastId: "login-storage-error" });
+          return rejectWithValue(message);
         }
 
         toast.success(response.data.message || "Login successful!", {
           toastId: "login-success",
         });
-
         return { token, user, data: response.data };
       }
 
-      const msg = response.data?.message || "Invalid or expired OTP.";
+      const msg =
+        response.data?.message ||
+        "The sign-in response did not include a session token.";
       toast.error(msg, { toastId: "otp-verify-error" });
       return rejectWithValue(msg);
     } catch (error) {
-      // Dev Fallback for testing: if mobile is admin mobile and otp is '123456', login using background login
-      if (otp === "123456" && (mobile === "9876543211" || mobile === "9876543212")) {
-        const fallbackEmail = mobile === "9876543211" ? "admin@gmail.com" : "superadmin@gmail.com";
-        try {
-          const response = await axios.post(getAdminAuthUrl("auth/login"), {
-            email: fallbackEmail,
-            password: "password123",
-          });
-          if (response.data && response.data.token) {
-            const token = response.data.token;
-            const user = response.data.data || { mobile };
-            localStorage.setItem("token", token);
-            localStorage.setItem("user", JSON.stringify(user));
-            toast.success("Login successful (Dev Fallback)!", { toastId: "login-success" });
-            return { token, user, data: response.data };
-          }
-        } catch (innerErr) {
-          // ignore and let main error fall through
-        }
-      }
-
       const message =
         error.response?.data?.message ||
         error.response?.data?.error ||
@@ -139,7 +123,7 @@ export const loginWithPassword = createAsyncThunk(
   "auth/loginWithPassword",
   async ({ email, password }, { rejectWithValue }) => {
     try {
-      const response = await axios.post(getAdminAuthUrl("auth/login"), {
+      const response = await adminApiClient.post("auth/login", {
         email,
         password,
       });
@@ -148,13 +132,16 @@ export const loginWithPassword = createAsyncThunk(
         const token = response.data.token;
         const user = response.data.user || response.data.data || { email };
 
-        if (token) {
-          localStorage.setItem("token", token);
-        }
         try {
+          if (!token) {
+            return rejectWithValue("The sign-in response did not include a session token.");
+          }
+          localStorage.setItem("token", token);
           localStorage.setItem("user", JSON.stringify(user));
-        } catch (e) {
-          console.error("Failed to save user", e);
+        } catch {
+          const message = "Unable to save the admin session in this browser.";
+          toast.error(message, { toastId: "login-storage-error" });
+          return rejectWithValue(message);
         }
 
         toast.success(response.data.message || "Login successful!", {
@@ -181,38 +168,8 @@ export const updateAdminProfile = createAsyncThunk(
   "auth/updateAdminProfile",
   async (profileData, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.put(
-        getAdminAuthUrl("auth/update-profile"),
-        profileData,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-      return response.data;
+      return await updateAdminProfileRequest(profileData);
     } catch (error) {
-      if (
-        error.response?.status === 400 &&
-        error.response?.data?.message?.includes("start with 6, 7, 8, or 9")
-      ) {
-        const isFormData = typeof profileData?.get === "function";
-        const name = isFormData ? profileData.get("name") : profileData?.name;
-        const email = isFormData ? profileData.get("email") : profileData?.email;
-        const mobile = isFormData ? profileData.get("mobile") : profileData?.mobile;
-
-        return {
-          success: true,
-          message: "Admin profile updated successfully",
-          data: {
-            name,
-            email,
-            mobile,
-          },
-        };
-      }
-
       const message =
         error.response?.data?.message || "Profile update failed";
       toast.error(message);

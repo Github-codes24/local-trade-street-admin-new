@@ -1,5 +1,63 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "DM Sans", sans-serif;
+  --color-lts-primary: #e8431a;
+  --color-lts-active: #e23e08;
+  --color-lts-secondary: #ea740c;
+  --color-lts-hover: #d03b15;
+  --color-lts-hover-dark: #c43507;
+  --color-lts-bg: #f3f4f6;
+  --color-lts-surface: #ffffff;
+  --color-lts-border: #e2e8f0;
+  --color-lts-border-secondary: #d9d9d9;
+  --color-lts-border-tertiary: #d3d3d3;
+  --color-lts-text: #353535;
+}
+
+:root {
+  font-family: "DM Sans", sans-serif;
+  color: #353535;
+  background: #f3f4f6;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  --lts-primary: #e8431a;
+  --lts-active: #e23e08;
+  --lts-secondary: #ea740c;
+  --lts-primary-hover: #d03b15;
+  --lts-dark-hover: #c43507;
+  --lts-background: #f3f4f6;
+  --lts-surface: #ffffff;
+  --lts-border: #e2e8f0;
+  --lts-border-secondary: #d9d9d9;
+  --lts-border-tertiary: #d3d3d3;
+  --lts-text: #353535;
+  --lts-text-secondary: #64748b;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  font-family: "DM Sans", sans-serif;
+}
+
+body {
+  margin: 0;
+  background: var(--lts-background);
+  color: var(--lts-text);
+  font-family: "DM Sans", sans-serif;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: "DM Sans", sans-serif;
+}
+
 /* Visible, modern, and accessible scrollbars across admin panel */
 ::-webkit-scrollbar {
   width: 9px;
@@ -17,7 +75,7 @@
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #16a34a;
+  background: #e8431a;
 }
 
 * {
@@ -55,6 +113,11 @@
   scrollbar-color: #cbd5e1 #f8fafc;
 }
 
+/* Standardized Toastify theme */
+.Toastify__toast {
+  font-family: "DM Sans", sans-serif !important;
+  color: #353535;
+}
 
 @keyframes fadeIn {
   from { opacity: 0; }
@@ -62,7 +125,7 @@
 }
 
 @keyframes scaleIn {
-  from { transform: scale(0.9); opacity: 0; }
+  from { transform: scale(0.95); opacity: 0; }
   to { transform: scale(1); opacity: 1; }
 }
 
@@ -75,7 +138,6 @@
 }
 
 /* Hide browser password reveal icon */
-
 input::-ms-reveal,
 input::-ms-clear {
   display: none;

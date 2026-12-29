@@ -31,7 +31,7 @@ import KeywordManagement from "../modules/keywordManagement/KeywordManagement";
 import LocationManagement from "../modules/locationManagement/LocationManagement";
 
 import BannerManagement from "../modules/bannerManagement/BannerManagement";
-import SiteSettings from "../modules/settings/SiteSettings";
+import SiteSettings from "../modules/Settings/SiteSettings";
 import BannerDetails from "../modules/bannerManagement/BannerDetails";
 import EditBanner from "../modules/bannerManagement/EditBanner";
 import AddBannerManagement from "../modules/bannerManagement/AddBannerManagement";
@@ -40,13 +40,12 @@ import SubscriptionManagement from "../modules/subscriptionManagement/Subscripti
 import AddSubscriptions from "../modules/subscriptionManagement/AddSubscriptions";
 import EditSubscriptions from "../modules/subscriptionManagement/EditSubscriptions";
 
-import Settings from "../modules/Settings/Settings";
 import EditCity from "../modules/locationManagement/EditCity";
 import AddCity from "../modules/locationManagement/AddCity";
 
-// import TelecallerManagement from "../modules/telecallerManagement/TelecallerManagement";
-// import AddTelecallerManagemet from "../modules/telecallerManagement/addTelecallerManagement/AddTelecallerManagemet";
-// import EditTelecallerManagement from "../modules/telecallerManagement/editTelecallerManagement/EditTelecallerManagement";
+import TelecallerManagement from "../modules/telecallerManagement/TelecallerManagement";
+import AddTelecallerManagemet from "../modules/telecallerManagement/addTelecallerManagement/AddTelecallerManagemet";
+import EditTelecallerManagement from "../modules/telecallerManagement/editTelecallerManagement/EditTelecallerManagement";
 
 import VendorManagement from "../modules/vendorManagement/VendorManagement";
 import VendorDetails from "../modules/vendorManagement/VendorDetails";
@@ -68,7 +67,7 @@ import VendorFaq from "../modules/vendorManagement/VendorFaq";
 import AddKeyword from "../modules/keywordManagement/AddKeyword";
 import EditKeyword from "../modules/keywordManagement/EditKeyword";
 import ViewKeyword from "../modules/keywordManagement/ViewKeyword";
-// import ViewTelecallerManagement from "../modules/telecallerManagement/ViewTelecallerManagement";
+import ViewTelecallerManagement from "../modules/telecallerManagement/ViewTelecallerManagement";
 import ViewSubscriptions from "../modules/subscriptionManagement/ViewSubscriptionModal";
 import FaqManagement from "../modules/faqManagement/FaqManagement";
 import AddFaq from "../modules/faqManagement/AddFaq";
@@ -79,7 +78,7 @@ import AddService from "../modules/serviceManagement/AddService";
 import ViewServiceManagement from "../modules/serviceManagement/ViewService";
 import EditService from "../modules/serviceManagement/EditService";
 import TopListedManagement from "../modules/topListedManagement/TopListedManagement";
-// import TeleCallerDatabase from "../modules/telecallerDatabase/TeleCallerDatabase";
+import TeleCallerDatabase from "../modules/telecallerDatabase/TeleCallerDatabase";
 
 
 export const getProtectedRoutesList = () => (
@@ -143,7 +142,7 @@ export const getProtectedRoutesList = () => (
     <Route path="/blog/edit/:id" element={<EditBlog />} />
 
     {/* Telecaller Management */}
-    {/* <Route path="/telecaller" element={<TelecallerManagement />} />
+    <Route path="/telecaller" element={<TelecallerManagement />} />
     <Route
       path="/telecaller/add-telecaller"
       element={<AddTelecallerManagemet />}
@@ -157,7 +156,7 @@ export const getProtectedRoutesList = () => (
       element={<EditTelecallerManagement />}
     />
 
-    <Route path="/telecaller-database" element={<TeleCallerDatabase />} /> */}
+    <Route path="/telecaller-database" element={<TeleCallerDatabase />} />
 
     <Route path="/category" element={<CategoryManagement />} />
     <Route path="/category/add-category" element={<AddCategory />} />
@@ -206,9 +205,9 @@ export const getProtectedRoutesList = () => (
     <Route path="/service/edit/:id" element={<EditService />} />
     <Route path="/service/view/:id" element={<ViewServiceManagement/>} />
 
-    <Route path="/settings" element={<Settings />} />
     <Route path="/notification" element={<Notification />} />
     <Route path="/admin-profile" element={<AdminProfile />} />
+    <Route path="/location" element={<LocationManagement />} />
     <Route path="/edit-city" element={<EditCity />} />
     <Route path="/add-city" element={<AddCity />} />
   </>

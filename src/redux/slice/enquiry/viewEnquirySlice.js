@@ -1,21 +1,19 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
 import { updateEnquiryStatus } from "./getEnquirySlice";
-
-const BASE_URL = `${import.meta.env.VITE_API_BASE_URL || "https://e-talash-backend.onrender.com/api"}/admin/customerenquiry/getbyidenquiry`;
+import { getEnquiryRecord } from "../../../services/enquiryService";
 
 export const fetchEnquiryById = createAsyncThunk(
   "enquiry/fetchById",
   async (id, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.get(`${BASE_URL}/${id}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      return response.data.data;
+      const response = await getEnquiryRecord(id);
+      if (response?.success === false) {
+        return rejectWithValue(response.message || "Failed to load enquiry");
+      }
+      return response?.data ?? response;
     } catch (error) {
       return rejectWithValue(
-        error.response?.data?.message || "Something went wrong",
+        error.response?.data?.message || error.message || "Something went wrong",
       );
     }
   },

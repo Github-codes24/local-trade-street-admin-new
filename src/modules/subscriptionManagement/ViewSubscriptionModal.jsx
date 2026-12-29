@@ -110,7 +110,7 @@ export default function ViewSubscriptions() {
           {plan?._id && (
             <Link
               to={`/subscription/edit-subscriptions/${plan._id}`}
-              className="px-5 py-2.5 rounded-xl font-bold text-sm text-white bg-[#006838] hover:bg-[#00522c] shadow-sm transition flex items-center gap-2 cursor-pointer"
+              className="px-5 py-2.5 rounded-xl font-bold text-sm text-white bg-[#E23E08] hover:bg-[#C43507] shadow-sm transition flex items-center gap-2 cursor-pointer"
             >
               <Edit size={16} />
               <span>Edit Plan</span>
@@ -131,7 +131,7 @@ export default function ViewSubscriptions() {
           <button
             type="button"
             onClick={() => navigate("/subscription")}
-            className="px-5 py-2 rounded-xl text-xs font-bold bg-[#006838] text-white hover:bg-[#00522c]"
+            className="px-5 py-2 rounded-xl text-xs font-bold bg-[#E23E08] text-white hover:bg-[#C43507]"
           >
             Return to Subscription Management
           </button>
@@ -152,7 +152,7 @@ export default function ViewSubscriptions() {
                   सर्विस प्रोवाइडर पैनल में यह कार्ड हूबहू ऐसा ही दिखाई देगा।
                 </span>
               </div>
-              <span className="px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-emerald-600 text-white shadow-2xs">
+              <span className="px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-[#E8431A] text-white shadow-2xs">
                 Realtime UI
               </span>
             </div>
@@ -169,7 +169,7 @@ export default function ViewSubscriptions() {
             <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-xs space-y-5">
               <div className="flex items-center justify-between pb-3 border-b border-gray-100">
                 <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
-                  <span className="w-2 h-5 bg-[#006838] rounded-full inline-block" />
+                  <span className="w-2 h-5 bg-[#E23E08] rounded-full inline-block" />
                   1. Plan Identity & Branding
                 </h2>
                 <span className="text-xs font-semibold text-gray-500">
@@ -270,7 +270,7 @@ export default function ViewSubscriptions() {
             <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-xs space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-gray-100">
                 <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
-                  <span className="w-2 h-5 bg-[#006838] rounded-full inline-block" />
+                  <span className="w-2 h-5 bg-[#E23E08] rounded-full inline-block" />
                   2. Pricing & Duration Matrix
                 </h2>
                 <span className="text-xs font-semibold text-gray-500">
@@ -281,7 +281,7 @@ export default function ViewSubscriptions() {
               {isTrial ? (
                 <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <span className="p-2 rounded-lg bg-emerald-600 text-white font-bold text-xs">
+                    <span className="p-2 rounded-lg bg-[#E8431A] text-white font-bold text-xs">
                       FREE
                     </span>
                     <div>
@@ -366,7 +366,7 @@ export default function ViewSubscriptions() {
             <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-xs space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-gray-100">
                 <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
-                  <span className="w-2 h-5 bg-[#006838] rounded-full inline-block" />
+                  <span className="w-2 h-5 bg-[#E23E08] rounded-full inline-block" />
                   3. Service Provider Panel Limits (कंट्रोल सीमाएं)
                 </h2>
                 <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded border border-emerald-200">
@@ -473,7 +473,7 @@ export default function ViewSubscriptions() {
             <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-xs space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-gray-100">
                 <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
-                  <span className="w-2 h-5 bg-[#006838] rounded-full inline-block" />
+                  <span className="w-2 h-5 bg-[#E23E08] rounded-full inline-block" />
                   4. Customer Website Badges & Ranking (वेबसाइट प्रभाव)
                 </h2>
                 <span className="text-xs font-semibold text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded border border-purple-200">
@@ -581,7 +581,7 @@ export default function ViewSubscriptions() {
               <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-xs space-y-3">
                 <div className="flex items-center justify-between pb-3 border-b border-gray-100">
                   <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
-                    <span className="w-2 h-5 bg-[#006838] rounded-full inline-block" />
+                    <span className="w-2 h-5 bg-[#E23E08] rounded-full inline-block" />
                     5. Marketing Feature Highlights ({features.length} Items)
                   </h2>
                 </div>
@@ -591,7 +591,7 @@ export default function ViewSubscriptions() {
                       key={fIdx}
                       className="flex items-start gap-2 p-2.5 rounded-xl bg-gray-50 border border-gray-150 text-xs text-gray-800 font-medium"
                     >
-                      <CheckCircle2 size={16} className="text-[#006838] shrink-0 mt-0.5" />
+                      <CheckCircle2 size={16} className="text-[#E23E08] shrink-0 mt-0.5" />
                       <span>{feat}</span>
                     </div>
                   ))}
@@ -614,7 +614,7 @@ export default function ViewSubscriptions() {
           >
             <div className="flex items-center justify-between pb-3 mb-3 border-b border-gray-100">
               <div className="flex items-center gap-2">
-                <ImageIcon className="text-[#006838]" size={20} />
+                <ImageIcon className="text-[#E23E08]" size={20} />
                 <h3 className="font-bold text-gray-900 text-base">
                   {plan.name || "Plan Banner Image"}
                 </h3>
@@ -643,7 +643,7 @@ export default function ViewSubscriptions() {
               <button
                 type="button"
                 onClick={() => setPreviewImageModal(false)}
-                className="px-5 py-2 rounded-xl text-xs font-bold bg-[#006838] text-white hover:bg-[#00522c] transition cursor-pointer"
+                className="px-5 py-2 rounded-xl text-xs font-bold bg-[#E23E08] text-white hover:bg-[#C43507] transition cursor-pointer"
               >
                 Close Preview
               </button>

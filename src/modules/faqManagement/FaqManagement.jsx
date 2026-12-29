@@ -35,6 +35,7 @@ const FaqManagement = () => {
   const {
     data: faqs,
     loading,
+    error,
     pagination,
     deleteLoading,
   } = useSelector((state) => state.getfaq);
@@ -45,6 +46,7 @@ const FaqManagement = () => {
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [deleteRow, setDeleteRow] = useState(null);
+  const [togglingId, setTogglingId] = useState(null);
 
   useEffect(() => {
     dispatch(fetchCategories());
@@ -77,13 +79,17 @@ const FaqManagement = () => {
   };
 
   const handleToggle = (id) => {
-    dispatch(toggleFaqStatus(id)).then((res) => {
-      if (toggleFaqStatus.rejected.match(res)) {
-        toast.error(res.payload?.error || "Status update failed!", { toastId: `faq-status-${id}` });
-      } else {
-        toast.success("Status updated successfully!", { toastId: `faq-status-${id}` });
-      }
-    });
+    if (togglingId) return;
+    setTogglingId(id);
+    dispatch(toggleFaqStatus(id))
+      .then((res) => {
+        if (toggleFaqStatus.rejected.match(res)) {
+          toast.error(res.payload?.error || "Status update failed!", { toastId: `faq-status-${id}` });
+        } else {
+          toast.success("Status updated successfully!", { toastId: `faq-status-${id}` });
+        }
+      })
+      .finally(() => setTogglingId(null));
   };
 
   const audienceBadge = (audience) => {
@@ -199,16 +205,18 @@ const FaqManagement = () => {
         header: "Status",
         accessorKey: "status",
         cell: ({ row, getValue }) => (
-          <span
+          <button
+            type="button"
+            disabled={togglingId === row.original._id}
             onClick={() => handleToggle(row.original._id)}
-            className={`px-3 py-1 rounded-full text-xs font-semibold cursor-pointer transition-all hover:opacity-80 select-none ${
+            className={`px-3 py-1 rounded-full text-xs font-semibold cursor-pointer transition-all hover:opacity-80 select-none disabled:opacity-50 disabled:cursor-not-allowed ${
               getValue() === "Active"
                 ? "bg-green-100 text-green-700 border border-green-200"
                 : "bg-red-100 text-red-600 border border-red-200"
             }`}
           >
             {getValue()}
-          </span>
+          </button>
         ),
       },
       {
@@ -250,13 +258,15 @@ const FaqManagement = () => {
   });
 
   const handleDelete = async () => {
+    if (!deleteRow?._id || deleteLoading) return;
     const result = await dispatch(deleteFaq(deleteRow._id));
     if (deleteFaq.fulfilled.match(result)) {
       toast.success("FAQ deleted successfully!", { toastId: "faq-delete-toast" });
       setDeleteRow(null);
       loadData(pagination.currentPage || 1);
     } else {
-      toast.error("Delete failed. Please try again.", { toastId: "faq-delete-toast" });
+      toast.error(result.payload || "Delete failed. Please try again.", { toastId: "faq-delete-toast" });
+      setDeleteRow(null);
     }
   };
 
@@ -275,7 +285,7 @@ const FaqManagement = () => {
         </div>
         <button
           onClick={() => navigate("/faq/add-faq")}
-          className="bg-[#16A34A] cursor-pointer text-white px-5 h-10 rounded-lg flex items-center justify-center gap-2 hover:bg-[#15803D] font-semibold shadow-sm transition-all"
+          className="bg-[#E8431A] cursor-pointer text-white px-5 h-10 rounded-lg flex items-center justify-center gap-2 hover:bg-[#D03B15] font-semibold shadow-sm transition-all"
         >
           <Plus size={18} /> Add FAQ
         </button>
@@ -296,7 +306,7 @@ const FaqManagement = () => {
             onClick={() => setAudienceFilter(tab.key)}
             className={`px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-all ${
               audienceFilter === tab.key
-                ? "bg-[#16A34A] text-white shadow-sm"
+                ? "bg-[#E8431A] text-white shadow-sm"
                 : "bg-gray-100 text-gray-600 hover:bg-gray-200"
             }`}
           >
@@ -314,10 +324,11 @@ const FaqManagement = () => {
           />
           <input
             type="text"
+            aria-label="Search FAQs"
             placeholder="Search FAQs by question, answer, city..."
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg outline-none focus:border-[#16A34A] text-sm bg-gray-50/50"
+            className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg outline-none focus:border-[#E8431A] text-sm bg-gray-50/50"
           />
         </div>
 
@@ -374,6 +385,19 @@ const FaqManagement = () => {
                   <LoaderSpinner />
                 </td>
               </tr>
+            ) : error && faqs.length === 0 ? (
+              <tr>
+                <td colSpan={columns.length} className="p-16 text-center">
+                  <p className="text-sm font-semibold text-red-600">{error}</p>
+                  <button
+                    type="button"
+                    onClick={() => loadData(pagination.currentPage || 1)}
+                    className="mt-3 px-4 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer"
+                  >
+                    Retry
+                  </button>
+                </td>
+              </tr>
             ) : tableData.length === 0 ? (
               <tr>
                 <td
@@ -417,6 +441,8 @@ const FaqManagement = () => {
 
         <div className="flex items-center gap-2">
           <button
+            type="button"
+            aria-label="Previous page"
             onClick={() => handlePageChange((pagination.currentPage || 1) - 1)}
             disabled={(pagination.currentPage || 1) <= 1 || loading}
             className="w-9 h-9 flex items-center justify-center rounded-full border border-gray-200 text-gray-400 hover:bg-gray-50 disabled:opacity-30 transition-all shadow-sm"
@@ -442,6 +468,8 @@ const FaqManagement = () => {
           ))}
 
           <button
+            type="button"
+            aria-label="Next page"
             onClick={() => handlePageChange((pagination.currentPage || 1) + 1)}
             disabled={
               (pagination.currentPage || 1) >= (pagination.totalPages || 1) || loading
@@ -455,7 +483,9 @@ const FaqManagement = () => {
 
       <ConfirmModal
         isOpen={Boolean(deleteRow)}
-        onCancel={() => setDeleteRow(null)}
+        onCancel={() => {
+          if (!deleteLoading) setDeleteRow(null);
+        }}
         onConfirm={handleDelete}
         title="Delete FAQ"
         message="Are you sure you want to delete this FAQ?"

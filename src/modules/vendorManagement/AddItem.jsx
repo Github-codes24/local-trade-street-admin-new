@@ -15,7 +15,7 @@ const AddItem = () => {
   const fileInputRef = useRef(null);
 
   // Redux State
-  const { loading, success } = useSelector((state) => state.addService);
+  const { loading, success, error } = useSelector((state) => state.addService || {});
 
   const [itemName, setItemName] = useState("");
   const [itemNameError, setItemNameError] = useState("");
@@ -60,21 +60,39 @@ const AddItem = () => {
     }
   }, [success, navigate, id, dispatch]);
 
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
+  useEffect(() => {
+    return () => {
+      if (previewUrl && previewUrl.startsWith("blob:")) {
+        URL.revokeObjectURL(previewUrl);
+      }
+    };
+  }, [previewUrl]);
+
+  const processFile = (file) => {
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select a valid image file (JPG, PNG, or WEBP).");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("File size must be less than 5MB.");
+      return;
+    }
     setSelectedFile(file);
     setFileName(file.name);
     setPreviewUrl(URL.createObjectURL(file));
+  };
+
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    processFile(file);
   };
 
   const handleDrop = (e) => {
     e.preventDefault();
     const file = e.dataTransfer.files[0];
     if (!file) return;
-    setSelectedFile(file);
-    setFileName(file.name);
-    setPreviewUrl(URL.createObjectURL(file));
+    processFile(file);
   };
 
   const handleDragOver = (e) => e.preventDefault();
@@ -117,7 +135,7 @@ const AddItem = () => {
         <div className="flex items-center gap-3 mb-1">
           <button
             onClick={handleCancel}
-            className="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#16A34A] hover:border-green-200 transition-all shadow-sm flex-shrink-0"
+            className="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#E8431A] hover:border-orange-300 transition-all shadow-sm flex-shrink-0"
           >
             <ArrowLeft size={17} />
           </button>
@@ -126,6 +144,12 @@ const AddItem = () => {
           </h1>
         </div>
         <hr className="border-t border-slate-200 mt-3 mb-5" />
+
+        {error && (
+          <div role="alert" className="mb-4 p-3 bg-red-50 border border-red-200 text-red-600 rounded-xl text-sm">
+            {error}
+          </div>
+        )}
 
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div className="p-6">
@@ -165,7 +189,7 @@ const AddItem = () => {
                 className={`w-full px-4 py-2.5 rounded-xl border text-sm text-slate-700 placeholder-slate-400 outline-none focus:ring-2 transition-all bg-white ${
                   itemNameError
                     ? "border-red-400 focus:border-red-400 focus:ring-red-50"
-                    : "border-slate-200 focus:border-[#16A34A] focus:ring-green-100"
+                    : "border-slate-200 focus:border-[#E8431A] focus:ring-orange-200"
                 }`}
               />
               {itemNameError && (
@@ -206,7 +230,7 @@ const AddItem = () => {
                   className={`w-full pl-8 pr-4 py-2.5 rounded-xl border text-sm text-slate-700 placeholder-slate-400 outline-none focus:ring-2 transition-all bg-white ${
                     priceError
                       ? "border-red-400 focus:border-red-400 focus:ring-red-50"
-                      : "border-slate-200 focus:border-[#16A34A] focus:ring-green-100"
+                      : "border-slate-200 focus:border-[#E8431A] focus:ring-orange-200"
                   }`}
                 />
               </div>
@@ -227,7 +251,7 @@ const AddItem = () => {
               onClick={() => fileInputRef.current.click()}
               onDrop={handleDrop}
               onDragOver={handleDragOver}
-              className="w-full rounded-xl border-2 border-dashed border-slate-300 bg-white hover:border-[#16A34A] hover:bg-green-50 transition-colors cursor-pointer flex flex-col items-center justify-center py-12 px-6"
+              className="w-full rounded-xl border-2 border-dashed border-slate-300 bg-white hover:border-[#E8431A] hover:bg-orange-50 transition-colors cursor-pointer flex flex-col items-center justify-center py-12 px-6"
               style={{ minHeight: 180 }}
             >
               {previewUrl ? (
@@ -240,7 +264,7 @@ const AddItem = () => {
                   <p className="text-xs text-slate-500 font-medium">
                     {fileName}
                   </p>
-                  <p className="text-xs text-[#16A34A] font-semibold">
+                  <p className="text-xs text-[#E8431A] font-semibold">
                     Click to change image
                   </p>
                 </div>
@@ -287,7 +311,7 @@ const AddItem = () => {
               disabled={loading || !itemName.trim() || itemNameError || !price.trim() || priceError || !selectedFile}
               className={`px-5 py-2.5 rounded-xl text-sm font-bold text-white transition-colors flex items-center gap-2 ${
                 !loading && itemName.trim() && !itemNameError && price.trim() && !priceError && selectedFile
-                  ? "bg-[#16A34A] hover:bg-green-600 shadow-sm"
+                  ? "bg-[#E8431A] hover:bg-[#D03B15] shadow-sm"
                   : "bg-slate-300 cursor-not-allowed"
               }`}
             >

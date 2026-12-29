@@ -6,13 +6,27 @@ import { fetchAdminVendorBannerCreditHistory } from "../../redux/slice/vendor/ad
 export default function BannerCreditAuditTab() {
   const dispatch = useDispatch();
 
-  const { creditHistory, creditHistoryPagination, creditHistoryLoading } = useSelector(
-    (state) => state.adminVendorBanners
-  );
+  const {
+    creditHistory,
+    creditHistoryPagination,
+    creditHistoryLoading,
+    creditHistoryError,
+  } = useSelector((state) => state.adminVendorBanners);
 
   const [search, setSearch] = useState("");
   const [actionFilter, setActionFilter] = useState("all");
   const [currentPage, setCurrentPage] = useState(1);
+
+  const reloadHistory = () => {
+    dispatch(
+      fetchAdminVendorBannerCreditHistory({
+        page: currentPage,
+        limit: 10,
+        search,
+        action: actionFilter,
+      })
+    );
+  };
 
   useEffect(() => {
     dispatch(
@@ -36,19 +50,21 @@ export default function BannerCreditAuditTab() {
           />
           <input
             type="text"
+            aria-label="Search banner credit audit log"
             placeholder="Search vendor, title, or note..."
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
               setCurrentPage(1);
             }}
-            className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A] transition-all"
+            className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:border-[#E8431A] focus:ring-1 focus:ring-[#E8431A] transition-all"
           />
         </div>
 
         <div className="flex items-center gap-2">
           <Filter size={16} className="text-gray-400" />
           <select
+            aria-label="Filter credit actions"
             value={actionFilter}
             onChange={(e) => {
               setActionFilter(e.target.value);
@@ -84,9 +100,22 @@ export default function BannerCreditAuditTab() {
               <tr>
                 <td colSpan="7" className="py-16 text-center text-gray-500 font-medium">
                   <div className="flex items-center justify-center gap-2">
-                    <div className="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-[#16A34A]"></div>
+                    <div className="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-[#E8431A]"></div>
                     <span>Loading audit transactions...</span>
                   </div>
+                </td>
+              </tr>
+            ) : creditHistoryError && creditHistory.length === 0 ? (
+              <tr>
+                <td colSpan="7" className="py-16 text-center">
+                  <p className="text-sm font-semibold text-red-600">{creditHistoryError}</p>
+                  <button
+                    type="button"
+                    onClick={reloadHistory}
+                    className="mt-3 px-4 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer"
+                  >
+                    Retry
+                  </button>
                 </td>
               </tr>
             ) : creditHistory.length === 0 ? (
@@ -104,7 +133,9 @@ export default function BannerCreditAuditTab() {
                 return (
                   <tr key={item._id || index} className="hover:bg-gray-50/80 transition-colors">
                     <td className="py-4 px-5 text-gray-600 whitespace-nowrap">
-                      {new Date(item.createdAt).toLocaleString()}
+                      {item.createdAt && !Number.isNaN(new Date(item.createdAt).getTime())
+                        ? new Date(item.createdAt).toLocaleString()
+                        : "—"}
                     </td>
                     <td className="py-4 px-5">
                       <div className="font-bold text-gray-900">
@@ -163,6 +194,8 @@ export default function BannerCreditAuditTab() {
           </span>
           <div className="flex items-center gap-2">
             <button
+              type="button"
+              aria-label="Previous page"
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               disabled={currentPage === 1}
               className="p-1.5 rounded-lg border border-gray-200 disabled:opacity-40 hover:bg-gray-50"
@@ -173,6 +206,8 @@ export default function BannerCreditAuditTab() {
               Page {currentPage} of {creditHistoryPagination.totalPages}
             </span>
             <button
+              type="button"
+              aria-label="Next page"
               onClick={() => setCurrentPage((p) => Math.min(creditHistoryPagination.totalPages, p + 1))}
               disabled={currentPage >= creditHistoryPagination.totalPages}
               className="p-1.5 rounded-lg border border-gray-200 disabled:opacity-40 hover:bg-gray-50"

@@ -2,7 +2,6 @@ import React, { useState, useMemo, useEffect, useCallback } from "react";
 import {
   useReactTable,
   getCoreRowModel,
-  getPaginationRowModel,
   flexRender,
 } from "@tanstack/react-table";
 import {
@@ -33,9 +32,13 @@ const StatusToggle = ({ id, initialStatus }) => {
   const enabled = initialStatus === "active";
 
   const handleToggle = async () => {
+    if (loading) return;
     setLoading(true);
-    await dispatch(toggleKeywordStatus(id));
-    setLoading(false);
+    try {
+      await dispatch(toggleKeywordStatus(id));
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -70,6 +73,7 @@ const KeywordManagement = () => {
   const {
     data = [],
     loading = false,
+    error = null,
     pagination: apiPagination = { currentPage: 1, totalPages: 1, totalRecords: 0, limit: 10 },
   } = useSelector((state) => state.keywordManagement) || {};
 
@@ -79,6 +83,7 @@ const KeywordManagement = () => {
     pageSize: 10,
   });
   const [deleteRow, setDeleteRow] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   const fetchKeywordsData = useCallback(() => {
     dispatch(
@@ -111,10 +116,16 @@ const KeywordManagement = () => {
   };
 
   const confirmDelete = async () => {
-    if (deleteRow) {
-      await dispatch(deleteKeyword(deleteRow._id));
+    if (!deleteRow?._id || deleting) return;
+    setDeleting(true);
+    try {
+      const result = await dispatch(deleteKeyword(deleteRow._id));
+      if (deleteKeyword.fulfilled.match(result)) {
+        fetchKeywordsData();
+      }
+    } finally {
+      setDeleting(false);
       setDeleteRow(null);
-      fetchKeywordsData();
     }
   };
 
@@ -174,7 +185,7 @@ const KeywordManagement = () => {
               {remaining > 0 && (
                 <button
                   onClick={() => handleView(info.row.original)}
-                  className="bg-[#16A34A] text-white text-xs font-semibold px-2.5 py-1 rounded-full"
+                  className="bg-[#E8431A] text-white text-xs font-semibold px-2.5 py-1 rounded-full"
                 >
                   +{remaining} more
                 </button>
@@ -211,7 +222,7 @@ const KeywordManagement = () => {
             <button onClick={() => setDeleteRow(row.original)}>
               <Trash2
                 size={20}
-                className="text-[#16A34A] cursor-pointer hover:scale-110 transition"
+                className="text-[#E8431A] cursor-pointer hover:scale-110 transition"
               />
             </button>
           </div>
@@ -262,15 +273,16 @@ const KeywordManagement = () => {
             />
             <input
               type="text"
+              aria-label="Search keywords"
               placeholder="Search"
               value={search}
               onChange={handleSearchChange}
-              className="w-full border border-gray-300 bg-[#F8F9FA] rounded-lg pl-10 pr-4 py-2.5 outline-none focus:ring-1 focus:ring-green-600"
+              className="w-full border border-gray-300 bg-[#F8F9FA] rounded-lg pl-10 pr-4 py-2.5 outline-none focus:ring-1 focus:ring-orange-200"
             />
           </div>
           <Link
             to="/addkeyword"
-            className="flex items-center gap-2 bg-[#16A34A] hover:bg-green-600 text-white text-sm font-semibold px-5 py-2.5 rounded-lg shadow-sm transition-all"
+            className="flex items-center gap-2 bg-[#E8431A] hover:bg-[#D03B15] text-white text-sm font-semibold px-5 py-2.5 rounded-lg shadow-sm transition-all"
           >
             <Plus size={20} /> Add Keyword
           </Link>
@@ -305,6 +317,19 @@ const KeywordManagement = () => {
                       <LoaderSpinner />
                     </td>
                   </tr>
+                ) : error && data.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="py-12 text-center">
+                      <p className="text-sm font-semibold text-red-600">{error}</p>
+                      <button
+                        type="button"
+                        onClick={fetchKeywordsData}
+                        className="mt-3 px-4 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer"
+                      >
+                        Retry
+                      </button>
+                    </td>
+                  </tr>
                 ) : data.length > 0 ? (
                   table.getRowModel().rows.map((row) => (
                     <tr
@@ -334,14 +359,16 @@ const KeywordManagement = () => {
         </div>
 
         <div className="flex justify-between items-center mt-6 text-[15px]">
-          <span className="text-[#16A34A] font-semibold">
+          <span className="text-[#E8431A] font-semibold">
             Showing {showingFrom} to {showingTo} of {totalRecords} Entries
           </span>
           <div className="flex gap-2 items-center">
             <button
+              type="button"
+              aria-label="Previous page"
               onClick={() => table.previousPage()}
               disabled={!table.getCanPreviousPage() || loading}
-              className="w-9 h-9 flex items-center justify-center rounded-full border border-[#1E2A5A] text-[#1E2A5A] hover:bg-[#1E2A5A] hover:text-white disabled:opacity-30 transition-all cursor-pointer"
+              className="w-9 h-9 flex items-center justify-center rounded-full border border-[#D3D3D3] text-[#353535] hover:border-[#E8431A] hover:bg-orange-50 hover:text-[#E23E08] disabled:opacity-30 transition-all cursor-pointer"
             >
               <ChevronLeft size={18} />
             </button>
@@ -350,7 +377,7 @@ const KeywordManagement = () => {
               <>
                 <button
                   onClick={() => table.setPageIndex(0)}
-                  className="w-9 h-9 flex items-center justify-center rounded-full border border-[#1E2A5A] text-[#1E2A5A] hover:bg-[#1E2A5A] hover:text-white transition-all cursor-pointer font-medium"
+                  className="w-9 h-9 flex items-center justify-center rounded-full border border-[#D3D3D3] text-[#353535] hover:border-[#E8431A] hover:bg-orange-50 hover:text-[#E23E08] transition-all cursor-pointer font-medium"
                 >
                   1
                 </button>
@@ -366,8 +393,8 @@ const KeywordManagement = () => {
                 onClick={() => table.setPageIndex(i)}
                 className={`w-9 h-9 flex items-center justify-center rounded-full transition-colors cursor-pointer font-medium ${
                   pageIndex === i
-                    ? "bg-[#1E2A5A] text-white"
-                    : "border border-[#1E2A5A] text-[#1E2A5A] hover:bg-[#1E2A5A] hover:text-white"
+                    ? "bg-[#E8431A] text-white"
+                    : "border border-[#D3D3D3] text-[#353535] hover:border-[#E8431A] hover:bg-orange-50 hover:text-[#E23E08]"
                 }`}
               >
                 {i + 1}
@@ -381,7 +408,7 @@ const KeywordManagement = () => {
                 )}
                 <button
                   onClick={() => table.setPageIndex(totalPages - 1)}
-                  className="w-9 h-9 flex items-center justify-center rounded-full border border-[#1E2A5A] text-[#1E2A5A] hover:bg-[#1E2A5A] hover:text-white transition-all cursor-pointer font-medium"
+                  className="w-9 h-9 flex items-center justify-center rounded-full border border-[#D3D3D3] text-[#353535] hover:border-[#E8431A] hover:bg-orange-50 hover:text-[#E23E08] transition-all cursor-pointer font-medium"
                 >
                   {totalPages}
                 </button>
@@ -389,9 +416,11 @@ const KeywordManagement = () => {
             )}
 
             <button
+              type="button"
+              aria-label="Next page"
               onClick={() => table.nextPage()}
               disabled={!table.getCanNextPage() || loading}
-              className="w-9 h-9 flex items-center justify-center rounded-full border border-[#1E2A5A] text-[#1E2A5A] hover:bg-[#1E2A5A] hover:text-white disabled:opacity-30 transition-all cursor-pointer"
+              className="w-9 h-9 flex items-center justify-center rounded-full border border-[#D3D3D3] text-[#353535] hover:border-[#E8431A] hover:bg-orange-50 hover:text-[#E23E08] disabled:opacity-30 transition-all cursor-pointer"
             >
               <ChevronRight size={18} />
             </button>
@@ -403,7 +432,10 @@ const KeywordManagement = () => {
           title="Delete Keyword"
           message={`Are you sure you want to delete this keyword entry?`}
           confirmText="Delete"
-          onCancel={() => setDeleteRow(null)}
+          loading={deleting}
+          onCancel={() => {
+            if (!deleting) setDeleteRow(null);
+          }}
           onConfirm={confirmDelete}
         />
       </div>

@@ -18,11 +18,14 @@ import {
   Settings,
   User,
   Briefcase,
+  Building2,
   Star,
+  Headphones,
+  Database,
   X,
 } from "lucide-react";
 
-import logo from "../../assets/LOGO (jpg) (1).png";
+import logo from "../../assets/CompanyLogo.svg";
 import ConfirmModal from "../common/ConfirmModal";
 import { useDispatch } from "react-redux";
 
@@ -39,6 +42,12 @@ const NAV_ITEMS = [
     label: "Customer Management",
     icon: Users,
     path: "/customer",
+  },
+  {
+    id: "business-user",
+    label: "Business User Management",
+    icon: Building2,
+    path: "/business-user",
   },
   { id: "vendor", label: "Service Provider Management", icon: User, path: "/vendor" },
   {
@@ -72,13 +81,31 @@ const NAV_ITEMS = [
     path: "/revenue",
   },
   { id: "keyword", label: "Keyword Management", icon: Key, path: "/keyword" },
+  {
+    id: "location",
+    label: "Location Management",
+    icon: MapPin,
+    path: "/location",
+  },
   { id: "banner", label: "Banner Management", icon: Image, path: "/banner" },
-  { id: "settings", label: "Settings", icon: Settings, path: "/settings" },
+  { id: "settings", label: "Site Settings", icon: Settings, path: "/settings" },
   {
     id: "subscription",
     label: "Subscription Management",
     icon: CreditCard,
     path: "/subscription",
+  },
+  {
+    id: "telecaller",
+    label: "Telecaller Management",
+    icon: Headphones,
+    path: "/telecaller",
+  },
+  {
+    id: "telecaller-database",
+    label: "Telecaller Database",
+    icon: Database,
+    path: "/telecaller-database",
   },
   { id: "listing", label: "Blog Management", icon: List, path: "/blog" },
   { id: "faq", label: "Faq Management", icon: HelpCircle, path: "/faq" },
@@ -95,21 +122,13 @@ const BOTTOM_ITEMS = [
 ];
 
 const SidebarLogo = ({ onClose }) => (
-  <div className="flex items-center justify-between h-16 px-5 border-b border-[#D5EFE0] flex-shrink-0 bg-[#E8F8EE]">
-    <div className="flex items-center gap-3">
+  <div className="flex items-center justify-between h-16 px-4 border-b border-gray-100 flex-shrink-0 bg-white">
+    <div className="flex items-center min-w-0 flex-1">
       <img
         src={logo}
-        alt="eTalash Logo"
-        className="h-10 w-10 sm:h-11 sm:w-11 object-contain flex-shrink-0"
+        alt="Local Trade Street"
+        className="h-auto w-52 max-w-full object-contain flex-shrink-0"
       />
-      <div className="flex flex-col text-left">
-        <span className="text-xl font-bold text-gray-900 leading-tight tracking-tight">
-          eTalash
-        </span>
-        <span className="text-xs font-semibold text-[#166534] leading-none tracking-wide mt-0.5">
-          Admin Panel
-        </span>
-      </div>
     </div>
     {onClose && (
       <button
@@ -142,6 +161,7 @@ const NavItem = ({ item, onClick }) => {
       "sub-category": ["/add-sub-category", "/edit-sub-category"],
       keyword: ["/addkeyword", "/editkeyword", "/viewkeyword"],
       location: ["/location", "/add-city", "/edit-city"],
+      telecaller: ["/telecaller/"],
     };
 
     if (mapping[item.id]) {
@@ -154,10 +174,10 @@ const NavItem = ({ item, onClick }) => {
   const baseClass =
     "w-full flex items-center gap-2.5 px-3 py-2.5 text-left rounded-xl transition-all duration-200 group min-h-[42px]";
 
-  const activeClass = "bg-white text-[#007334] font-bold shadow-xs";
+  const activeClass = "bg-[#E23E08] text-white font-semibold shadow-sm";
 
   const inactiveClass =
-    "text-gray-700 font-semibold hover:bg-white/60 hover:text-[#007334]";
+    "text-[#353535] font-medium hover:bg-orange-50 hover:text-[#E23E08]";
 
   return (
     <li>
@@ -203,8 +223,8 @@ const Sidebar = ({ onClose }) => {
 
   return (
     <>
-      <aside className="w-[270px] min-w-[270px] shrink-0 flex-shrink-0 h-screen sticky top-0 bg-[#E8F8EE] border-r border-[#D5EFE0] flex flex-col shadow-sm overflow-x-hidden">
-        <div className="sticky top-0 z-10 bg-[#E8F8EE]">
+      <aside className="w-[270px] min-w-[270px] shrink-0 flex-shrink-0 h-screen sticky top-0 bg-white border-r border-[#E2E8F0] flex flex-col shadow-sm overflow-x-hidden">
+        <div className="sticky top-0 z-10 bg-white">
           <SidebarLogo onClose={onClose} />
         </div>
 
@@ -217,7 +237,7 @@ const Sidebar = ({ onClose }) => {
             </ul>
           </nav>
 
-          <div className="p-3 border-t border-[#D5EFE0] shrink-0 bg-[#E8F8EE]">
+          <div className="p-3 border-t border-gray-100 shrink-0 bg-white">
             <ul className="space-y-0.5">
               {BOTTOM_ITEMS.map((item) =>
                 item.isLogout ? (

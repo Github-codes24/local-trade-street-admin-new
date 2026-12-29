@@ -26,13 +26,14 @@ import {
 import ConfirmModal from "../../components/common/ConfirmModal";
 import LoaderSpinner from "../../components/common/LoaderSpinner";
 import { toast } from "react-toastify";
-import axiosInstance from "../../redux/slice/auth/axiosInstance";
+import { getBusinessUserRecords, changeBusinessUserAccountStatus } from "../../services/businessUserService";
 
 const BusinessUserManagement = () => {
   const navigate = useNavigate();
 
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [toggleStatusRow, setToggleStatusRow] = useState(null);
@@ -46,24 +47,22 @@ const BusinessUserManagement = () => {
 
   const fetchBusinessUsers = useCallback(async () => {
     setLoading(true);
+    setLoadError("");
     try {
-      const res = await axiosInstance.get("/business-user", {
-        params: {
-          search: search.trim() || undefined,
-          status: statusFilter !== "All" ? statusFilter : undefined,
-          page: 1,
-          limit: 200,
-        },
+      const response = await getBusinessUserRecords({
+        search: search.trim() || undefined,
+        status: statusFilter !== "All" ? statusFilter : undefined,
+        page: 1,
+        limit: 200,
       });
-      if (res.data?.success) {
-        setData(res.data.data || []);
-      } else {
-        setData([]);
+      if (response?.success !== true || !Array.isArray(response.data)) {
+        throw new Error(response?.message || "Invalid business-user response");
       }
+      setData(response.data);
     } catch (err) {
-      console.error("Failed to fetch business users:", err);
-      toast.error(err.response?.data?.message || "Failed to load business users");
-      setData([]);
+      const message = err.response?.data?.message || err.message || "Failed to load business users";
+      setLoadError(message);
+      toast.error(message);
     } finally {
       setLoading(false);
     }
@@ -98,23 +97,17 @@ const BusinessUserManagement = () => {
     if (!toggleStatusRow) return;
     setActionLoading(true);
     try {
-      const res = await axiosInstance.patch(
-        `/business-user/${toggleStatusRow.id}/toggle-status`
-      );
-      if (res.data?.success) {
-        const newStatus = res.data.status;
-        setData((prev) =>
-          prev.map((item) =>
-            item.id === toggleStatusRow.id ? { ...item, status: newStatus } : item
-          )
-        );
-        toast.success(
-          `Business user "${toggleStatusRow.name}" is now ${newStatus}`
-        );
+      const response = await changeBusinessUserAccountStatus(toggleStatusRow.id);
+      if (response?.success !== true) {
+        throw new Error(response?.message || "Failed to update account status");
       }
+      toast.success(response.status
+        ? `Business user "${toggleStatusRow.name}" is now ${response.status}`
+        : `Account status updated for "${toggleStatusRow.name}".`);
+      await fetchBusinessUsers();
     } catch (err) {
       toast.error(
-        err.response?.data?.message || "Failed to update account status"
+        err.response?.data?.message || err.message || "Failed to update account status"
       );
     } finally {
       setActionLoading(false);
@@ -127,7 +120,8 @@ const BusinessUserManagement = () => {
     () => [
       {
         header: "Sr.No.",
-        cell: (info) => info.row.index + 1,
+        cell: (info) =>
+          pagination.pageIndex * pagination.pageSize + info.row.index + 1,
       },
       {
         accessorKey: "name",
@@ -179,7 +173,7 @@ const BusinessUserManagement = () => {
         header: "Category",
         cell: ({ row }) => (
           <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
-            {row.original.category || "General"}
+            {row.original.category || "—"}
           </span>
         ),
       },
@@ -187,8 +181,10 @@ const BusinessUserManagement = () => {
         accessorKey: "listingCount",
         header: "Listings",
         cell: ({ row }) => {
-          const count = row.original.listingCount || 0;
-          const isListingActive = row.original.listingStatus !== "inactive";
+          const count = row.original.listingCount;
+          const listingStatus = String(row.original.listingStatus || "").toLowerCase();
+          const hasListingStatus = listingStatus === "active" || listingStatus === "inactive";
+          const isListingActive = listingStatus === "active";
           return (
             <div className="flex flex-col gap-1 items-start">
               <span
@@ -198,9 +194,11 @@ const BusinessUserManagement = () => {
                     : "bg-slate-100 text-slate-500"
                 }`}
               >
-                {count} {count === 1 ? "Listing" : "Listings"}
+                {typeof count === "number"
+                  ? `${count} ${count === 1 ? "Listing" : "Listings"}`
+                  : "—"}
               </span>
-              {count > 0 && (
+              {count > 0 && hasListingStatus && (
                 <span
                   className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                     isListingActive
@@ -219,7 +217,7 @@ const BusinessUserManagement = () => {
         accessorKey: "verificationStatus",
         header: "KYC Status",
         cell: ({ row }) => {
-          const status = row.original.verificationStatus;
+          const status = String(row.original.verificationStatus || "").toLowerCase();
           if (status === "verified") {
             return (
               <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -236,12 +234,13 @@ const BusinessUserManagement = () => {
               </span>
             );
           }
-          return (
+          if (status === "pending" || status === "under_review") return (
             <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
               <Clock size={12} className="text-amber-600" />
               Under Review
             </span>
           );
+          return <span className="text-xs text-slate-500">—</span>;
         },
       },
       {
@@ -249,7 +248,11 @@ const BusinessUserManagement = () => {
         header: "Account Status",
         cell: ({ row }) => {
           const status = row.original.status;
-          const isActive = status === "Active";
+          const normalizedStatus = String(status || "").toLowerCase();
+          const isActive = normalizedStatus === "active";
+          if (normalizedStatus !== "active" && normalizedStatus !== "inactive") {
+            return <span className="text-xs text-slate-500">—</span>;
+          }
           return (
             <button
               onClick={() => {
@@ -263,7 +266,7 @@ const BusinessUserManagement = () => {
               }`}
               title={`Click to ${isActive ? "block" : "activate"} user`}
             >
-              {status}
+              {status || "Unavailable"}
             </button>
           );
         },
@@ -282,7 +285,7 @@ const BusinessUserManagement = () => {
               >
                 <Eye size={18} />
               </button>
-              {user.status === "Active" ? (
+              {String(user.status || "").toLowerCase() === "active" ? (
                 <button
                   type="button"
                   onClick={() => {
@@ -294,7 +297,7 @@ const BusinessUserManagement = () => {
                 >
                   <Ban size={18} />
                 </button>
-              ) : (
+              ) : String(user.status || "").toLowerCase() === "inactive" ? (
                 <button
                   type="button"
                   onClick={() => {
@@ -306,13 +309,13 @@ const BusinessUserManagement = () => {
                 >
                   <CircleSlash size={18} />
                 </button>
-              )}
+              ) : null}
             </div>
           );
         },
       },
     ],
-    [navigate]
+    [navigate, pagination]
   );
 
   const table = useReactTable({
@@ -341,6 +344,7 @@ const BusinessUserManagement = () => {
           <button
             type="button"
             onClick={fetchBusinessUsers}
+            disabled={loading}
             className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer"
           >
             <RefreshCw size={13} className={loading ? "animate-spin" : ""} />
@@ -361,16 +365,22 @@ const BusinessUserManagement = () => {
               type="text"
               placeholder="Search by name, company, phone..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full border border-slate-200 pl-10 pr-4 py-2 rounded-xl text-sm outline-none focus:border-emerald-500 bg-slate-50/50"
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPagination((previous) => ({ ...previous, pageIndex: 0 }));
+              }}
+              className="w-full border border-slate-200 pl-10 pr-4 py-2 rounded-xl text-sm outline-none focus:border-[#E8431A] bg-slate-50/50"
             />
           </div>
 
           <div className="relative w-full sm:w-56">
             <select
-              className="appearance-none w-full border border-slate-200 px-4 py-2 rounded-xl text-sm text-slate-700 outline-none pr-10 bg-slate-50/50 focus:border-emerald-500 cursor-pointer"
+              className="appearance-none w-full border border-slate-200 px-4 py-2 rounded-xl text-sm text-slate-700 outline-none pr-10 bg-slate-50/50 focus:border-[#E8431A] cursor-pointer"
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
+              onChange={(e) => {
+                setStatusFilter(e.target.value);
+                setPagination((previous) => ({ ...previous, pageIndex: 0 }));
+              }}
             >
               <option value="All">All Account Statuses</option>
               <option value="Active">Active Only</option>
@@ -388,12 +398,24 @@ const BusinessUserManagement = () => {
           <div className="flex justify-center items-center py-28">
             <LoaderSpinner />
           </div>
+        ) : loadError ? (
+          <div className="flex min-h-64 flex-col items-center justify-center gap-3 rounded-2xl border border-red-200 bg-red-50 p-8 text-center text-red-700">
+              <p role="alert">{loadError}</p>
+              <button
+                type="button"
+                onClick={fetchBusinessUsers}
+                disabled={loading}
+                className="rounded-lg bg-[#E8431A] px-4 py-2 text-xs font-semibold text-white disabled:opacity-60"
+              >
+                Retry
+              </button>
+          </div>
         ) : filteredData.length === 0 ? (
           <div className="p-12 text-center border border-dashed border-slate-200 rounded-2xl bg-slate-50/50">
             <Building2 className="w-12 h-12 text-slate-300 mx-auto mb-2" />
             <h3 className="text-sm font-bold text-slate-700">No Business Users Found</h3>
             <p className="text-xs text-slate-500 mt-1">
-              {search
+                {search
                 ? `No matching records found for "${search}". Try adjusting your filters.`
                 : "No registered business users found in the system."}
             </p>
@@ -422,7 +444,7 @@ const BusinessUserManagement = () => {
                 {table.getRowModel().rows.map((row) => (
                   <tr
                     key={row.id}
-                    className="hover:bg-emerald-50/30 transition-colors"
+                    className="hover:bg-orange-50/40 transition-colors"
                   >
                     {row.getVisibleCells().map((cell) => (
                       <td key={cell.id} className="p-3.5 align-middle">
@@ -472,7 +494,7 @@ const BusinessUserManagement = () => {
                   onClick={() => table.setPageIndex(index)}
                   className={`w-7 h-7 flex items-center justify-center rounded-lg text-xs font-bold transition cursor-pointer ${
                     pagination.pageIndex === index
-                      ? "bg-emerald-600 text-white"
+                      ? "bg-[#E8431A] text-white"
                       : "text-slate-700 hover:bg-slate-100"
                   }`}
                 >
@@ -508,6 +530,7 @@ const BusinessUserManagement = () => {
           cancelText="Cancel"
           loading={actionLoading}
           onCancel={() => {
+            if (actionLoading) return;
             setToggleStatusRow(null);
             setToggleAction("");
           }}

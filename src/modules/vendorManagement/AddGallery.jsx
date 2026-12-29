@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { ArrowLeft, ImageIcon, Loader2 } from "lucide-react";
+import { toast } from "react-toastify";
 import {
   addGalleryImage,
   resetGalleryState,
@@ -17,7 +18,7 @@ const AddGallery = () => {
   const [previewUrl, setPreviewUrl] = useState(null);
   const [fileName, setFileName] = useState("");
 
-  const { loading, success } = useSelector((state) => state.addGallery);
+  const { loading, success, error } = useSelector((state) => state.addGallery || {});
 
   // Handle Redirection on success
   useEffect(() => {
@@ -27,21 +28,39 @@ const AddGallery = () => {
     }
   }, [success, navigate, id, dispatch]);
 
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
+  useEffect(() => {
+    return () => {
+      if (previewUrl && previewUrl.startsWith("blob:")) {
+        URL.revokeObjectURL(previewUrl);
+      }
+    };
+  }, [previewUrl]);
+
+  const processFile = (file) => {
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select a valid image file (JPG, PNG, or WEBP).");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("File size must be less than 5MB.");
+      return;
+    }
     setSelectedFile(file);
     setFileName(file.name);
     setPreviewUrl(URL.createObjectURL(file));
+  };
+
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    processFile(file);
   };
 
   const handleDrop = (e) => {
     e.preventDefault();
     const file = e.dataTransfer.files[0];
     if (!file) return;
-    setSelectedFile(file);
-    setFileName(file.name);
-    setPreviewUrl(URL.createObjectURL(file));
+    processFile(file);
   };
 
   const handleDragOver = (e) => e.preventDefault();
@@ -70,7 +89,7 @@ const AddGallery = () => {
         <div className="flex items-center gap-3 mb-1">
           <button
             onClick={() => navigate(`/vendor/${id}/gallery`)}
-            className="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#16A34A] hover:border-green-200 transition-all shadow-sm flex-shrink-0"
+            className="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#E8431A] hover:border-orange-300 transition-all shadow-sm flex-shrink-0"
           >
             <ArrowLeft size={17} />
           </button>
@@ -79,6 +98,12 @@ const AddGallery = () => {
           </h1>
         </div>
         <hr className="border-t border-slate-200 mt-3 mb-5" />
+
+        {error && (
+          <div role="alert" className="mb-4 p-3 bg-red-50 border border-red-200 text-red-600 rounded-xl text-sm">
+            {error}
+          </div>
+        )}
 
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div className="p-6">
@@ -100,7 +125,7 @@ const AddGallery = () => {
               onClick={() => !loading && fileInputRef.current.click()}
               onDrop={handleDrop}
               onDragOver={handleDragOver}
-              className={`w-full rounded-xl border-2 border-dashed border-slate-300 bg-white hover:border-[#16A34A] hover:bg-green-50 transition-colors cursor-pointer flex flex-col items-center justify-center py-12 px-6 ${loading ? "opacity-50 cursor-not-allowed" : ""}`}
+              className={`w-full rounded-xl border-2 border-dashed border-slate-300 bg-white hover:border-[#E8431A] hover:bg-orange-50 transition-colors cursor-pointer flex flex-col items-center justify-center py-12 px-6 ${loading ? "opacity-50 cursor-not-allowed" : ""}`}
               style={{ minHeight: 180 }}
             >
               {previewUrl ? (
@@ -113,7 +138,7 @@ const AddGallery = () => {
                   <p className="text-xs text-slate-500 font-medium">
                     {fileName}
                   </p>
-                  <p className="text-xs text-[#16A34A] font-semibold">
+                  <p className="text-xs text-[#E8431A] font-semibold">
                     Click to change image
                   </p>
                 </div>
@@ -161,7 +186,7 @@ const AddGallery = () => {
               disabled={!previewUrl || loading}
               className={`px-5 py-2.5 rounded-xl text-sm font-bold text-white transition-all flex items-center gap-2 ${
                 previewUrl && !loading
-                  ? "bg-[#16A34A] hover:bg-green-600 shadow-sm"
+                  ? "bg-[#E8431A] hover:bg-[#D03B15] shadow-sm"
                   : "bg-slate-300 cursor-not-allowed"
               }`}
             >

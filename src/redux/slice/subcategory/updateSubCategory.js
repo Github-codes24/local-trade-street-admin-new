@@ -1,42 +1,30 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
 import { toast } from "react-toastify";
+import { updateSubCategory as updateSubCategoryRequest } from "../../../services/categoryService";
 
-const BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL ||
-  "https://e-talash-backend.onrender.com/api"
-).replace(/\/admin\/?$/, "");
+const isCanceledError = (error, signal) =>
+  error?.code === "ERR_CANCELED" ||
+  error?.name === "CanceledError" ||
+  signal?.aborted;
 
 export const updateSubCategory = createAsyncThunk(
   "updateSubCategory/update",
   async ({ id, formData }, { signal, rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-
-      const response = await axios.put(
-        `${BASE_URL}/admin/subCategory/updateSubCategorybyId/${id}`,
-        formData,
-        {
-          headers: {
-            "Content-Type": "multipart/form-data",
-            Authorization: `Bearer ${token}`,
-          },
-          signal,
-        },
-      );
+      const data = await updateSubCategoryRequest(id, formData, { signal });
       if (signal.aborted) {
         return rejectWithValue("canceled");
       }
-      toast.success(
-        response.data?.message || "Sub-category updated successfully!",
-      );
-      return response.data;
+      toast.success(data?.message || "Sub-category updated successfully!");
+      return data;
     } catch (error) {
-      if (axios.isCancel(error) || signal.aborted) {
+      if (isCanceledError(error, signal)) {
         return rejectWithValue("canceled");
       }
       const message =
-        error?.response?.data?.message || "Failed to update sub-category";
+        error?.response?.data?.message ||
+        error?.message ||
+        "Failed to update sub-category";
       toast.error(message);
       return rejectWithValue(message);
     }

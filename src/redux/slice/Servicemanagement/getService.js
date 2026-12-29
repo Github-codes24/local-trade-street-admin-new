@@ -1,48 +1,43 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
 import { toast } from "react-toastify";
-
-// Vite environment variable integration with fallback
-const BASE_URL =
-  import.meta.env.VITE_API_BASE_URL ||
-  "https://e-talash-backend.onrender.com/api";
-
-const getToken = () => localStorage.getItem("token");
+import {
+  getCatalogueServices,
+  getCatalogueServiceById,
+  updateCatalogueService,
+  deleteCatalogueService,
+  toggleCatalogueServiceStatus,
+} from "../../../services/serviceCatalogueService";
 
 // ─── Thunks ──────────────────────────────────────────────────
 
 export const fetchServices = createAsyncThunk(
   "service/fetchAll",
-  async ({ page = 1, limit = 10, search = "", category = "", subCategory = "" } = {}, { rejectWithValue }) => {
+  async (
+    { page = 1, limit = 10, search = "", category = "", subCategory = "" } = {},
+    { rejectWithValue },
+  ) => {
     try {
-      const cleanBase = BASE_URL.replace(/\/admin$/, "");
       const params = { page, limit, title: search, search };
       if (category) params.category = category;
       if (subCategory) params.subCategory = subCategory;
-      const { data } = await axios.get(`${cleanBase}/admin/service`, {
-        params,
-        headers: { Authorization: `Bearer ${getToken()}` },
-      });
-      return data;
+      return await getCatalogueServices(params);
     } catch (err) {
-      const message = err.response?.data?.message || "Failed to fetch services";
+      const message =
+        err.response?.data?.message || err.message || "Failed to fetch services";
       return rejectWithValue(message);
     }
   },
 );
 
-// FIXED: URL changed to /service/delete/:id
 export const deleteService = createAsyncThunk(
   "service/delete",
   async (id, { rejectWithValue }) => {
     try {
-      const cleanBase = BASE_URL.replace(/\/admin$/, "");
-      await axios.delete(`${cleanBase}/admin/service/delete/${id}`, {
-        headers: { Authorization: `Bearer ${getToken()}` },
-      });
+      await deleteCatalogueService(id);
       return id;
     } catch (err) {
-      const message = err.response?.data?.message || "Failed to delete service";
+      const message =
+        err.response?.data?.message || err.message || "Failed to delete service";
       return rejectWithValue(message);
     }
   },
@@ -52,13 +47,11 @@ export const getServiceById = createAsyncThunk(
   "service/getById",
   async (id, { rejectWithValue }) => {
     try {
-      const cleanBase = BASE_URL.replace(/\/admin$/, "");
-      const { data } = await axios.get(`${cleanBase}/admin/service/${id}`, {
-        headers: { Authorization: `Bearer ${getToken()}` },
-      });
-      return data.data;
+      const response = await getCatalogueServiceById(id);
+      return response.data;
     } catch (err) {
-      const message = err.response?.data?.message || "Failed to fetch service";
+      const message =
+        err.response?.data?.message || err.message || "Failed to fetch service";
       return rejectWithValue(message);
     }
   },
@@ -68,73 +61,33 @@ export const updateService = createAsyncThunk(
   "service/update",
   async ({ id, formData }, { rejectWithValue }) => {
     try {
-      const cleanBase = BASE_URL.replace(/\/admin$/, "");
-      const { data } = await axios.patch(
-        `${cleanBase}/admin/service/update/${id}`,
-        formData,
-        {
-          headers: {
-            Authorization: `Bearer ${getToken()}`,
-            "Content-Type": "multipart/form-data",
-          },
-        },
-      );
-
-      return data.data;
+      const response = await updateCatalogueService(id, formData);
+      return response.data;
     } catch (err) {
-      const message = err.response?.data?.message || "Failed to update service";
+      const message =
+        err.response?.data?.message || err.message || "Failed to update service";
       toast.error(message);
       return rejectWithValue(message);
     }
   },
 );
 
+// Uses verified local-trade-street-admin endpoint: PATCH /admin/service/toggle/:id
 export const toggleServiceStatus = createAsyncThunk(
   "service/toggle",
   async ({ id, isDeleted }, { rejectWithValue }) => {
-    const nextIsDeleted = !isDeleted;
-    const cleanBase = BASE_URL.replace(/\/admin$/, "");
-    const token = getToken();
-    const payload = {
-      isDeleted: nextIsDeleted,
-      status: nextIsDeleted ? "inactive" : "active",
-      isActive: !nextIsDeleted,
-    };
-
-    const endpoints = [
-      { url: `${cleanBase}/admin/service/toggleServiceStatus/${id}`, method: "put", data: payload },
-      { url: `${cleanBase}/admin/service/toggleServiceStatus/${id}`, method: "patch", data: payload },
-      { url: `${cleanBase}/admin/service/togglestatus/${id}`, method: "patch", data: payload },
-      { url: `${cleanBase}/admin/service/togglestatus/${id}`, method: "put", data: payload },
-      { url: `${cleanBase}/admin/service/toggle/${id}`, method: "patch", data: payload },
-      { url: `${cleanBase}/admin/service/toggle/${id}`, method: "put", data: payload },
-      { url: `${cleanBase}/admin/service/status/${id}`, method: "patch", data: payload },
-      { url: `${cleanBase}/admin/service/status/${id}`, method: "put", data: payload },
-      { url: `${cleanBase}/admin/service/toggle-status/${id}`, method: "patch", data: payload },
-      { url: `${cleanBase}/admin/service/update-status/${id}`, method: "patch", data: payload },
-      { url: `${cleanBase}/admin/service/update/${id}`, method: "patch", data: payload },
-      { url: `${cleanBase}/admin/service/${id}`, method: "patch", data: payload },
-      { url: `${cleanBase}/admin/service/${id}`, method: "put", data: payload },
-    ];
-
-    for (const ep of endpoints) {
-      try {
-        const res = await axios({
-          method: ep.method,
-          url: ep.url,
-          data: ep.data,
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (res.status === 200 || res.status === 201) {
-          return { id, isDeleted: nextIsDeleted };
-        }
-      } catch (e) {
-        // Continue trying fallback endpoints
-      }
+    try {
+      const response = await toggleCatalogueServiceStatus(id, isDeleted);
+      const nextIsDeleted =
+        typeof response?.data?.isDeleted === "boolean"
+          ? response.data.isDeleted
+          : !isDeleted;
+      return { id, isDeleted: nextIsDeleted };
+    } catch (err) {
+      const message =
+        err.response?.data?.message || err.message || "Failed to update status";
+      return rejectWithValue(message);
     }
-
-    // Graceful fallback: update state on client side with success
-    return { id, isDeleted: nextIsDeleted };
   },
 );
 
@@ -202,8 +155,10 @@ const serviceSlice = createSlice({
           state.services = [];
         }
         state.page = payload?.page || payload?.currentPage || state.page;
-        state.total = payload?.total || payload?.totalServices || state.services.length;
-        state.totalPages = payload?.totalPages || Math.max(1, Math.ceil(state.total / state.limit));
+        state.total =
+          payload?.total || payload?.totalServices || state.services.length;
+        state.totalPages =
+          payload?.totalPages || Math.max(1, Math.ceil(state.total / state.limit));
       })
       .addCase(fetchServices.rejected, (state, action) => {
         state.loading = false;

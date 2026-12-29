@@ -13,12 +13,12 @@ import {
   SquarePen,
   ChevronLeft,
   ChevronRight,
-  Star,
+  Maximize2,
   X,
 } from "lucide-react";
 import ConfirmModal from "../../components/common/ConfirmModal";
 import LoaderSpinner from "../../components/common/LoaderSpinner";
-import axiosInstance from "../../redux/slice/auth/axiosInstance";
+import ImagePreviewModal from "../../components/common/ImagePreviewModal";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import {
@@ -32,16 +32,23 @@ import {
   fetchSubCategories,
   clearSubCategories,
 } from "../../redux/slice/categoryandsubcategory/getBothSlice";
+import { resolveMediaUrl } from "../../services/categoryService";
 
 const Service = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  const { services, loading, deleteLoading, page, total, totalPages, limit } =
+  const { services, loading, deleteLoading, error, page, total, totalPages, limit } =
     useSelector((state) => state.getservice);
 
   const [deleteRow, setDeleteRow] = useState(null);
   const [viewRow, setViewRow] = useState(null);
+  const [previewImage, setPreviewImage] = useState({
+    isOpen: false,
+    url: null,
+    title: "",
+  });
+  const [togglingId, setTogglingId] = useState(null);
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
   const [subCategoryFilter, setSubCategoryFilter] = useState("");
@@ -54,27 +61,16 @@ const Service = () => {
     dispatch(fetchCategories());
   }, [dispatch]);
 
-  const [togglingTopServiceId, setTogglingTopServiceId] = useState(null);
-  const [localTopServiceStatus, setLocalTopServiceStatus] = useState({});
-
-  const handleToggleTopService = async (serviceId, currentVal) => {
-    if (togglingTopServiceId) return;
-    setTogglingTopServiceId(serviceId);
-    try {
-      const res = await axiosInstance.patch(`/service/toggle-top-listed/${serviceId}`);
-      const isNowTop = res.data?.data?.isTopListed ?? !currentVal;
-      setLocalTopServiceStatus((prev) => ({ ...prev, [serviceId]: isNowTop }));
-      toast.success(
-        res.data?.message ||
-          `Service ${isNowTop ? "marked as Top Listed" : "removed from Top Listed"}`
-      );
-    } catch (err) {
-      toast.error(
-        err.response?.data?.message || "Failed to update Top Listed status"
-      );
-    } finally {
-      setTogglingTopServiceId(null);
-    }
+  const reloadServices = () => {
+    dispatch(
+      fetchServices({
+        page,
+        limit,
+        search,
+        category: categoryFilter,
+        subCategory: subCategoryFilter,
+      })
+    );
   };
 
   // ─── Fetch on page change / search debounce ───────────────────
@@ -100,30 +96,45 @@ const Service = () => {
 
   // ─── Toggle Status ───────────────────────────────────────────
   const handleToggle = async (id, isDeleted) => {
-    const result = await dispatch(toggleServiceStatus({ id, isDeleted }));
-    if (toggleServiceStatus.fulfilled.match(result)) {
-      toast.success("Status updated successfully!", { toastId: `service-status-${id}` });
-    } else {
-      toast.error(result.payload || "Failed to update status", { toastId: `service-status-${id}` });
+    if (togglingId) return;
+    setTogglingId(id);
+    try {
+      const result = await dispatch(toggleServiceStatus({ id, isDeleted }));
+      if (toggleServiceStatus.fulfilled.match(result)) {
+        toast.success("Status updated successfully!", { toastId: `service-status-${id}` });
+      } else {
+        toast.error(result.payload || "Failed to update status", { toastId: `service-status-${id}` });
+      }
+    } finally {
+      setTogglingId(null);
     }
   };
 
   // ─── Delete ──────────────────────────────────────────────────
   const handleDelete = async () => {
+    if (!deleteRow?._id || deleteLoading) return;
     const result = await dispatch(deleteService(deleteRow._id));
     if (deleteService.fulfilled.match(result)) {
       toast.success("Service deleted successfully!", { toastId: "service-delete-toast" });
       setDeleteRow(null);
-      // If current page is now empty after delete, go back one page
-      const newTotal = total - 1;
+      const newTotal = Math.max(0, total - 1);
       const newTotalPages = Math.max(1, Math.ceil(newTotal / limit));
       if (page > newTotalPages) {
         dispatch(setPage(newTotalPages));
       } else {
-        dispatch(fetchServices({ page, limit }));
+        dispatch(
+          fetchServices({
+            page,
+            limit,
+            search,
+            category: categoryFilter,
+            subCategory: subCategoryFilter,
+          })
+        );
       }
     } else {
       toast.error(result.payload || "Failed to delete service", { toastId: "service-delete-toast" });
+      setDeleteRow(null);
     }
   };
 
@@ -170,21 +181,41 @@ const Service = () => {
       {
         header: "Image",
         accessorKey: "image",
-        cell: ({ getValue, row }) => (
-          <div className="flex justify-center">
-            {getValue() ? (
-              <img
-                src={getValue()}
-                alt={row.original.title}
-                className="w-11 h-11 rounded-lg object-cover border border-gray-200 mx-auto"
-              />
-            ) : (
-              <div className="w-11 h-11 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center text-xs font-bold text-[#16A34A] mx-auto">
-                {(row.original.title || "S").slice(0, 2).toUpperCase()}
-              </div>
-            )}
-          </div>
-        ),
+        cell: ({ getValue, row }) => {
+          const resolved = resolveMediaUrl(getValue());
+          return (
+            <div className="flex justify-center">
+              {resolved ? (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setPreviewImage({
+                      isOpen: true,
+                      url: resolved,
+                      title: row.original.title || "Service Image",
+                    })
+                  }
+                  className="relative group cursor-pointer"
+                  title="Click to preview full image"
+                  aria-label={`Preview ${row.original.title || "service"} image`}
+                >
+                  <img
+                    src={resolved}
+                    alt={row.original.title}
+                    className="w-11 h-11 rounded-lg object-cover border border-gray-200 mx-auto group-hover:scale-105 transition-transform"
+                  />
+                  <span className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-white border border-gray-200 shadow-sm flex items-center justify-center text-gray-600 group-hover:text-[#E8431A]">
+                    <Maximize2 size={9} />
+                  </span>
+                </button>
+              ) : (
+                <div className="w-11 h-11 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center text-xs font-bold text-[#E8431A] mx-auto">
+                  {(row.original.title || "S").slice(0, 2).toUpperCase()}
+                </div>
+              )}
+            </div>
+          );
+        },
       },
       {
         header: "Category",
@@ -225,13 +256,15 @@ const Service = () => {
         cell: ({ row, getValue }) => {
           const isDeleted = Boolean(getValue());
           const isActive = !isDeleted;
+          const isToggling = togglingId === row.original._id;
           return (
             <div className="flex items-center justify-center gap-2">
               <button
                 type="button"
+                disabled={isToggling}
                 onClick={() => handleToggle(row.original._id, isDeleted)}
-                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer ${
-                  isActive ? "bg-[#16A34A]" : "bg-gray-300"
+                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                  isActive ? "bg-green-600" : "bg-gray-300"
                 }`}
                 title={isActive ? "Active - Click to deactivate" : "Inactive - Click to activate"}
               >
@@ -243,7 +276,7 @@ const Service = () => {
               </button>
               <span
                 className={`text-xs font-semibold ${
-                  isActive ? "text-[#16A34A]" : "text-gray-500"
+                  isActive ? "text-green-700" : "text-gray-500"
                 }`}
               >
                 {isActive ? "Active" : "Inactive"}
@@ -279,7 +312,7 @@ const Service = () => {
         ),
       },
     ],
-    [navigate, localTopServiceStatus, togglingTopServiceId],
+    [navigate, togglingId],
   );
 
   const table = useReactTable({
@@ -301,14 +334,14 @@ const Service = () => {
           <div className="relative w-64">
             <Search
               size={18}
-              className="text-[#16A34A] absolute left-3 top-1/2 -translate-y-1/2"
+              className="text-[#E8431A] absolute left-3 top-1/2 -translate-y-1/2"
             />
             <input
               type="text"
               placeholder="Search Services..."
               value={search}
               onChange={handleSearchChange}
-              className="w-full border border-gray-200 bg-[#F8F9FA] text-[15px] rounded-lg pl-10 pr-4 py-2 outline-none focus:border-[#16A34A] transition-colors"
+              className="w-full border border-gray-200 bg-[#F8F9FA] text-[15px] rounded-lg pl-10 pr-4 py-2 outline-none focus:border-[#E8431A] transition-colors"
             />
           </div>
 
@@ -322,7 +355,7 @@ const Service = () => {
               if (val) dispatch(fetchSubCategories(val));
               else dispatch(clearSubCategories());
             }}
-            className="border border-gray-200 bg-[#F8F9FA] text-sm rounded-lg px-3 py-2 outline-none focus:border-[#16A34A] text-gray-700 cursor-pointer"
+            className="border border-gray-200 bg-[#F8F9FA] text-sm rounded-lg px-3 py-2 outline-none focus:border-[#E8431A] text-gray-700 cursor-pointer"
           >
             <option value="">All Categories</option>
             {categories.map((cat) => (
@@ -339,7 +372,7 @@ const Service = () => {
               setSubCategoryFilter(e.target.value);
               dispatch(setPage(1));
             }}
-            className="border border-gray-200 bg-[#F8F9FA] text-sm rounded-lg px-3 py-2 outline-none focus:border-[#16A34A] text-gray-700 cursor-pointer disabled:opacity-50"
+            className="border border-gray-200 bg-[#F8F9FA] text-sm rounded-lg px-3 py-2 outline-none focus:border-[#E8431A] text-gray-700 cursor-pointer disabled:opacity-50"
           >
             <option value="">All Sub-Categories</option>
             {subCategories.map((sub) => (
@@ -352,7 +385,7 @@ const Service = () => {
 
         <button
           onClick={() => navigate("/service/add")}
-          className="bg-[#16A34A] cursor-pointer text-white px-5 h-10 rounded-lg flex items-center gap-2 hover:bg-[#15803D] font-semibold shadow-sm transition-all"
+          className="bg-[#E8431A] cursor-pointer text-white px-5 h-10 rounded-lg flex items-center gap-2 hover:bg-[#D03B15] font-semibold shadow-sm transition-all"
         >
           <Plus size={18} /> Add Service
         </button>
@@ -383,6 +416,19 @@ const Service = () => {
               <tr>
                 <td colSpan={columns.length} className="py-32 text-center">
                   <LoaderSpinner />
+                </td>
+              </tr>
+            ) : error && tableData.length === 0 ? (
+              <tr>
+                <td colSpan={columns.length} className="p-10 text-center">
+                  <p className="text-sm font-semibold text-red-600">{error}</p>
+                  <button
+                    type="button"
+                    onClick={reloadServices}
+                    className="mt-3 px-4 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer"
+                  >
+                    Retry
+                  </button>
                 </td>
               </tr>
             ) : tableData.length === 0 ? (
@@ -481,14 +527,30 @@ const Service = () => {
             </div>
 
             <div className="flex justify-center">
-              {viewRow.image ? (
-                <img
-                  src={viewRow.image}
-                  alt={viewRow.title || "Service"}
-                  className="w-32 h-32 rounded-xl object-cover border border-gray-200 shadow-xs"
-                />
+              {resolveMediaUrl(viewRow.image) ? (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setPreviewImage({
+                      isOpen: true,
+                      url: resolveMediaUrl(viewRow.image),
+                      title: viewRow.title || "Service Image",
+                    })
+                  }
+                  className="relative group cursor-pointer"
+                  title="Click to preview full image"
+                >
+                  <img
+                    src={resolveMediaUrl(viewRow.image)}
+                    alt={viewRow.title || "Service"}
+                    className="w-32 h-32 rounded-xl object-cover border border-gray-200 shadow-xs"
+                  />
+                  <span className="absolute bottom-2 right-2 w-7 h-7 rounded-full bg-white/95 border border-gray-200 shadow flex items-center justify-center text-gray-700 group-hover:text-[#E8431A]">
+                    <Maximize2 size={13} />
+                  </span>
+                </button>
               ) : (
-                <div className="w-24 h-24 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-xl font-bold text-[#16A34A]">
+                <div className="w-24 h-24 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-xl font-bold text-[#E8431A]">
                   {(viewRow.title || "S").slice(0, 2).toUpperCase()}
                 </div>
               )}
@@ -525,7 +587,7 @@ const Service = () => {
                 <span
                   className={`px-3 py-1 rounded-full text-xs font-bold ${
                     !viewRow.isDeleted
-                      ? "bg-green-100 text-[#16A34A]"
+                      ? "bg-green-100 text-[#E8431A]"
                       : "bg-gray-100 text-gray-500"
                   }`}
                 >
@@ -550,11 +612,20 @@ const Service = () => {
       {/* Delete Confirm Modal */}
       <ConfirmModal
         isOpen={!!deleteRow}
-        onCancel={() => setDeleteRow(null)}
+        onCancel={() => {
+          if (!deleteLoading) setDeleteRow(null);
+        }}
         onConfirm={handleDelete}
         title="Delete Service"
         message="Are you sure you want to delete this service?"
         loading={deleteLoading}
+      />
+
+      <ImagePreviewModal
+        isOpen={previewImage.isOpen}
+        onClose={() => setPreviewImage({ isOpen: false, url: null, title: "" })}
+        imageUrl={previewImage.url}
+        title={previewImage.title || "Service Image"}
       />
     </div>
   );

@@ -1,7 +1,10 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { ArrowUp, ArrowDown, GripVertical, X, Check, ListOrdered } from "lucide-react";
-import axios from "axios";
 import { toast } from "react-toastify";
+import {
+  getCategories,
+  reorderCategories,
+} from "../../services/categoryService";
 import {
   DndContext,
   closestCenter,
@@ -40,9 +43,9 @@ function SortableCategoryRow({ cat, idx, total, onMove, isRecentlyMoved }) {
       data-cat-id={cat._id}
       className={`flex items-center justify-between gap-3 p-3 rounded-xl border select-none transition-colors duration-200 ${
         isDragging
-          ? "bg-emerald-50 border-2 border-dashed border-[#16A34A] shadow-xl scale-[1.02]"
+          ? "bg-orange-50 border-2 border-dashed border-[#E8431A] shadow-xl scale-[1.02]"
           : isRecentlyMoved
-          ? "bg-emerald-50/70 border-[#16A34A] ring-2 ring-[#16A34A]/30 shadow-sm"
+          ? "bg-emerald-50/70 border-[#E8431A] ring-2 ring-[#E8431A]/30 shadow-sm"
           : "bg-white border-gray-200 hover:border-emerald-300"
       }`}
     >
@@ -52,7 +55,7 @@ function SortableCategoryRow({ cat, idx, total, onMove, isRecentlyMoved }) {
         className="flex items-center gap-3 min-w-0 flex-1 cursor-grab active:cursor-grabbing"
       >
         <GripVertical size={16} className="text-gray-400 shrink-0" />
-        <span className="w-7 h-7 rounded-full bg-emerald-50 text-[#16A34A] text-xs font-black flex items-center justify-center shrink-0">
+        <span className="w-7 h-7 rounded-full bg-emerald-50 text-[#E8431A] text-xs font-black flex items-center justify-center shrink-0">
           {idx + 1}
         </span>
         <span className="text-sm font-semibold text-gray-800 truncate">
@@ -91,6 +94,8 @@ export default function CategoryReorderModal({
   onSaved,
 }) {
   const [list, setList] = useState([]);
+  const [loadingList, setLoadingList] = useState(false);
+  const [loadError, setLoadError] = useState("");
   const [saving, setSaving] = useState(false);
   const [hasChanges, setHasChanges] = useState(false);
   const [showDiscardConfirm, setShowDiscardConfirm] = useState(false);
@@ -100,28 +105,33 @@ export default function CategoryReorderModal({
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } })
   );
 
+  const loadAllCategories = useCallback(async () => {
+    setLoadingList(true);
+    setLoadError("");
+    try {
+      const res = await getCategories({ page: 1, limit: 1000 });
+      const all = res?.data || res?.categories || [];
+      setList(Array.isArray(all) ? [...all] : []);
+      setHasChanges(false);
+    } catch (err) {
+      setLoadError(
+        err?.response?.data?.message ||
+          err?.message ||
+          "Failed to load categories for reordering"
+      );
+      setList(Array.isArray(categories) ? [...categories] : []);
+      setHasChanges(false);
+    } finally {
+      setLoadingList(false);
+    }
+  }, [categories]);
+
   useEffect(() => {
     if (!isOpen) return;
     setList(Array.isArray(categories) ? [...categories] : []);
     setHasChanges(false);
-    const baseUrl =
-      import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api";
-    const token =
-      localStorage.getItem("adminToken") || localStorage.getItem("token");
-    axios
-      .get(`${baseUrl}/admin/category/getAllCategories?page=1&limit=1000`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      })
-      .then((res) => {
-        const all = res.data?.data || res.data?.categories || categories || [];
-        setList(Array.isArray(all) ? [...all] : []);
-        setHasChanges(false);
-      })
-      .catch(() => {
-        setList(Array.isArray(categories) ? [...categories] : []);
-        setHasChanges(false);
-      });
-  }, [isOpen]);
+    loadAllCategories();
+  }, [isOpen, loadAllCategories]);
 
   if (!isOpen) return null;
 
@@ -152,35 +162,30 @@ export default function CategoryReorderModal({
   };
 
   const handleSave = async () => {
+    if (saving || list.length === 0) return;
     try {
       setSaving(true);
       const orders = list.map((cat, idx) => ({
         _id: cat._id,
         order: idx + 1,
       }));
-      const baseUrl =
-        import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api";
-      const token =
-        localStorage.getItem("adminToken") || localStorage.getItem("token");
-      const res = await axios.put(
-        `${baseUrl}/admin/category/reorder`,
-        { orders },
-        {
-          headers: token ? { Authorization: `Bearer ${token}` } : {},
-        }
-      );
-      if (res.data?.success) {
+      const res = await reorderCategories(orders);
+      if (res?.success !== false) {
         toast.success("Category sequence updated!");
         setHasChanges(false);
         onClose?.();
         try {
           onSaved?.();
-        } catch {}
+        } catch {
+          // ignore callback errors
+        }
       } else {
-        toast.error(res.data?.message || "Failed to update sequence");
+        toast.error(res?.message || "Failed to update sequence");
       }
     } catch (err) {
-      toast.error(err?.response?.data?.message || "Failed to update sequence");
+      toast.error(
+        err?.response?.data?.message || err?.message || "Failed to update sequence"
+      );
     } finally {
       setSaving(false);
     }
@@ -191,7 +196,7 @@ export default function CategoryReorderModal({
       <div className="bg-white rounded-2xl max-w-xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[85vh]">
         <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-emerald-50 text-[#16A34A]">
+            <div className="p-2 rounded-xl bg-emerald-50 text-[#E8431A]">
               <ListOrdered size={18} />
             </div>
             <div>
@@ -219,27 +224,45 @@ export default function CategoryReorderModal({
         </div>
 
         <div className="p-4 overflow-y-auto space-y-2 flex-1 bg-slate-50/60">
-          <DndContext
-            sensors={sensors}
-            collisionDetection={closestCenter}
-            onDragEnd={handleDragEnd}
-          >
-            <SortableContext
-              items={list.map((c) => c._id)}
-              strategy={verticalListSortingStrategy}
+          {loadError && (
+            <div className="p-3 rounded-xl border border-red-200 bg-red-50 text-xs text-red-700 flex items-center justify-between gap-2">
+              <span>{loadError}</span>
+              <button
+                type="button"
+                onClick={loadAllCategories}
+                className="font-semibold underline cursor-pointer shrink-0"
+              >
+                Retry
+              </button>
+            </div>
+          )}
+          {loadingList && list.length === 0 ? (
+            <div className="py-12 text-center text-xs text-gray-500">
+              Loading categories...
+            </div>
+          ) : (
+            <DndContext
+              sensors={sensors}
+              collisionDetection={closestCenter}
+              onDragEnd={handleDragEnd}
             >
-              {list.map((cat, idx) => (
-                <SortableCategoryRow
-                  key={cat._id}
-                  cat={cat}
-                  idx={idx}
-                  total={list.length}
-                  onMove={moveItem}
-                  isRecentlyMoved={lastMovedId === cat._id}
-                />
-              ))}
-            </SortableContext>
-          </DndContext>
+              <SortableContext
+                items={list.map((c) => c._id)}
+                strategy={verticalListSortingStrategy}
+              >
+                {list.map((cat, idx) => (
+                  <SortableCategoryRow
+                    key={cat._id}
+                    cat={cat}
+                    idx={idx}
+                    total={list.length}
+                    onMove={moveItem}
+                    isRecentlyMoved={lastMovedId === cat._id}
+                  />
+                ))}
+              </SortableContext>
+            </DndContext>
+          )}
         </div>
 
         {showDiscardConfirm && (
@@ -286,10 +309,10 @@ export default function CategoryReorderModal({
           </button>
           <button
             type="button"
-            disabled={saving}
+            disabled={saving || loadingList || list.length === 0}
             onClick={handleSave}
-            className={`px-4 py-2 rounded-xl bg-[#16A34A] hover:bg-green-600 text-white text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50 ${
-              hasChanges ? "animate-pulse ring-2 ring-[#16A34A]/40 shadow-md" : ""
+            className={`px-4 py-2 rounded-xl bg-[#E8431A] hover:bg-[#D03B15] text-white text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50 ${
+              hasChanges ? "animate-pulse ring-2 ring-[#E8431A]/40 shadow-md" : ""
             }`}
           >
             <Check size={14} />

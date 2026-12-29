@@ -1,30 +1,27 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
 import { toast } from "react-toastify";
+import { getVendorBanners } from "../../../services/vendorService";
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
-
-// Async Thunk to fetch banners
 export const fetchVendorBanners = createAsyncThunk(
   "vendorBanner/fetchBanners",
   async (vendorId, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.get(
-        `${API_BASE_URL}/admin/vendor/getVendorBanners/${vendorId}`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const response = await getVendorBanners(vendorId);
+      if (response?.success === false) {
+        throw new Error(response.message || "Failed to fetch banners");
+      }
       return {
-        banners: Array.isArray(response.data?.data) ? response.data.data : [],
-        creditsSummary: response.data?.creditsSummary || null,
-        creditHistory: Array.isArray(response.data?.creditHistory) ? response.data.creditHistory : [],
+        banners: Array.isArray(response?.data) ? response.data : [],
+        creditsSummary: response?.creditsSummary || null,
+        creditHistory: Array.isArray(response?.creditHistory)
+          ? response.creditHistory
+          : [],
       };
     } catch (error) {
-      const message = error.response?.data?.message || "Failed to fetch banners";
+      const message =
+        error?.response?.data?.message ||
+        error?.message ||
+        "Failed to fetch banners";
       toast.error(message);
       return rejectWithValue(message);
     }

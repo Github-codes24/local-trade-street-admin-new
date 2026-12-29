@@ -18,7 +18,7 @@ const AddCity = () => {
 
   const cityData = location.state || {};
 
-  const { loading: saveLoading, isSuccess } = useSelector(
+  const { loading: saveLoading, isSuccess, error: saveError } = useSelector(
     (state) => state.getalllocation || {}
   );
 
@@ -70,13 +70,19 @@ const AddCity = () => {
             setCity(res.district);
           }
         }
-      } catch (err) {
+      } catch {
         setPinError("Could not auto-resolve PIN. Please select from directory.");
       } finally {
         setPinResolving(false);
       }
     }
   };
+
+  useEffect(() => {
+    return () => {
+      dispatch(resetLocationState());
+    };
+  }, [dispatch]);
 
   useEffect(() => {
     if (isSuccess) {
@@ -87,7 +93,7 @@ const AddCity = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!stateValue || !city || !pin) return;
+    if (saveLoading || !stateValue || !city || !pin) return;
 
     dispatch(
       createLocation({
@@ -131,7 +137,7 @@ const AddCity = () => {
             <button
               type="button"
               onClick={() => navigate(-1)}
-              className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#16A34A] hover:border-green-200 transition-all shadow-sm flex-shrink-0"
+              className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#E8431A] hover:border-orange-300 transition-all shadow-sm flex-shrink-0"
             >
               <ArrowLeft size={17} />
             </button>
@@ -148,7 +154,7 @@ const AddCity = () => {
           <button
             type="button"
             onClick={() => setIsModalOpen(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow-sm transition-all cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-[#E8431A] hover:bg-[#D03B15] text-white text-xs font-semibold rounded-lg shadow-sm transition-all cursor-pointer"
           >
             <Compass size={15} />
             Open Location Finder
@@ -158,6 +164,11 @@ const AddCity = () => {
 
         <form onSubmit={handleSubmit} className="flex-1 flex flex-col">
           <div className="flex-1 space-y-6">
+            {saveError && (
+              <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                {saveError}
+              </div>
+            )}
             {/* Quick PIN Code Input */}
             <div className="p-4 bg-emerald-50/60 rounded-xl border border-emerald-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
@@ -176,7 +187,7 @@ const AddCity = () => {
                   value={pin}
                   onChange={(e) => handlePinChange(e.target.value.replace(/\D/g, ""))}
                   placeholder="e.g. 440001"
-                  className="w-36 h-10 px-3 bg-white border border-emerald-300 rounded-lg text-sm font-semibold tracking-wider text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500 shadow-xs"
+                  className="w-36 h-10 px-3 bg-white border border-emerald-300 rounded-lg text-sm font-semibold tracking-wider text-slate-800 outline-none focus:ring-2 focus:ring-orange-200 shadow-xs"
                 />
                 {pinResolving && (
                   <span className="text-xs text-emerald-700 animate-pulse font-medium">
@@ -264,7 +275,7 @@ const AddCity = () => {
             <button
               type="submit"
               disabled={saveLoading || !stateValue || !city || !pin}
-              className="flex cursor-pointer items-center gap-2 bg-[#16A34A] hover:bg-green-700 text-white text-sm font-semibold px-6 py-2.5 rounded-lg shadow-sm transition-all disabled:opacity-50"
+              className="flex cursor-pointer items-center gap-2 bg-[#E8431A] hover:bg-[#D03B15] text-white text-sm font-semibold px-6 py-2.5 rounded-lg shadow-sm transition-all disabled:opacity-50"
             >
               {saveLoading ? "Saving..." : "Save Location"}
             </button>

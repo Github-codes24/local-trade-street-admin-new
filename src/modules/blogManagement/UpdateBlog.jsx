@@ -50,7 +50,7 @@
 //       onClick();
 //     }}
 //     className={`p-1.5 rounded cursor-pointer transition-colors ${
-//       active ? "bg-[#16A34A] text-white" : "text-gray-600 hover:bg-gray-100"
+//       active ? "bg-[#E8431A] text-white" : "text-gray-600 hover:bg-gray-100"
 //     }`}
 //   >
 //     {children}
@@ -205,7 +205,7 @@
 //           <button
 //             type="button"
 //             onClick={() => navigate(-1)}
-//             className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#16A34A] hover:border-green-200 transition-all shadow-sm flex-shrink-0"
+//             className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#E8431A] hover:border-orange-300 transition-all shadow-sm flex-shrink-0"
 //           >
 //             <ArrowLeft size={17} />
 //           </button>
@@ -230,7 +230,7 @@
 //               </p>
 //               <button
 //                 onClick={() => navigate(-1)}
-//                 className="px-6 py-2.5 bg-[#16A34A] text-white rounded-full font-semibold text-sm hover:bg-[#15803D] transition-colors duration-200 shadow-md"
+//                 className="px-6 py-2.5 bg-[#E8431A] text-white rounded-full font-semibold text-sm hover:bg-[#D03B15] transition-colors duration-200 shadow-md"
 //               >
 //                 Go Back
 //               </button>
@@ -276,12 +276,12 @@
 //                       )}
 //                     </div>
 //                     {imageFile && (
-//                       <span className="absolute top-3 left-4 bg-[#16A34A] text-white text-[11px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">
+//                       <span className="absolute top-3 left-4 bg-[#E8431A] text-white text-[11px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">
 //                         New Image
 //                       </span>
 //                     )}
 //                     <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between gap-2">
-//                       <span className="flex items-center gap-1.5 bg-white/95 backdrop-blur-sm text-[#16A34A] px-3 py-1.5 rounded-full text-xs font-bold shadow">
+//                       <span className="flex items-center gap-1.5 bg-white/95 backdrop-blur-sm text-[#E8431A] px-3 py-1.5 rounded-full text-xs font-bold shadow">
 //                         <Tag size={12} />
 //                         {selectedBlog?.categoryId?.name || "Uncategorized"}
 //                       </span>
@@ -297,9 +297,9 @@
 //                   <label className="flex flex-col items-center justify-center w-full h-full cursor-pointer hover:bg-gray-50 transition-colors group/upload">
 //                     <ImagePlus
 //                       size={32}
-//                       className="text-gray-300 group-hover/upload:text-[#16A34A] mb-2 transition-colors"
+//                       className="text-gray-300 group-hover/upload:text-[#E8431A] mb-2 transition-colors"
 //                     />
-//                     <p className="text-sm text-gray-400 font-medium group-hover/upload:text-[#16A34A] transition-colors">
+//                     <p className="text-sm text-gray-400 font-medium group-hover/upload:text-[#E8431A] transition-colors">
 //                       Click to upload cover image
 //                     </p>
 //                     <p className="text-xs text-gray-300 mt-1">
@@ -320,7 +320,7 @@
 //                 {/* Meta Row */}
 //                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pb-5 border-b border-gray-100">
 //                   <div className="flex items-center gap-2">
-//                     <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-[#16A34A] flex-shrink-0">
+//                     <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-[#E8431A] flex-shrink-0">
 //                       <User size={14} />
 //                     </div>
 //                     <div className="flex flex-col">
@@ -333,7 +333,7 @@
 //                         onChange={(e) =>
 //                           setFormData({ ...formData, author: e.target.value })
 //                         }
-//                         className="text-sm font-bold text-gray-700 bg-transparent border-0 border-b border-transparent focus:border-[#16A34A] outline-none transition-colors w-32"
+//                         className="text-sm font-bold text-gray-700 bg-transparent border-0 border-b border-transparent focus:border-[#E8431A] outline-none transition-colors w-32"
 //                         placeholder="Author name..."
 //                       />
 //                     </div>
@@ -351,18 +351,18 @@
 //                     type="text"
 //                     value={formData.title}
 //                     placeholder="Enter blog title..."
-//                     className="w-full text-xl sm:text-2xl font-extrabold text-gray-900 leading-snug tracking-tight placeholder-gray-300 border-0 border-b-2 border-transparent focus:border-[#16A34A] outline-none bg-transparent pb-1 transition-colors duration-200"
+//                     className="w-full text-xl sm:text-2xl font-extrabold text-gray-900 leading-snug tracking-tight placeholder-gray-300 border-0 border-b-2 border-transparent focus:border-[#E8431A] outline-none bg-transparent pb-1 transition-colors duration-200"
 //                     onChange={(e) =>
 //                       setFormData({ ...formData, title: e.target.value })
 //                     }
 //                   />
 //                 </div>
 
-//                 <div className="w-10 h-[3px] bg-gradient-to-r from-[#16A34A] to-green-500 rounded-full" />
+//                 <div className="w-10 h-[3px] bg-gradient-to-r from-[#E8431A] to-green-500 rounded-full" />
 
 //                 {/* Description — TipTap Editor */}
 //                 <div>
-//                   <div className="border border-gray-200 rounded-xl overflow-hidden focus-within:border-[#16A34A] transition-all">
+//                   <div className="border border-gray-200 rounded-xl overflow-hidden focus-within:border-[#E8431A] transition-all">
 //                     {/* Toolbar */}
 //                     {editor && (
 //                       <div className="flex flex-wrap items-center gap-0.5 px-2 py-1.5 border-b border-gray-200 bg-gray-50">
@@ -528,7 +528,7 @@
 //                   <button
 //                     type="submit"
 //                     disabled={updateLoading}
-//                     className="flex cursor-pointer items-center gap-2 px-6 h-9 bg-[#16A34A] text-white rounded-lg text-sm font-bold hover:bg-[#15803D] transition-all disabled:opacity-60 disabled:cursor-not-allowed shadow-sm"
+//                     className="flex cursor-pointer items-center gap-2 px-6 h-9 bg-[#E8431A] text-white rounded-lg text-sm font-bold hover:bg-[#D03B15] transition-all disabled:opacity-60 disabled:cursor-not-allowed shadow-sm"
 //                   >
 //                     {updateLoading ? (
 //                       <>
@@ -628,7 +628,7 @@ const ToolbarBtn = ({ onClick, active, title, children }) => (
       onClick();
     }}
     className={`p-1.5 rounded cursor-pointer transition-colors ${
-      active ? "bg-[#16A34A] text-white" : "text-gray-600 hover:bg-gray-100"
+      active ? "bg-[#E8431A] text-white" : "text-gray-600 hover:bg-gray-100"
     }`}
   >
     {children}
@@ -682,6 +682,7 @@ const EditBlog = () => {
 
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
+  const [imgError, setImgError] = useState(false);
 
   const editor = useEditor({
     extensions: [
@@ -739,6 +740,14 @@ const EditBlog = () => {
     if (updateError) toast.error(updateError, { toastId: "edit-blog-toast" });
   }, [updateError]);
 
+  useEffect(() => {
+    return () => {
+      if (imagePreview && imagePreview.startsWith("blob:")) {
+        URL.revokeObjectURL(imagePreview);
+      }
+    };
+  }, [imagePreview]);
+
   const handleImageChange = (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -750,6 +759,7 @@ const EditBlog = () => {
       toast.error("Image size must be less than 5MB.", { toastId: "edit-blog-img-size-error" });
       return;
     }
+    setImgError(false);
     setImageFile(file);
     setImagePreview(URL.createObjectURL(file));
   };
@@ -819,7 +829,7 @@ const EditBlog = () => {
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#16A34A] hover:border-green-200 transition-all shadow-sm flex-shrink-0"
+            className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#E8431A] hover:border-orange-300 transition-all shadow-sm flex-shrink-0"
           >
             <ArrowLeft size={17} />
           </button>
@@ -844,7 +854,7 @@ const EditBlog = () => {
               </p>
               <button
                 onClick={() => navigate(-1)}
-                className="px-6 py-2.5 bg-[#16A34A] text-white rounded-full font-semibold text-sm hover:bg-[#15803D] transition-colors duration-200 shadow-md"
+                className="px-6 py-2.5 bg-[#E8431A] text-white rounded-full font-semibold text-sm hover:bg-[#D03B15] transition-colors duration-200 shadow-md"
               >
                 Go Back
               </button>
@@ -855,16 +865,13 @@ const EditBlog = () => {
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
               {/* Hero Image */}
               <div className="relative w-full h-[300px] overflow-hidden bg-gray-100 group">
-                {imagePreview ? (
+                {imagePreview && !imgError ? (
                   <>
                     <img
                       src={imagePreview}
                       alt="Blog cover"
                       className="w-full h-full object-cover object-center block"
-                      onError={(e) => {
-                        e.target.src =
-                          "https://placehold.co/800x300/e2e8f0/94a3b8?text=No+Image";
-                      }}
+                      onError={() => setImgError(true)}
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent pointer-events-none" />
                     <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center gap-3">
@@ -890,12 +897,12 @@ const EditBlog = () => {
                       )}
                     </div>
                     {imageFile && (
-                      <span className="absolute top-3 left-4 bg-[#16A34A] text-white text-[11px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">
+                      <span className="absolute top-3 left-4 bg-[#E8431A] text-white text-[11px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">
                         New Image
                       </span>
                     )}
                     <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between gap-2">
-                      <span className="flex items-center gap-1.5 bg-white/95 backdrop-blur-sm text-[#16A34A] px-3 py-1.5 rounded-full text-xs font-bold shadow">
+                      <span className="flex items-center gap-1.5 bg-white/95 backdrop-blur-sm text-[#E8431A] px-3 py-1.5 rounded-full text-xs font-bold shadow">
                         <Tag size={12} />
                         {selectedBlog?.categoryId?.name || "Uncategorized"}
                       </span>
@@ -911,9 +918,9 @@ const EditBlog = () => {
                   <label className="flex flex-col items-center justify-center w-full h-full cursor-pointer hover:bg-gray-50 transition-colors group/upload">
                     <ImagePlus
                       size={32}
-                      className="text-gray-300 group-hover/upload:text-[#16A34A] mb-2 transition-colors"
+                      className="text-gray-300 group-hover/upload:text-[#E8431A] mb-2 transition-colors"
                     />
-                    <p className="text-sm text-gray-400 font-medium group-hover/upload:text-[#16A34A] transition-colors">
+                    <p className="text-sm text-gray-400 font-medium group-hover/upload:text-[#E8431A] transition-colors">
                       Click to upload cover image
                     </p>
                     <p className="text-xs text-gray-300 mt-1">
@@ -934,7 +941,7 @@ const EditBlog = () => {
                 {/* Meta Row */}
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pb-5 border-b border-gray-100">
                   <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-[#16A34A] flex-shrink-0">
+                    <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-[#E8431A] flex-shrink-0">
                       <User size={14} />
                     </div>
                     <div className="flex flex-col">
@@ -954,7 +961,7 @@ const EditBlog = () => {
                         className={`text-sm font-bold text-gray-700 bg-transparent border-0 border-b outline-none transition-colors w-32 ${
                           authorError
                             ? "border-red-500 focus:border-red-500"
-                            : "border-transparent focus:border-[#16A34A]"
+                            : "border-transparent focus:border-[#E8431A]"
                         }`}
                         placeholder="Author name..."
                       />
@@ -982,7 +989,7 @@ const EditBlog = () => {
                     className={`w-full text-xl sm:text-2xl font-extrabold text-gray-900 leading-snug tracking-tight placeholder-gray-300 border-0 border-b-2 outline-none bg-transparent pb-1 transition-colors duration-200 ${
                       titleError
                         ? "border-red-500 focus:border-red-500"
-                        : "border-transparent focus:border-[#16A34A]"
+                        : "border-transparent focus:border-[#E8431A]"
                     }`}
                     onChange={(e) => {
                       const val = e.target.value;
@@ -996,11 +1003,11 @@ const EditBlog = () => {
                   )}
                 </div>
 
-                <div className="w-10 h-[3px] bg-gradient-to-r from-[#16A34A] to-green-500 rounded-full" />
+                <div className="w-10 h-[3px] bg-gradient-to-r from-[#E8431A] to-green-500 rounded-full" />
 
                 {/* Description — TipTap Editor */}
                 <div>
-                  <div className="border border-gray-200 rounded-xl overflow-hidden focus-within:border-[#16A34A] transition-all">
+                  <div className="border border-gray-200 rounded-xl overflow-hidden focus-within:border-[#E8431A] transition-all">
                     {/* Toolbar */}
                     {editor && (
                       <div className="flex flex-wrap items-center gap-0.5 px-2 py-1.5 border-b border-gray-200 bg-gray-50">
@@ -1136,7 +1143,7 @@ const EditBlog = () => {
                   <button
                     type="submit"
                     disabled={updateLoading}
-                    className="flex cursor-pointer items-center gap-2 px-6 h-9 bg-[#16A34A] text-white rounded-lg text-sm font-bold hover:bg-[#15803D] transition-all disabled:opacity-60 disabled:cursor-not-allowed shadow-sm"
+                    className="flex cursor-pointer items-center gap-2 px-6 h-9 bg-[#E8431A] text-white rounded-lg text-sm font-bold hover:bg-[#D03B15] transition-all disabled:opacity-60 disabled:cursor-not-allowed shadow-sm"
                   >
                     {updateLoading ? (
                       <>

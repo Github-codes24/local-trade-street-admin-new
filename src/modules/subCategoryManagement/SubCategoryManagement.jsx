@@ -8,8 +8,8 @@ import {
   FolderPlus,
   Check,
   X,
+  Maximize2,
 } from "lucide-react";
-import axios from "axios";
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -25,7 +25,13 @@ import { resetCreateState } from "../../redux/slice/subcategory/addSubCategory";
 import { resetUpdateState } from "../../redux/slice/subcategory/updateSubCategory";
 import LoaderSpinner from "../../components/common/LoaderSpinner";
 import ConfirmModal from "../../components/common/ConfirmModal";
+import ImagePreviewModal from "../../components/common/ImagePreviewModal";
 import { toast } from "react-toastify";
+import {
+  getCategoryRequests,
+  updateCategoryRequestStatus,
+  resolveMediaUrl,
+} from "../../services/categoryService";
 
 const PAGE_SIZE = 10;
 
@@ -65,15 +71,15 @@ const getPaginationRange = (currentPage, totalPages) => {
   return rangeWithDots;
 };
 
-const SubCategoryImageCell = ({ row }) => {
+const SubCategoryImageCell = ({ row, onPreview }) => {
   const [imageError, setImageError] = useState(false);
-  const image = row.original.image;
+  const resolved = resolveMediaUrl(row.original.image);
   const name = row.original.subCategoryName || "S";
 
-  if (!image || imageError) {
+  if (!resolved || imageError) {
     return (
       <div className="flex justify-center">
-        <div className="w-12 h-12 rounded-md bg-emerald-50 border border-emerald-100 flex items-center justify-center text-[#16A34A] font-bold text-sm uppercase shadow-sm">
+        <div className="w-12 h-12 rounded-md bg-emerald-50 border border-emerald-100 flex items-center justify-center text-[#E8431A] font-bold text-sm uppercase shadow-sm">
           {name.slice(0, 2).toUpperCase()}
         </div>
       </div>
@@ -82,12 +88,23 @@ const SubCategoryImageCell = ({ row }) => {
 
   return (
     <div className="flex justify-center">
-      <img
-        src={image}
-        alt={name}
-        onError={() => setImageError(true)}
-        className="w-12 h-12 object-cover rounded-md shadow-sm"
-      />
+      <button
+        type="button"
+        onClick={() => onPreview?.(resolved, name)}
+        className="relative group cursor-pointer"
+        title="Click to preview full image"
+        aria-label={`Preview ${name} image`}
+      >
+        <img
+          src={resolved}
+          alt={name}
+          onError={() => setImageError(true)}
+          className="w-12 h-12 object-cover rounded-md shadow-sm group-hover:scale-105 transition-transform"
+        />
+        <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-white border border-gray-200 shadow-sm flex items-center justify-center text-gray-600 group-hover:text-[#E8431A] group-hover:border-[#E8431A] transition-colors">
+          <Maximize2 size={10} />
+        </span>
+      </button>
     </div>
   );
 };
@@ -96,7 +113,7 @@ const SubCategoryManagement = () => {
   const dispatch = useDispatch();
   const activeTogglePromiseRef = useRef(null);
   const activeDeletePromiseRef = useRef(null);
-  const { subCategories = [], loading = false } = useSelector(
+  const { subCategories = [], loading = false, error = null } = useSelector(
     (state) => state.getSubCategory,
   ) || {};
   const { categories = [] } = useSelector((state) => state.getAllCategories) || {};
@@ -107,34 +124,35 @@ const SubCategoryManagement = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [localData, setLocalData] = useState([]);
   const [deleteRow, setDeleteRow] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+  const [previewImage, setPreviewImage] = useState({
+    isOpen: false,
+    url: null,
+    title: "",
+  });
   const [requestsModalOpen, setRequestsModalOpen] = useState(false);
   const [categoryRequests, setCategoryRequests] = useState([]);
   const [requestsLoading, setRequestsLoading] = useState(false);
-
-  const RAW_BASE = useMemo(() => {
-    return (
-      import.meta.env.VITE_API_BASE_URL ||
-      "https://e-talash-backend.onrender.com/api"
-    ).replace(/\/admin\/?$/, "");
-  }, []);
+  const [requestsError, setRequestsError] = useState("");
 
   const fetchCategoryRequests = useCallback(async () => {
     try {
       setRequestsLoading(true);
-      const token = localStorage.getItem("token");
-      const res = await axios.get(
-        `${RAW_BASE}/admin/category-request?status=pending&limit=50`,
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      if (res.data?.success && Array.isArray(res.data?.data)) {
-        setCategoryRequests(res.data.data);
+      setRequestsError("");
+      const res = await getCategoryRequests({ status: "pending", limit: 50 });
+      if (res?.success && Array.isArray(res?.data)) {
+        setCategoryRequests(res.data);
+      } else if (Array.isArray(res?.data)) {
+        setCategoryRequests(res.data);
       }
     } catch (e) {
-      console.error("Failed to load subcategory requests", e);
+      setRequestsError(
+        e.response?.data?.message || e.message || "Failed to load subcategory requests",
+      );
     } finally {
       setRequestsLoading(false);
     }
-  }, [RAW_BASE]);
+  }, []);
 
   useEffect(() => {
     fetchCategoryRequests();
@@ -142,18 +160,13 @@ const SubCategoryManagement = () => {
 
   const handleUpdateStatus = async (id, status) => {
     try {
-      const token = localStorage.getItem("token");
-      const res = await axios.patch(
-        `${RAW_BASE}/admin/category-request/${id}/status`,
-        { status },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      if (res.data?.success) {
+      const res = await updateCategoryRequestStatus(id, status);
+      if (res?.success !== false) {
         toast.success(`Request marked as ${status}`);
         fetchCategoryRequests();
       }
     } catch (e) {
-      toast.error(e.response?.data?.message || "Failed to update request status");
+      toast.error(e.response?.data?.message || e.message || "Failed to update request status");
     }
   };
 
@@ -320,7 +333,14 @@ const SubCategoryManagement = () => {
       {
         accessorKey: "image",
         header: "Image",
-        cell: ({ row }) => <SubCategoryImageCell row={row} />,
+        cell: ({ row }) => (
+          <SubCategoryImageCell
+            row={row}
+            onPreview={(url, title) =>
+              setPreviewImage({ isOpen: true, url, title })
+            }
+          />
+        ),
       },
       {
         header: "Status",
@@ -365,7 +385,7 @@ const SubCategoryManagement = () => {
             >
               <Trash2
                 size={20}
-                className="text-[#16A34A]"
+                className="text-[#E8431A]"
               />
             </button>
           </div>
@@ -409,7 +429,7 @@ const SubCategoryManagement = () => {
               placeholder="Search Subcategory or Category Name"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full border border-gray-300 bg-[#F8F9FA] text-[15px] rounded-lg pl-10 pr-4 py-2.5 outline-none focus:ring-1 focus:ring-green-600 transition-colors"
+              className="w-full border border-gray-300 bg-[#F8F9FA] text-[15px] rounded-lg pl-10 pr-4 py-2.5 outline-none focus:ring-1 focus:ring-orange-200 transition-colors"
             />
           </div>
 
@@ -417,7 +437,7 @@ const SubCategoryManagement = () => {
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="border border-gray-300 bg-[#F8F9FA] text-[15px] rounded-lg px-4 py-2.5 outline-none transition-colors w-48 text-gray-700 cursor-pointer focus:ring-1 focus:ring-green-600"
+              className="border border-gray-300 bg-[#F8F9FA] text-[15px] rounded-lg px-4 py-2.5 outline-none transition-colors w-48 text-gray-700 cursor-pointer focus:ring-1 focus:ring-orange-200"
             >
               <option value="">All Categories</option>
               {categories
@@ -444,7 +464,7 @@ const SubCategoryManagement = () => {
 
             <Link
               to="/add-sub-category"
-              className="inline-flex items-center gap-2 bg-[#16A34A] hover:bg-green-600 text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition-all shadow-sm whitespace-nowrap"
+              className="inline-flex items-center gap-2 bg-[#E8431A] hover:bg-[#D03B15] text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition-all shadow-sm whitespace-nowrap"
             >
               <Plus size={20} /> Add Sub Category
             </Link>
@@ -483,7 +503,20 @@ const SubCategoryManagement = () => {
                     <LoaderSpinner />
                   </td>
                 </tr>
-              ) : localData.length > 0 ? (
+              ) : error && localData.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="py-16 text-center">
+                    <p className="text-sm font-semibold text-red-600">{error}</p>
+                    <button
+                      type="button"
+                      onClick={fetchData}
+                      className="mt-3 px-4 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer"
+                    >
+                      Retry
+                    </button>
+                  </td>
+                </tr>
+              ) : paginatedData.length > 0 ? (
                 table.getRowModel().rows.map((row) => (
                   <tr
                     key={row.id}
@@ -518,7 +551,7 @@ const SubCategoryManagement = () => {
         </div>
 
         <div className="flex flex-wrap justify-between items-center mt-6 gap-3 text-[15px]">
-          <span className="text-[#D97743] font-semibold">
+          <span className="text-slate-600 font-medium">
             Showing {showingFrom} to {showingTo} of {totalItems} Entries
           </span>
 
@@ -526,7 +559,7 @@ const SubCategoryManagement = () => {
             <button
               onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
               disabled={!hasPrevPage || loading}
-              className="w-9 h-9 flex items-center justify-center rounded-full border border-[#1E2A5A] text-[#1E2A5A] hover:bg-[#1E2A5A] hover:text-white disabled:opacity-40 transition-colors"
+              className="w-9 h-9 flex items-center justify-center rounded-full border border-[#D3D3D3] text-[#353535] hover:border-[#E8431A] hover:bg-orange-50 hover:text-[#E23E08] disabled:opacity-40 transition-colors"
             >
               <ChevronLeft size={18} />
             </button>
@@ -545,8 +578,8 @@ const SubCategoryManagement = () => {
                   onClick={() => setCurrentPage(page)}
                   className={`w-9 h-9 flex items-center justify-center rounded-full transition-colors text-sm font-medium ${
                     currentPage === page
-                      ? "bg-[#1E2A5A] text-white"
-                      : "border border-[#1E2A5A] text-[#1E2A5A] hover:bg-[#1E2A5A] hover:text-white"
+                      ? "bg-[#E8431A] text-white"
+                      : "border border-[#D3D3D3] text-[#353535] hover:border-[#E8431A] hover:bg-orange-50 hover:text-[#E23E08]"
                   }`}
                 >
                   {page}
@@ -557,7 +590,7 @@ const SubCategoryManagement = () => {
             <button
               onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
               disabled={!hasNextPage || loading}
-              className="w-9 h-9 flex items-center justify-center rounded-full border border-[#1E2A5A] text-[#1E2A5A] hover:bg-[#1E2A5A] hover:text-white disabled:opacity-40 transition-colors"
+              className="w-9 h-9 flex items-center justify-center rounded-full border border-[#D3D3D3] text-[#353535] hover:border-[#E8431A] hover:bg-orange-50 hover:text-[#E23E08] disabled:opacity-40 transition-colors"
             >
               <ChevronRight size={18} />
             </button>
@@ -593,6 +626,17 @@ const SubCategoryManagement = () => {
                 {requestsLoading ? (
                   <div className="py-16 flex justify-center">
                     <LoaderSpinner />
+                  </div>
+                ) : requestsError ? (
+                  <div className="py-16 text-center space-y-3">
+                    <p className="text-sm text-red-600 font-medium">{requestsError}</p>
+                    <button
+                      type="button"
+                      onClick={fetchCategoryRequests}
+                      className="px-4 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer"
+                    >
+                      Retry
+                    </button>
                   </div>
                 ) : categoryRequests.length === 0 ? (
                   <div className="py-16 text-center text-gray-500 text-sm">
@@ -638,14 +682,14 @@ const SubCategoryManagement = () => {
                           {req.requestedCategoryName && (
                             <p className="text-sm text-gray-700">
                               <span className="font-semibold text-gray-900">Category: </span>
-                              <span className="font-bold text-[#16A34A]">{req.requestedCategoryName}</span>
+                              <span className="font-bold text-[#E8431A]">{req.requestedCategoryName}</span>
                             </p>
                           )}
 
                           {!req.requestedCategoryName && req.parentCategoryName && (
                             <p className="text-sm text-gray-700">
                               <span className="font-semibold text-gray-900">Parent Category: </span>
-                              <span className="font-bold text-[#16A34A]">{req.parentCategoryName}</span>
+                              <span className="font-bold text-[#E8431A]">{req.parentCategoryName}</span>
                             </p>
                           )}
 
@@ -689,7 +733,7 @@ const SubCategoryManagement = () => {
                               to={`/category/add-category?name=${encodeURIComponent(req.requestedCategoryName)}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-[#16A34A] hover:bg-green-700 text-white rounded-lg transition-colors shadow-xs"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-[#E8431A] hover:bg-[#D03B15] text-white rounded-lg transition-colors shadow-xs"
                               title="Add category in new tab"
                             >
                               <Plus size={14} /> Add Cat
@@ -742,26 +786,36 @@ const SubCategoryManagement = () => {
           }
           confirmText="Delete"
           cancelText="Cancel"
-          onCancel={() => setDeleteRow(null)}
+          loading={deleting}
+          onCancel={() => {
+            if (!deleting) setDeleteRow(null);
+          }}
           onConfirm={async () => {
-            if (!deleteRow?.id) return;
+            if (!deleteRow?.id || deleting) return;
+            setDeleting(true);
             try {
               activeDeletePromiseRef.current = dispatch(deleteSubCategory(deleteRow.id));
-              const res = await activeDeletePromiseRef.current.unwrap();
+              await activeDeletePromiseRef.current.unwrap();
               toast.success(`"${deleteRow.subCategoryName}" deleted successfully!`);
-              if (res && !res.isFallback) {
-                fetchData();
-              }
+              fetchData();
             } catch (err) {
               if (err !== "canceled" && err?.name !== "AbortError" && err?.message !== "Aborted") {
                 toast.error(err || "Failed to delete sub-category");
               }
             } finally {
+              setDeleting(false);
               setDeleteRow(null);
             }
           }}
         />
       </div>
+
+      <ImagePreviewModal
+        isOpen={previewImage.isOpen}
+        onClose={() => setPreviewImage({ isOpen: false, url: null, title: "" })}
+        imageUrl={previewImage.url}
+        title={previewImage.title || "Sub-Category Image"}
+      />
     </div>
   );
 };

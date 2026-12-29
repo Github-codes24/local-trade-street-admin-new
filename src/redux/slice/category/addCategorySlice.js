@@ -1,37 +1,22 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
 import { toast } from "react-toastify";
-
-const BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL ||
-  "https://e-talash-backend.onrender.com/api"
-).replace(/\/admin\/?$/, "");
+import { createCategory as createCategoryRequest } from "../../../services/categoryService";
 
 export const createCategory = createAsyncThunk(
   "category/createCategory",
   async (formData, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const headers = {
-        "Content-Type": "multipart/form-data",
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      };
-
-      const response = await axios.post(
-        `${BASE_URL}/admin/category/createCategory`,
-        formData,
-        { headers }
-      );
-      return response.data;
+      return await createCategoryRequest(formData);
     } catch (error) {
       const message =
         error.response?.data?.message ||
         error.response?.data?.error ||
+        error.message ||
         "Failed to create category. Please try again.";
       toast.error(message);
       return rejectWithValue(message);
     }
-  }
+  },
 );
 
 const addCategorySlice = createSlice({
@@ -58,8 +43,10 @@ const addCategorySlice = createSlice({
       .addCase(createCategory.fulfilled, (state, action) => {
         state.loading = false;
         state.success = true;
-        state.categoryData = action.payload.data;
-        toast.success(action.payload.message || "Category added successfully!");
+        state.categoryData = action.payload?.data || null;
+        toast.success(
+          action.payload?.message || "Category added successfully!",
+        );
       })
       .addCase(createCategory.rejected, (state, action) => {
         state.loading = false;

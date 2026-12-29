@@ -41,28 +41,14 @@ import { getProtectedRoutesList } from "./ProtectedRoutes";
 import TokenExpiredModal from "../modules/auth/Tokenexpiredmodal";
 import { setTokenExpired } from "../redux/slice/auth/loginSlice";
 import MainLayout from "../components/layout/MainLayout";
-
-// ✅ Frontend pe JWT decode karke expiry check
-const isTokenExpired = (token) => {
-  try {
-    if (!token || typeof token !== "string") return false;
-    const parts = token.split(".");
-    if (parts.length !== 3) return false;
-    const payload = JSON.parse(atob(parts[1]));
-    if (!payload || typeof payload.exp !== "number") return false;
-    const currentTime = Math.floor(Date.now() / 1000);
-    return payload.exp < currentTime;
-  } catch {
-    return false;
-  }
-};
+import { getTokenExpiry, isTokenExpired } from "../utils/token";
 
 const PublicRouteWrapper = () => {
   const { token, tokenExpired } = useSelector((state) => state.auth);
   const localToken = localStorage.getItem("token");
   const activeToken = token || localToken;
 
-  if (activeToken && !tokenExpired) {
+  if (activeToken && !tokenExpired && !isTokenExpired(activeToken)) {
     return <Navigate to="/" replace />;
   }
 
@@ -70,11 +56,11 @@ const PublicRouteWrapper = () => {
 };
 
 const ProtectedLayout = () => {
-  const { token } = useSelector((state) => state.auth);
+  const { token, isAuthenticated, tokenExpired } = useSelector((state) => state.auth);
   const localToken = localStorage.getItem("token");
-  const isAuthenticated = token || localToken;
+  const activeToken = token || localToken;
 
-  if (!isAuthenticated) {
+  if (!isAuthenticated || !activeToken || tokenExpired || isTokenExpired(activeToken)) {
     return <Navigate to="/login" replace />;
   }
 
@@ -84,17 +70,42 @@ const ProtectedLayout = () => {
 const AppRoutes = () => {
   const dispatch = useDispatch();
   const location = useLocation();
+  const token = useSelector((state) => state.auth.token);
 
   useEffect(() => {
-    const localToken = localStorage.getItem("token");
+    const handleSessionExpired = () => dispatch(setTokenExpired(true));
+    window.addEventListener("admin:session-expired", handleSessionExpired);
+    return () => window.removeEventListener("admin:session-expired", handleSessionExpired);
+  }, [dispatch]);
 
-    if (!localToken) return;
+  useEffect(() => {
+    const activeToken = token || localStorage.getItem("token");
+    if (!activeToken) return undefined;
 
-    if (isTokenExpired(localToken)) {
-      // ✅ Token expire — modal dikhao
+    const expiresAt = getTokenExpiry(activeToken);
+    if (expiresAt === null) return undefined;
+
+    let timeoutId;
+    const checkExpiry = () => {
+      const remainingMs = expiresAt * 1000 - Date.now();
+      if (remainingMs <= 0) {
+        dispatch(setTokenExpired(true));
+        return;
+      }
+      timeoutId = window.setTimeout(
+        checkExpiry,
+        Math.min(remainingMs, 2_147_000_000)
+      );
+    };
+
+    if (isTokenExpired(activeToken)) {
       dispatch(setTokenExpired(true));
+    } else {
+      checkExpiry();
     }
-  }, [location.pathname]); // ✅ Har route change pe check
+
+    return () => window.clearTimeout(timeoutId);
+  }, [dispatch, location.pathname, token]);
 
   return (
     <>

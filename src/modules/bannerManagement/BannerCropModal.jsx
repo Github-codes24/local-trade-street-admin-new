@@ -117,7 +117,7 @@ export default function BannerCropModal({
       <div className="bg-white rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl">
         <div className="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Crop size={18} className="text-[#0e9a64]" />
+            <Crop size={18} className="text-[#E8431A]" />
             <div>
               <h3 className="text-sm font-bold text-gray-900">Crop Banner Image</h3>
               <p className="text-[11px] text-gray-500">
@@ -193,7 +193,7 @@ export default function BannerCropModal({
           <button
             type="button"
             onClick={handleCrop}
-            className="px-4 py-2 rounded-xl bg-[#0e9a64] hover:bg-[#0b8555] text-white text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5"
+            className="px-4 py-2 rounded-xl bg-[#E8431A] hover:bg-[#0b8555] text-white text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5"
           >
             <Check size={14} />
             <span>Done</span>

@@ -39,7 +39,7 @@ const ViewKeyword = () => {
         <button
           type="button"
           onClick={() => navigate(-1)}
-          className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#16A34A] hover:border-green-200 transition-all shadow-sm flex-shrink-0"
+          className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#E8431A] hover:border-orange-300 transition-all shadow-sm flex-shrink-0"
         >
           <ArrowLeft size={17} />
         </button>
@@ -55,14 +55,26 @@ const ViewKeyword = () => {
         </div>
       ) : error ? (
         <div className="flex items-center justify-center min-h-[60vh]">
-          <div className="text-center">
-            <p className="text-red-400 text-sm mb-3">{error}</p>
-            <button
-              onClick={() => navigate("/keyword")}
-              className="text-[#16A34A] hover:underline font-medium text-sm"
-            >
-              Go Back
-            </button>
+          <div className="text-center space-y-3">
+            <p className="text-red-600 text-sm font-medium">{error}</p>
+            <div className="flex items-center justify-center gap-3">
+              {id && (
+                <button
+                  type="button"
+                  onClick={() => dispatch(fetchKeywordById(id))}
+                  className="px-4 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer"
+                >
+                  Retry
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => navigate("/keyword")}
+                className="text-[#E8431A] hover:underline font-medium text-sm cursor-pointer"
+              >
+                Go Back
+              </button>
+            </div>
           </div>
         </div>
       ) : !keyword ? (
@@ -70,7 +82,7 @@ const ViewKeyword = () => {
           No keyword data found.{" "}
           <button
             onClick={() => navigate("/keyword")}
-            className="text-[#16A34A] hover:underline font-medium"
+            className="text-[#E8431A] hover:underline font-medium"
           >
             Go Back
           </button>
@@ -95,7 +107,7 @@ const ViewKeyword = () => {
             <p className="text-gray-900 font-semibold text-[15px]">
               Keyword Overview
             </p>
-            <span className="text-xs font-semibold bg-[#16A34A] text-white px-3 py-1 rounded-full">
+            <span className="text-xs font-semibold bg-[#E8431A] text-white px-3 py-1 rounded-full">
               Total : {keywords.length}
             </span>
           </div>
@@ -106,7 +118,7 @@ const ViewKeyword = () => {
                 {keywords.map((kw, i) => (
                   <span
                     key={i}
-                    className="inline-block bg-green-50 border border-green-200 text-emerald-700 text-sm font-medium px-4 py-2 rounded-full hover:bg-green-100 transition-colors"
+                    className="inline-block bg-orange-50 border border-orange-200 text-[#E23E08] text-sm font-medium px-4 py-2 rounded-full hover:bg-orange-100 transition-colors"
                   >
                     {kw}
                   </span>

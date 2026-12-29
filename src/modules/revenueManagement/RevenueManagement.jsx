@@ -29,6 +29,8 @@ const RevenueManagement = () => {
   const [globalFilter, setGlobalFilter] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedStatus, setSelectedStatus] = useState("");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
   const [downloadingId, setDownloadingId] = useState(null);
   const pageSize = 10;
 
@@ -58,19 +60,37 @@ const RevenueManagement = () => {
   const {
     items: apiData,
     loading,
+    error,
+    statsError,
     stats,
     pagination: backendPagination,
   } = useSelector((state) => state.revenue);
 
-  // ✅ Dono API call karna zaroori hai
+  const reloadRevenue = () => {
+    dispatch(fetchDashboardStats());
+    dispatch(
+      fetchRevenue({
+        page: currentPage,
+        limit: pageSize,
+        paymentStatus: selectedStatus,
+        startDate,
+        endDate,
+      }),
+    );
+  };
+
   useEffect(() => {
     dispatch(fetchDashboardStats());
-    dispatch(fetchRevenue({
-      page: currentPage,
-      limit: pageSize,
-      paymentStatus: selectedStatus
-    }));
-  }, [dispatch, currentPage, selectedStatus]);
+    dispatch(
+      fetchRevenue({
+        page: currentPage,
+        limit: pageSize,
+        paymentStatus: selectedStatus,
+        startDate,
+        endDate,
+      }),
+    );
+  }, [dispatch, currentPage, selectedStatus, startDate, endDate]);
 
   const data = useMemo(() => {
     return (apiData || []).map((item, index) => {
@@ -119,6 +139,8 @@ const RevenueManagement = () => {
       return {
         srNo: (currentPage - 1) * pageSize + index + 1,
         id: item.id || item._id,
+        vendorId: item.vendor?._id || item.vendor?.id || (typeof item.vendorId === "string" ? item.vendorId : item.vendorId?._id) || "",
+        planId: item.plan?._id || item.plan?.id || (typeof item.planId === "string" ? item.planId : item.planId?._id) || "",
         transactionId: transId,
         utr,
         clientName,
@@ -179,20 +201,42 @@ const RevenueManagement = () => {
       {
         header: "Client Name",
         accessorKey: "clientName",
-        cell: ({ getValue }) => (
-          <span className="font-semibold text-gray-900 whitespace-nowrap">
-            {getValue()}
-          </span>
-        ),
+        cell: ({ row, getValue }) =>
+          row.original.vendorId ? (
+            <button
+              type="button"
+              onClick={() => navigate(`/vendor/${row.original.vendorId}`)}
+              className="font-semibold text-[#E8431A] hover:underline whitespace-nowrap cursor-pointer"
+              title="Open Provider Details"
+            >
+              {getValue()}
+            </button>
+          ) : (
+            <span className="font-semibold text-gray-900 whitespace-nowrap">
+              {getValue()}
+            </span>
+          ),
       },
       {
         header: "Plan Details",
         accessorKey: "plan",
-        cell: ({ getValue }) => (
-          <span className="font-medium text-gray-800 whitespace-nowrap">
-            {getValue()}
-          </span>
-        ),
+        cell: ({ row, getValue }) =>
+          row.original.planId ? (
+            <button
+              type="button"
+              onClick={() =>
+                navigate(`/subscription/view-subscriptions/${row.original.planId}`)
+              }
+              className="font-medium text-blue-600 hover:underline whitespace-nowrap cursor-pointer"
+              title="Open Subscription Plan Details"
+            >
+              {getValue()}
+            </button>
+          ) : (
+            <span className="font-medium text-gray-800 whitespace-nowrap">
+              {getValue()}
+            </span>
+          ),
       },
       {
         header: "Amount",
@@ -248,13 +292,13 @@ const RevenueManagement = () => {
                   type="button"
                   onClick={() => handleDownloadInvoice(row.original)}
                   disabled={downloadingId === row.original.id}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#16A34A] bg-[#ebfff5] hover:bg-[#d8f5e7] border border-[#a2e3c3] rounded-lg shadow-2xs transition-all active:scale-95 cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#E8431A] bg-[#ebfff5] hover:bg-[#d8f5e7] border border-[#a2e3c3] rounded-lg shadow-2xs transition-all active:scale-95 cursor-pointer disabled:opacity-50"
                   title="Download Tax Invoice"
                 >
                   {downloadingId === row.original.id ? (
-                    <span className="inline-block animate-spin rounded-full h-3.5 w-3.5 border-t-2 border-b-2 border-[#16A34A]" />
+                    <span className="inline-block animate-spin rounded-full h-3.5 w-3.5 border-t-2 border-b-2 border-[#E8431A]" />
                   ) : (
-                    <Download size={14} className="text-[#16A34A]" />
+                    <Download size={14} className="text-[#E8431A]" />
                   )}
                   <span>Invoice</span>
                 </button>
@@ -332,6 +376,15 @@ const RevenueManagement = () => {
     <div className="p-6 bg-white rounded-lg min-h-screen font-sans">
       <h1 className="text-2xl font-bold text-gray-900">Revenue Management</h1>
       <hr className="border border-gray-200 mt-5 mb-5" />
+
+      {statsError && (
+        <div role="alert" className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <span>{statsError}</span>
+          <button type="button" onClick={reloadRevenue} className="font-semibold underline cursor-pointer">
+            Retry
+          </button>
+        </div>
+      )}
 
       {/* Stats Cards - Corrected Mapping */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
@@ -416,36 +469,87 @@ const RevenueManagement = () => {
 
       
 
-      <div className="flex flex-col sm:flex-row justify-between items-center gap-4 mb-6">
+      <div className="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-4 mb-6">
         <input
           type="text"
+          aria-label="Search revenue records"
           placeholder="Search by client, transaction ID, or plan..."
           value={globalFilter}
           onChange={(e) => setGlobalFilter(e.target.value)}
-          className="border border-gray-300 outline-none rounded-lg px-4 py-2 w-full sm:w-80 text-sm focus:border-[#1D3557] focus:ring-1 focus:ring-[#1D3557]"
+          className="border border-gray-300 outline-none rounded-lg px-4 py-2 w-full lg:w-72 text-sm focus:border-[#E8431A] focus:ring-1 focus:ring-[#E8431A]"
         />
-        <select
-          className="border border-gray-200 rounded-lg px-4 py-2 text-sm text-gray-700 focus:outline-none bg-white cursor-pointer font-medium w-full sm:w-auto"
-          value={selectedStatus ? (selectedStatus === "paid" ? "Successful" : selectedStatus === "pending" ? "Pending" : "Failed") : "All"}
-          onChange={(e) => {
-            const val = e.target.value;
-            let statusParam = "";
-            if (val === "Successful" || val === "paid") {
-              statusParam = "paid";
-            } else if (val === "Pending" || val === "pending") {
-              statusParam = "pending";
-            } else if (val === "Failed" || val === "failed") {
-              statusParam = "failed";
-            }
-            setSelectedStatus(statusParam);
-            setCurrentPage(1);
-          }}
-        >
-          <option value="All">All Status</option>
-          <option value="Successful">Successful</option>
-          <option value="Pending">Pending</option>
-          <option value="Failed">Failed</option>
-        </select>
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-2">
+            <label htmlFor="rev-start-date" className="text-xs font-semibold text-gray-600">
+              From
+            </label>
+            <input
+              id="rev-start-date"
+              type="date"
+              value={startDate}
+              max={endDate || undefined}
+              onChange={(e) => {
+                setStartDate(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="border border-gray-200 rounded-lg px-3 py-2 text-xs text-gray-700 bg-white outline-none focus:border-[#E8431A]"
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            <label htmlFor="rev-end-date" className="text-xs font-semibold text-gray-600">
+              To
+            </label>
+            <input
+              id="rev-end-date"
+              type="date"
+              value={endDate}
+              min={startDate || undefined}
+              onChange={(e) => {
+                setEndDate(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="border border-gray-200 rounded-lg px-3 py-2 text-xs text-gray-700 bg-white outline-none focus:border-[#E8431A]"
+            />
+          </div>
+          {(startDate || endDate || selectedStatus || globalFilter) && (
+            <button
+              type="button"
+              onClick={() => {
+                setStartDate("");
+                setEndDate("");
+                setSelectedStatus("");
+                setGlobalFilter("");
+                setCurrentPage(1);
+              }}
+              className="px-3 py-2 text-xs font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg cursor-pointer"
+            >
+              Clear
+            </button>
+          )}
+          <select
+            aria-label="Filter by payment status"
+            className="border border-gray-200 rounded-lg px-4 py-2 text-sm text-gray-700 focus:outline-none bg-white cursor-pointer font-medium"
+            value={selectedStatus ? (selectedStatus === "paid" ? "Successful" : selectedStatus === "pending" ? "Pending" : "Failed") : "All"}
+            onChange={(e) => {
+              const val = e.target.value;
+              let statusParam = "";
+              if (val === "Successful" || val === "paid") {
+                statusParam = "paid";
+              } else if (val === "Pending" || val === "pending") {
+                statusParam = "pending";
+              } else if (val === "Failed" || val === "failed") {
+                statusParam = "failed";
+              }
+              setSelectedStatus(statusParam);
+              setCurrentPage(1);
+            }}
+          >
+            <option value="All">All Status</option>
+            <option value="Successful">Successful</option>
+            <option value="Pending">Pending</option>
+            <option value="Failed">Failed</option>
+          </select>
+        </div>
       </div>
 
       <div className="overflow-x-auto border border-gray-200 rounded-xl shadow-xs relative min-h-[400px] bg-white">
@@ -482,6 +586,19 @@ const RevenueManagement = () => {
               <tr>
                 <td colSpan={columns.length} className="py-24 text-center">
                   <LoaderSpinner />
+                </td>
+              </tr>
+            ) : error && apiData.length === 0 ? (
+              <tr>
+                <td colSpan={columns.length} className="px-6 py-20 text-center">
+                  <p className="text-sm font-semibold text-red-600">{error}</p>
+                  <button
+                    type="button"
+                    onClick={reloadRevenue}
+                    className="mt-3 px-4 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer"
+                  >
+                    Retry
+                  </button>
                 </td>
               </tr>
             ) : table.getRowModel().rows.length > 0 ? (
@@ -525,7 +642,7 @@ const RevenueManagement = () => {
       </div>
 
       <div className="mt-8 flex justify-between items-center">
-        <p className="text-sm text-[#E84E1B] font-medium">
+        <p className="text-sm text-slate-600 font-medium">
           Showing {totalRecords > 0 ? (currentPage - 1) * pageSize + 1 : 0} to{" "}
           {Math.min(currentPage * pageSize, totalRecords)} of {totalRecords}{" "}
           Entries
@@ -533,6 +650,8 @@ const RevenueManagement = () => {
 
         <div className="flex items-center gap-2">
           <button
+            type="button"
+            aria-label="Previous page"
             onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
             disabled={currentPage === 1}
             className="p-2 border border-gray-200 rounded-full hover:bg-gray-50 disabled:opacity-30 text-gray-400"
@@ -542,6 +661,7 @@ const RevenueManagement = () => {
           {getPageNumbers().map((page, idx) => (
             <button
               key={idx}
+              type="button"
               onClick={() => typeof page === "number" && setCurrentPage(page)}
               className={`w-10 h-10 rounded-full text-sm font-bold border ${currentPage === page ? "bg-[#1D3557] text-white" : "text-gray-500 border-gray-200 hover:bg-gray-50"}`}
             >
@@ -549,6 +669,8 @@ const RevenueManagement = () => {
             </button>
           ))}
           <button
+            type="button"
+            aria-label="Next page"
             onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
             disabled={currentPage === totalPages}
             className="p-2 border border-gray-200 rounded-full hover:bg-gray-50 disabled:opacity-30 text-gray-400"

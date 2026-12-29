@@ -60,7 +60,7 @@ const SearchableSelect = ({
         className={`w-full border rounded-lg px-4 py-2.5 text-sm flex items-center justify-between transition ${
           disabled
             ? "bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed"
-            : "bg-white border-gray-200 text-gray-800 cursor-pointer hover:border-[#16A34A]"
+            : "bg-white border-gray-200 text-gray-800 cursor-pointer hover:border-[#E8431A]"
         }`}
       >
         <span className={selectedOption ? "text-gray-900 font-medium" : "text-gray-400"}>
@@ -83,7 +83,7 @@ const SearchableSelect = ({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={searchPlaceholder}
-                className="w-full pl-8 pr-7 py-1.5 bg-white border border-gray-200 rounded-lg text-xs text-gray-800 outline-none focus:border-[#16A34A]"
+                className="w-full pl-8 pr-7 py-1.5 bg-white border border-gray-200 rounded-lg text-xs text-gray-800 outline-none focus:border-[#E8431A]"
               />
               {query && (
                 <button
@@ -107,8 +107,8 @@ const SearchableSelect = ({
                   }}
                   className={`px-4 py-2 text-xs sm:text-sm cursor-pointer transition-colors ${
                     opt._id === value
-                      ? "bg-emerald-50 text-[#16A34A] font-semibold"
-                      : "text-gray-700 hover:bg-emerald-50/50 hover:text-[#16A34A]"
+                      ? "bg-emerald-50 text-[#E8431A] font-semibold"
+                      : "text-gray-700 hover:bg-orange-50 hover:text-[#E8431A]"
                   }`}
                 >
                   {opt.name}
@@ -146,8 +146,8 @@ const AddService = () => {
     .slice()
     .sort((a, b) => (a.name || "").localeCompare(b.name || ""));
 
-  // Is page load state ko true rakha hai taaki page khulte hi loader dikhe
-  const [isInitialLoading, setIsInitialLoading] = useState(true);
+  const isInitialLoading = categoryboth?.catLoading ?? false;
+  const objectUrlsRef = useRef(new Set());
   const [imagePreview, setImagePreview] = useState(null);
   const [fullScreenModal, setFullScreenModal] = useState({
     isOpen: false,
@@ -163,16 +163,12 @@ const AddService = () => {
   const [serviceInput, setServiceInput] = useState("");
   const [servicesList, setServicesList] = useState([]); // [{ title, imageFile, imagePreview, fileName }]
 
-  // ─── Initial Page Load Loader ───────────────────────────────
   useEffect(() => {
     dispatch(fetchCategories());
-    // Artificial delay taaki smooth animation dikhe (ya yahan initial APIs call karein)
-    const timer = setTimeout(() => {
-      setIsInitialLoading(false);
-    }, 800);
-
+    const urls = objectUrlsRef.current;
     return () => {
-      clearTimeout(timer);
+      urls.forEach((url) => URL.revokeObjectURL(url));
+      urls.clear();
       dispatch(clearServiceState());
     };
   }, [dispatch]);
@@ -210,7 +206,14 @@ const AddService = () => {
   };
 
   const handleRemoveServiceTag = (idx) => {
-    setServicesList((prev) => prev.filter((_, i) => i !== idx));
+    setServicesList((prev) => {
+      const removed = prev[idx];
+      if (removed?.imagePreview && objectUrlsRef.current.has(removed.imagePreview)) {
+        URL.revokeObjectURL(removed.imagePreview);
+        objectUrlsRef.current.delete(removed.imagePreview);
+      }
+      return prev.filter((_, i) => i !== idx);
+    });
   };
 
   // ─── Success Handling ───────────────────────────────────────
@@ -225,9 +228,20 @@ const AddService = () => {
   const handleImageChange = (e) => {
     const file = e.target.files[0];
     if (file) {
+      if (!file.type.startsWith("image/")) {
+        toast.error("Please select a valid image file");
+        e.target.value = "";
+        return;
+      }
+      if (imagePreview && objectUrlsRef.current.has(imagePreview)) {
+        URL.revokeObjectURL(imagePreview);
+        objectUrlsRef.current.delete(imagePreview);
+      }
+      const nextUrl = URL.createObjectURL(file);
+      objectUrlsRef.current.add(nextUrl);
       setForm({ ...form, image: file });
       setFileName(file.name);
-      setImagePreview(URL.createObjectURL(file));
+      setImagePreview(nextUrl);
     }
   };
 
@@ -319,7 +333,7 @@ const AddService = () => {
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#16A34A] transition-all flex-shrink-0"
+            className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#E8431A] transition-all flex-shrink-0"
           >
             <ArrowLeft size={17} />
           </button>
@@ -381,7 +395,7 @@ const AddService = () => {
                     handleAddServiceTag();
                   }
                 }}
-                className="w-full h-[48px] bg-[#F7F8F9] border border-gray-300 rounded-[8px] px-4 text-sm outline-none focus:border-[#16A34A] focus:bg-white transition"
+                className="w-full h-[48px] bg-[#F7F8F9] border border-gray-300 rounded-[8px] px-4 text-sm outline-none focus:border-[#E8431A] focus:bg-white transition"
               />
             </div>
 
@@ -390,7 +404,7 @@ const AddService = () => {
               <label className="block text-sm font-semibold text-gray-700 mb-1.5">
                 Service Image <span className="text-xs font-normal text-gray-400">(Optional)</span>
               </label>
-              <div className="relative w-full h-36 bg-[#F7F8F9] border-2 border-dashed border-gray-300 hover:border-[#16A34A] rounded-xl flex items-center justify-center overflow-hidden transition">
+              <div className="relative w-full h-36 bg-[#F7F8F9] border-2 border-dashed border-gray-300 hover:border-[#E8431A] rounded-xl flex items-center justify-center overflow-hidden transition">
                 {imagePreview ? (
                   <>
                     <img
@@ -408,12 +422,12 @@ const AddService = () => {
                             title: serviceInput.trim() || "Service Image",
                           })
                         }
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/95 text-[#16A34A] border border-emerald-200 shadow-xs hover:bg-emerald-50 cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/95 text-[#E8431A] border border-emerald-200 shadow-xs hover:bg-orange-50 cursor-pointer"
                       >
                         <Maximize2 size={12} />
                         Full Screen
                       </button>
-                      <label className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#16A34A] text-white shadow-xs hover:bg-green-700 cursor-pointer">
+                      <label className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#E8431A] text-white shadow-xs hover:bg-[#D03B15] cursor-pointer">
                         Change
                         <input
                           type="file"
@@ -425,8 +439,8 @@ const AddService = () => {
                     </div>
                   </>
                 ) : (
-                  <label className="w-full h-full flex flex-col items-center justify-center gap-1.5 cursor-pointer hover:bg-emerald-50/40 transition">
-                    <UploadCloud size={26} className="text-[#16A34A]" />
+                  <label className="w-full h-full flex flex-col items-center justify-center gap-1.5 cursor-pointer hover:bg-orange-50 transition">
+                    <UploadCloud size={26} className="text-[#E8431A]" />
                     <span className="text-sm font-semibold text-gray-700">
                       Click to upload Service Image
                     </span>
@@ -446,7 +460,7 @@ const AddService = () => {
               <button
                 type="button"
                 onClick={handleAddServiceTag}
-                className="px-5 py-2.5 bg-[#16A34A] hover:bg-[#15803D] text-white rounded-lg text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
+                className="px-5 py-2.5 bg-[#E8431A] hover:bg-[#D03B15] text-white rounded-lg text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
               >
                 <Plus size={16} />
                 Add to Services Table
@@ -478,7 +492,7 @@ const AddService = () => {
                           <td className="p-3 font-medium text-gray-600">{idx + 1}</td>
                           <td className="p-3 font-semibold text-gray-800">{catName}</td>
                           <td className="p-3 text-gray-700">{subCatName}</td>
-                          <td className="p-3 font-bold text-[#16A34A]">{srv.title}</td>
+                          <td className="p-3 font-bold text-[#E8431A]">{srv.title}</td>
                           <td className="p-3">
                             {srv.imagePreview ? (
                               <div className="flex items-center gap-2">
@@ -496,7 +510,7 @@ const AddService = () => {
                                       title: srv.title,
                                     })
                                   }
-                                  className="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-semibold bg-emerald-50 text-[#16A34A] border border-emerald-200 hover:bg-emerald-100 cursor-pointer"
+                                  className="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-semibold bg-emerald-50 text-[#E8431A] border border-emerald-200 hover:bg-emerald-100 cursor-pointer"
                                 >
                                   <Maximize2 size={11} />
                                   Full Screen
@@ -536,7 +550,7 @@ const AddService = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="min-w-[160px] h-[42px] cursor-pointer px-6 bg-[#16A34A] hover:bg-[#15803D] text-white rounded-lg text-sm font-semibold transition flex items-center justify-center gap-2 disabled:opacity-70 shadow-sm"
+                className="min-w-[160px] h-[42px] cursor-pointer px-6 bg-[#E8431A] hover:bg-[#D03B15] text-white rounded-lg text-sm font-semibold transition flex items-center justify-center gap-2 disabled:opacity-70 shadow-sm"
               >
                 {loading ? (
                   <div className="flex items-center gap-2">

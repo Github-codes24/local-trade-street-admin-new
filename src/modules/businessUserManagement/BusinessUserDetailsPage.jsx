@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   useReactTable,
@@ -27,7 +27,11 @@ import {
   Power,
 } from "lucide-react";
 import LoaderSpinner from "../../components/common/LoaderSpinner";
-import axiosInstance from "../../redux/slice/auth/axiosInstance";
+import {
+  getBusinessUserRecord,
+  reviewBusinessListing,
+  toggleBusinessListingStatus,
+} from "../../services/businessUserService";
 import { toast } from "react-toastify";
 
 const BusinessUserDetailsPage = () => {
@@ -35,17 +39,16 @@ const BusinessUserDetailsPage = () => {
   const { id } = useParams();
 
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [userData, setUserData] = useState(null);
   const [listings, setListings] = useState([]);
   const [subscription, setSubscription] = useState(null);
-  const [enquiries, setEnquiries] = useState([]);
 
   const [pagination, setPagination] = useState({
     pageIndex: 0,
     pageSize: 10,
   });
 
-  const [togglingListingId, setTogglingListingId] = useState(null);
   const [togglingListingStatusId, setTogglingListingStatusId] = useState(null);
   const [verifyingListingId, setVerifyingListingId] = useState(null);
   const [listingRejectModal, setListingRejectModal] = useState({
@@ -54,15 +57,50 @@ const BusinessUserDetailsPage = () => {
     name: "",
   });
   const [listingRejectionReason, setListingRejectionReason] = useState("");
+  const [listingRejectionError, setListingRejectionError] = useState("");
 
-  const handleVerifyBusinessListing = async (listingId, status, reason = "") => {
+  const fetchUserDetails = useCallback(async () => {
+    if (!id) {
+      setLoadError("Business-user ID is missing.");
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+    setLoadError("");
+    try {
+      const response = await getBusinessUserRecord(id);
+      const details = response?.data;
+      if (
+        response?.success !== true ||
+        !details?.user ||
+        !Array.isArray(details.listings)
+      ) {
+        throw new Error(response?.message || "Invalid business-user details response");
+      }
+      setUserData(details.user);
+      setListings(details.listings);
+      setSubscription(details.subscription || null);
+    } catch (err) {
+      const message = err.response?.data?.message || err.message || "Failed to load business-user details";
+      setLoadError(message);
+    } finally {
+      setLoading(false);
+    }
+  }, [id]);
+
+  useEffect(() => {
+    fetchUserDetails();
+  }, [fetchUserDetails]);
+
+  const handleVerifyBusinessListing = useCallback(async (listingId, status, reason = "") => {
     if (!listingId || verifyingListingId) return;
     setVerifyingListingId(listingId);
     try {
-      const res = await axiosInstance.patch(
-        `/admin/vendor/business-listing/${listingId}/verify`,
-        { status, rejectionReason: reason }
-      );
+      const response = await reviewBusinessListing(listingId, status, reason);
+      if (response?.success === false) {
+        throw new Error(response.message || "Failed to update business verification");
+      }
       setListings((prev) =>
         prev.map((l) =>
           l._id === listingId || l.listingId === listingId
@@ -75,101 +113,56 @@ const BusinessUserDetailsPage = () => {
         )
       );
       toast.success(
-        res.data?.message ||
+        response?.message ||
           `Business listing ${status === "verified" ? "approved" : "rejected"}`
       );
+      return true;
     } catch (err) {
       toast.error(
-        err.response?.data?.message || "Failed to update business verification"
+        err.response?.data?.message || err.message || "Failed to update business verification"
       );
+      return false;
     } finally {
       setVerifyingListingId(null);
     }
-  };
+  }, [verifyingListingId]);
 
-  const handleToggleListingStatus = async (listingId, currentActive) => {
+  const handleToggleListingStatus = useCallback(async (listingId) => {
     if (togglingListingStatusId) return;
     setTogglingListingStatusId(listingId);
     try {
-      const res = await axiosInstance.patch(`/business-user/listing/${listingId}/toggle-status`);
-      const nextStatus = res.data?.data?.status || (currentActive ? "inactive" : "active");
-      setListings((prev) =>
-        prev.map((l) =>
-          l._id === listingId || l.listingId === listingId
-            ? { ...l, status: nextStatus }
-            : l
-        )
-      );
-      toast.success(
-        res.data?.message ||
-          `Listing is now ${nextStatus === "active" ? "Active" : "Inactive"}`
-      );
+      const response = await toggleBusinessListingStatus(listingId);
+      if (response?.success === false) {
+        throw new Error(response.message || "Failed to update listing status");
+      }
+      const nextStatus = response?.data?.status || response?.status;
+      if (nextStatus) {
+        setListings((prev) =>
+          prev.map((listing) =>
+            listing._id === listingId || listing.listingId === listingId
+              ? { ...listing, status: nextStatus }
+              : listing
+          )
+        );
+      } else {
+        await fetchUserDetails();
+      }
+      toast.success(response?.message || "Business listing status updated.");
     } catch (err) {
       toast.error(
-        err.response?.data?.message || "Failed to update listing status"
+        err.response?.data?.message || err.message || "Failed to update listing status"
       );
     } finally {
       setTogglingListingStatusId(null);
     }
-  };
-
-  const handleToggleTopListing = async (listingId, currentVal) => {
-    if (togglingListingId) return;
-    setTogglingListingId(listingId);
-    try {
-      const res = await axiosInstance.patch(`/business-user/listing/${listingId}/toggle-top-listed`);
-      const isNowTop = res.data?.data?.isTopListed ?? !currentVal;
-      setListings((prev) =>
-        prev.map((l) =>
-          l._id === listingId || l.listingId === listingId
-            ? { ...l, isTopListed: isNowTop }
-            : l
-        )
-      );
-      toast.success(
-        res.data?.message ||
-          `Listing ${isNowTop ? "marked as Top Listed" : "removed from Top Listed"}`
-      );
-    } catch (err) {
-      toast.error(
-        err.response?.data?.message || "Failed to update Top Listed status"
-      );
-    } finally {
-      setTogglingListingId(null);
-    }
-  };
-
-  useEffect(() => {
-    const fetchUserDetails = async () => {
-      setLoading(true);
-      try {
-        const res = await axiosInstance.get(`/business-user/${id}`);
-        if (res.data?.success) {
-          setUserData(res.data.data.user || null);
-          setListings(res.data.data.listings || []);
-          setSubscription(res.data.data.subscription || null);
-          setEnquiries(res.data.data.enquiries || []);
-        } else {
-          toast.error("Failed to load business user details");
-        }
-      } catch (err) {
-        console.error("Error fetching user details:", err);
-        toast.error(err.response?.data?.message || "Failed to load user details");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    if (id) {
-      fetchUserDetails();
-    }
-  }, [id]);
+  }, [togglingListingStatusId, fetchUserDetails]);
 
   const columns = useMemo(
     () => [
       {
         header: "Sr.No",
-        cell: (info) => info.row.index + 1,
+        cell: (info) =>
+          pagination.pageIndex * pagination.pageSize + info.row.index + 1,
       },
       {
         accessorKey: "businessListingName",
@@ -261,35 +254,18 @@ const BusinessUserDetailsPage = () => {
         header: "Top Listed",
         cell: ({ row }) => {
           const listing = row.original;
-          const listingId = listing._id || listing.listingId;
-          const isTop = Boolean(listing.isTopListed);
-          const isToggling = togglingListingId === listingId;
-
+          const hasStatus = typeof listing.isTopListed === "boolean";
+          const isTop = listing.isTopListed === true;
           return (
-            <button
-              type="button"
-              disabled={isToggling}
-              onClick={() => handleToggleTopListing(listingId, isTop)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer shadow-xs ${
+            <span
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold shadow-xs ${
                 isTop
-                  ? "bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100"
-                  : "bg-slate-50 text-slate-500 border border-slate-200 hover:bg-slate-100 hover:text-slate-700"
-              } disabled:opacity-50 disabled:cursor-not-allowed`}
-              title={isTop ? "Top Listed on platform. Click to remove" : "Click to mark as Top Listed"}
+                  ? "bg-amber-50 text-amber-800 border border-amber-300"
+                  : "bg-slate-50 text-slate-500 border border-slate-200"
+              }`}
             >
-              {isToggling ? (
-                <svg className="animate-spin h-3.5 w-3.5 text-amber-600" viewBox="0 0 24 24" fill="none">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
-                </svg>
-              ) : (
-                <Star
-                  size={13}
-                  className={isTop ? "text-amber-500 fill-amber-400" : "text-slate-400 group-hover:text-amber-500"}
-                />
-              )}
-              <span>{isTop ? "Top Listed" : "Normal"}</span>
-            </button>
+              {hasStatus ? (isTop ? "Top Listed" : "Normal") : "—"}
+            </span>
           );
         },
       },
@@ -299,14 +275,16 @@ const BusinessUserDetailsPage = () => {
         cell: ({ row }) => {
           const listing = row.original;
           const listingId = listing._id || listing.listingId;
-          const status = listing.status || "active";
-          const isActive = status.toLowerCase() === "active";
+          const status = String(listing.status || "").toLowerCase();
+          const hasStatus = status === "active" || status === "inactive";
+          const isActive = status === "active";
           const isToggling = togglingListingStatusId === listingId;
+          if (!hasStatus) return <span className="text-xs text-slate-500">—</span>;
           return (
             <button
               type="button"
               disabled={isToggling}
-              onClick={() => handleToggleListingStatus(listingId, isActive)}
+              onClick={() => handleToggleListingStatus(listingId)}
               className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer shadow-xs ${
                 isActive
                   ? "bg-emerald-50 text-emerald-700 border border-emerald-300 hover:bg-emerald-100"
@@ -372,13 +350,15 @@ const BusinessUserDetailsPage = () => {
                 <button
                   type="button"
                   disabled={verifyingListingId === lid}
-                  onClick={() =>
+                  onClick={() => {
+                    setListingRejectionReason("");
+                    setListingRejectionError("");
                     setListingRejectModal({
                       open: true,
                       listingId: lid,
                       name: listing.businessListingName || "Business Listing",
-                    })
-                  }
+                    });
+                  }}
                   className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg border border-rose-200 transition cursor-pointer disabled:opacity-50"
                   title="Reject Business Listing"
                 >
@@ -401,7 +381,14 @@ const BusinessUserDetailsPage = () => {
         },
       },
     ],
-    [navigate, togglingListingId]
+    [
+      navigate,
+      pagination,
+      togglingListingStatusId,
+      verifyingListingId,
+      handleToggleListingStatus,
+      handleVerifyBusinessListing,
+    ]
   );
 
   const table = useReactTable({
@@ -430,13 +417,35 @@ const BusinessUserDetailsPage = () => {
     );
   }
 
+  if (!userData && loadError) {
+    return (
+      <div className="p-8 bg-white min-h-screen text-center">
+        <p role="alert" className="text-sm font-semibold text-red-600">{loadError}</p>
+        <button
+          type="button"
+          onClick={fetchUserDetails}
+          className="mt-4 rounded-xl bg-[#E8431A] px-4 py-2 text-xs font-bold text-white"
+        >
+          Retry
+        </button>
+        <button
+          type="button"
+          onClick={() => navigate("/business-user")}
+          className="ml-2 mt-4 rounded-xl border border-slate-300 px-4 py-2 text-xs font-bold text-slate-700"
+        >
+          Back to Business Users
+        </button>
+      </div>
+    );
+  }
+
   if (!userData) {
     return (
       <div className="p-8 bg-white min-h-screen text-center">
         <p className="text-sm font-semibold text-slate-700">Business User Not Found</p>
         <button
           onClick={() => navigate("/business-user")}
-          className="mt-4 px-4 py-2 text-xs font-bold bg-emerald-600 text-white rounded-xl"
+          className="mt-4 px-4 py-2 text-xs font-bold bg-[#E8431A] text-white rounded-xl"
         >
           Back to Business Users
         </button>
@@ -476,11 +485,20 @@ const BusinessUserDetailsPage = () => {
 
           <button
             onClick={() => navigate(`/vendor/${userData.id}`)}
-            className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer"
+            className="flex items-center gap-1.5 px-4 py-2 bg-[#E8431A] hover:bg-[#D03B15] text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer"
           >
             <span>View Full Provider Profile</span>
           </button>
         </div>
+
+        {loadError && (
+          <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            <span>Could not refresh business-user details: {loadError}</span>
+            <button type="button" onClick={fetchUserDetails} className="font-semibold underline">
+              Retry
+            </button>
+          </div>
+        )}
 
         {/* Profile Card */}
         <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 flex flex-col md:flex-row items-start gap-6">
@@ -513,15 +531,19 @@ const BusinessUserDetailsPage = () => {
               </div>
 
               <div className="flex items-center gap-2 flex-wrap">
-                <span
-                  className={`text-xs font-bold px-3 py-1 rounded-full ${
-                    userData.status === "Active"
-                      ? "bg-emerald-100 text-emerald-800"
-                      : "bg-rose-100 text-rose-800"
-                  }`}
-                >
-                  {userData.status} Account
-                </span>
+                {["active", "inactive"].includes(String(userData.status || "").toLowerCase()) ? (
+                  <span
+                    className={`text-xs font-bold px-3 py-1 rounded-full ${
+                      String(userData.status).toLowerCase() === "active"
+                        ? "bg-emerald-100 text-emerald-800"
+                        : "bg-rose-100 text-rose-800"
+                    }`}
+                  >
+                    {userData.status} Account
+                  </span>
+                ) : (
+                  <span className="text-xs font-bold text-slate-500">Account status unavailable</span>
+                )}
                 {userData.verificationStatus === "verified" ? (
                   <span className="inline-flex items-center gap-1 text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                     <ShieldCheck size={13} className="text-emerald-600" />
@@ -687,7 +709,7 @@ const BusinessUserDetailsPage = () => {
                   {table.getRowModel().rows.map((row) => (
                     <tr
                       key={row.id}
-                      className="hover:bg-emerald-50/30 transition-colors"
+                      className="hover:bg-orange-50/40 transition-colors"
                     >
                       {row.getVisibleCells().map((cell) => (
                         <td key={cell.id} className="p-3">
@@ -731,7 +753,7 @@ const BusinessUserDetailsPage = () => {
                     onClick={() => table.setPageIndex(index)}
                     className={`w-6 h-6 flex items-center justify-center rounded-lg text-xs font-bold transition cursor-pointer ${
                       pagination.pageIndex === index
-                        ? "bg-emerald-600 text-white"
+                        ? "bg-[#E8431A] text-white"
                         : "text-slate-700 hover:bg-slate-100"
                     }`}
                   >
@@ -765,32 +787,47 @@ const BusinessUserDetailsPage = () => {
             <textarea
               rows={3}
               value={listingRejectionReason}
-              onChange={(e) => setListingRejectionReason(e.target.value)}
+              onChange={(e) => {
+                setListingRejectionReason(e.target.value);
+                setListingRejectionError("");
+              }}
+              aria-invalid={Boolean(listingRejectionError)}
               placeholder="Enter rejection reason..."
               className="w-full border border-slate-300 rounded-xl p-3 text-xs text-slate-800 focus:outline-none focus:border-rose-500"
             />
+            {listingRejectionError && (
+              <p className="text-xs text-red-600" role="alert">{listingRejectionError}</p>
+            )}
             <div className="flex justify-end gap-2">
               <button
                 type="button"
+                disabled={Boolean(verifyingListingId)}
                 onClick={() => {
                   setListingRejectModal({ open: false, listingId: null, name: "" });
                   setListingRejectionReason("");
+                  setListingRejectionError("");
                 }}
-                className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer disabled:opacity-50"
               >
                 Cancel
               </button>
               <button
                 type="button"
-                onClick={() => {
+                onClick={async () => {
                   const targetId = listingRejectModal.listingId;
-                  const reason =
-                    listingRejectionReason.trim() ||
-                    "Business listing details did not meet platform guidelines.";
-                  setListingRejectModal({ open: false, listingId: null, name: "" });
-                  setListingRejectionReason("");
-                  handleVerifyBusinessListing(targetId, "rejected", reason);
+                  const reason = listingRejectionReason.trim();
+                  if (!reason) {
+                    setListingRejectionError("A rejection reason is required.");
+                    return;
+                  }
+                  const updated = await handleVerifyBusinessListing(targetId, "rejected", reason);
+                  if (updated) {
+                    setListingRejectModal({ open: false, listingId: null, name: "" });
+                    setListingRejectionReason("");
+                    setListingRejectionError("");
+                  }
                 }}
+                disabled={Boolean(verifyingListingId)}
                 className="px-4 py-2 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition cursor-pointer"
               >
                 Confirm Reject

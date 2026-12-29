@@ -1,7 +1,7 @@
 import { io } from "socket.io-client";
 
 const API_BASE =
-  import.meta.env.VITE_API_BASE_URL || "https://e-talash-backend.onrender.com/api";
+  import.meta.env.VITE_API_BASE_URL || "/api";
 const SOCKET_URL = API_BASE.replace(/\/admin\/?$/, "").replace(/\/api\/?$/, "");
 
 let adminSocket = null;

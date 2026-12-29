@@ -47,7 +47,7 @@
 //     return (
 //       <div className="flex items-center justify-center">
 //         <svg
-//           className="animate-spin h-4 w-4 text-green-500"
+//           className="animate-spin h-4 w-4 text-[#E8431A]"
 //           xmlns="http://www.w3.org/2000/svg"
 //           fill="none"
 //           viewBox="0 0 24 24"
@@ -287,19 +287,19 @@
 //           <div className="relative">
 //             <Search
 //               size={18}
-//               className="absolute left-3 top-1/2 -translate-y-1/2 text-[#16A34A]"
+//               className="absolute left-3 top-1/2 -translate-y-1/2 text-[#E8431A]"
 //             />
 //             <input
 //               type="text"
 //               placeholder="Search Vendor"
 //               value={searchInput}
 //               onChange={(e) => setSearchInput(e.target.value)}
-//               className="pl-10 h-11 pr-4 bg-gray-50 border border-gray-300 rounded-lg text-sm w-72 focus:outline-none focus:ring-1 focus:ring-green-500 text-gray-700"
+//               className="pl-10 h-11 pr-4 bg-gray-50 border border-gray-300 rounded-lg text-sm w-72 focus:outline-none focus:ring-1 focus:ring-orange-200 text-gray-700"
 //             />
 //           </div>
 //           <button
 //             onClick={() => navigate("/addvendor")}
-//             className="flex items-center cursor-pointer gap-2 bg-[#16A34A] hover:bg-green-600 text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition-all shadow-sm"
+//             className="flex items-center cursor-pointer gap-2 bg-[#E8431A] hover:bg-[#D03B15] text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition-all shadow-sm"
 //           >
 //             <Plus size={16} />
 //             Add Vendor
@@ -369,7 +369,7 @@
 
 //         {!loading && totalEntries > 0 && (
 //           <div className="mt-6 flex justify-between items-center">
-//             <p className="text-[#16A34A] text-sm font-medium">
+//             <p className="text-[#E8431A] text-sm font-medium">
 //               Showing {showingFrom} to {showingTo} of {totalEntries} Entries
 //             </p>
 
@@ -394,7 +394,7 @@
 //                       onClick={() => setCurrentPage(page)}
 //                       className={`w-10 h-10 rounded-full text-sm font-bold transition-all ${
 //                         currentPage === page
-//                           ? "bg-[#1D2144] text-white shadow-md"
+//                           ? "bg-[#E8431A] text-white shadow-md"
 //                           : "text-gray-500 border border-gray-300 hover:bg-gray-50"
 //                       }`}
 //                     >
@@ -424,7 +424,7 @@
 
 
 
-import { useState, useMemo, useEffect, useRef } from "react";
+import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { getLgdStates, getLgdDistricts } from "../../services/lgdLocationService";
 import {
   useReactTable,
@@ -449,13 +449,13 @@ import {
   History,
   Star,
   Power,
+  RefreshCw,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { useDispatch, useSelector } from "react-redux";
-import axiosInstance from "../../redux/slice/auth/axiosInstance";
-import axios from "axios";
 import * as XLSX from "xlsx";
+import { toggleVendorTopRating } from "../../services/vendorService";
 import {
   fetchVendors,
   toggleVendorStatus,
@@ -503,11 +503,13 @@ function StatusCell({ vendorId, status, isToggling, onStatusChange }) {
     return () => document.removeEventListener("mousedown", handler);
   }, [open]);
 
+  if (!status) return <span className="text-xs text-slate-500">—</span>;
+
   if (isToggling) {
     return (
       <div className="flex items-center justify-center">
         <svg
-          className="animate-spin h-4 w-4 text-green-500"
+          className="animate-spin h-4 w-4 text-[#E8431A]"
           xmlns="http://www.w3.org/2000/svg"
           fill="none"
           viewBox="0 0 24 24"
@@ -579,7 +581,13 @@ function StatusCell({ vendorId, status, isToggling, onStatusChange }) {
 }
 
 function VendorActiveToggle({ vendorId, status, isToggling, onToggle }) {
-  const isActive = status?.toLowerCase() === "active";
+  const normalizedStatus = String(status || "").toLowerCase();
+  const hasStatus = normalizedStatus === "active" || normalizedStatus === "inactive";
+  const isActive = normalizedStatus === "active";
+
+  if (!hasStatus) {
+    return <span className="text-xs text-slate-500">—</span>;
+  }
 
   const handleClick = (e) => {
     e.stopPropagation();
@@ -603,11 +611,11 @@ function VendorActiveToggle({ vendorId, status, isToggling, onToggle }) {
           checked={isActive}
           readOnly
         />
-        <div className="w-10 h-5 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all duration-300 peer-checked:bg-[#16A34A]"></div>
+        <div className="w-10 h-5 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all duration-300 peer-checked:bg-green-600"></div>
       </label>
       <span
         className={`text-[10px] font-bold uppercase tracking-wider ${
-          isActive ? "text-[#16A34A]" : "text-rose-600"
+          isActive ? "text-green-700" : "text-rose-600"
         }`}
       >
         {isActive ? "Active" : "Inactive"}
@@ -740,7 +748,7 @@ const SubCategoryMultiSelect = ({
             return (
               <span
                 key={optionId}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-green-100 text-[#16A34A] border border-green-200"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-green-100 text-[#E8431A] border border-green-200"
               >
                 {opt.name || opt.label}
                 <button
@@ -772,12 +780,12 @@ const SubCategoryMultiSelect = ({
               <div
                 onClick={toggleSelectAll}
                 className={`flex items-center gap-2.5 px-4 py-2.5 text-sm cursor-pointer transition-colors border-b border-gray-100 ${allSelected
-                    ? "bg-green-50/50 text-[#16A34A] font-semibold"
+                    ? "bg-green-50/50 text-[#E8431A] font-semibold"
                     : "text-gray-700 hover:bg-gray-50"
                   }`}
               >
                 <div
-                  className={`w-4 h-4 rounded border flex items-center justify-center flex-shrink-0 transition-all ${allSelected ? "bg-[#16A34A] border-[#16A34A]" : "border-gray-300"}`}
+                  className={`w-4 h-4 rounded border flex items-center justify-center flex-shrink-0 transition-all ${allSelected ? "bg-[#E8431A] border-[#E8431A]" : "border-gray-300"}`}
                 >
                   {allSelected && (
                     <svg width="9" height="7" viewBox="0 0 9 7" fill="none">
@@ -803,12 +811,12 @@ const SubCategoryMultiSelect = ({
                     key={optionId}
                     onClick={() => toggle(optionId)}
                     className={`flex items-center gap-2.5 px-4 py-2.5 text-sm cursor-pointer transition-colors ${isSelected
-                        ? "bg-green-50 text-[#16A34A] font-semibold"
+                        ? "bg-green-50 text-[#E8431A] font-semibold"
                         : "text-gray-700 hover:bg-gray-50"
                       }`}
                   >
                     <div
-                      className={`w-4 h-4 rounded border flex items-center justify-center flex-shrink-0 transition-all ${isSelected ? "bg-[#16A34A] border-[#16A34A]" : "border-gray-300"}`}
+                      className={`w-4 h-4 rounded border flex items-center justify-center flex-shrink-0 transition-all ${isSelected ? "bg-[#E8431A] border-[#E8431A]" : "border-gray-300"}`}
                     >
                       {isSelected && (
                         <svg width="9" height="7" viewBox="0 0 9 7" fill="none">
@@ -847,10 +855,11 @@ function ExcelUploadCard({ onClose, onSuccess }) {
     ? rawSubCategories.filter((sub) => sub.isActive !== false && sub.isActive !== "inactive" && sub.status !== "inactive" && sub.status !== false)
     : [];
 
-  const { loading: uploading, confirmLoading, success, previewData, confirmResult } = useSelector(
+  const { loading: uploading, confirmLoading, success, previewData, confirmResult, error: uploadError } = useSelector(
     (state) => state.uploadVendor
   );
 
+  const [emailRequirementSource, setEmailRequirementSource] = useState("");
   const [selectedCatId, setSelectedCatId] = useState("");
   const [selectedSubCatIds, setSelectedSubCatIds] = useState([]);
   const [selectedServices, setSelectedServices] = useState([]);
@@ -992,8 +1001,7 @@ function ExcelUploadCard({ onClose, onSuccess }) {
 
         setFile(selected);
       } catch (err) {
-        console.error(err);
-        setErrorMsg("Failed to read Excel file.");
+        setErrorMsg(err.message || "Failed to read Excel file.");
         if (fileInputRef.current) fileInputRef.current.value = "";
       } finally {
         setChecking(false);
@@ -1003,9 +1011,15 @@ function ExcelUploadCard({ onClose, onSuccess }) {
   };
 
   const handleUploadPreview = () => {
-    if (!selectedCatId || selectedSubCatIds.length === 0 || !file) {
+    if (!emailRequirementSource) {
+      setErrorMsg("Choose the source system before importing service providers.");
       return;
     }
+    if (!selectedCatId || selectedSubCatIds.length === 0 || !file) {
+      setErrorMsg("Select a category, at least one sub-category, and an Excel file.");
+      return;
+    }
+    setErrorMsg("");
     dispatch(
       previewVendorExcel({
         file,
@@ -1018,7 +1032,20 @@ function ExcelUploadCard({ onClose, onSuccess }) {
   };
 
   const handleConfirmImport = () => {
-    if (!previewData || !previewData.records) return;
+    if (!Array.isArray(previewData?.records)) {
+      setErrorMsg("The import preview did not contain valid records.");
+      return;
+    }
+    if (
+      emailRequirementSource === "local-trade-street" &&
+      previewData.records.some(
+        (record) => !String(record.email || record.Email || "").trim()
+      )
+    ) {
+      setErrorMsg("Email is required for every Local Trade Street service provider.");
+      return;
+    }
+    setErrorMsg("");
     dispatch(
       confirmVendorImport({
         category: selectedCatId,
@@ -1027,6 +1054,7 @@ function ExcelUploadCard({ onClose, onSuccess }) {
         state: selectedState,
         city: selectedCity,
         records: previewData.records,
+        emailRequirementSource,
       })
     );
   };
@@ -1038,7 +1066,13 @@ function ExcelUploadCard({ onClose, onSuccess }) {
     onClose();
   };
 
-  const isDisabled = !selectedCatId || selectedSubCatIds.length === 0 || !file || uploading || checking;
+  const isDisabled =
+    !emailRequirementSource ||
+    !selectedCatId ||
+    selectedSubCatIds.length === 0 ||
+    !file ||
+    uploading ||
+    checking;
 
   if (previewData) {
     const totalRecords = previewData.totalRecords ?? 0;
@@ -1061,6 +1095,16 @@ function ExcelUploadCard({ onClose, onSuccess }) {
           </div>
 
           {/* Summary stats */}
+          {uploadError && (
+            <p role="alert" className="mb-3 text-sm font-medium text-red-600">
+              {uploadError}
+            </p>
+          )}
+          {errorMsg && (
+            <p role="alert" className="mb-3 text-sm font-medium text-red-600">
+              {errorMsg}
+            </p>
+          )}
           <div className="mb-4 p-3 bg-gray-50 border border-gray-100 rounded-xl flex items-center justify-between flex-wrap gap-2 shrink-0">
             <span className="text-sm font-semibold text-gray-700">
               Total Records: <span className="font-bold text-gray-900">{totalRecords}</span>
@@ -1169,7 +1213,7 @@ function ExcelUploadCard({ onClose, onSuccess }) {
             <button
               onClick={handleConfirmImport}
               disabled={confirmLoading || newRecords === 0}
-              className="px-6 h-11 bg-green-600 hover:bg-green-700 text-white text-sm font-semibold rounded-xl flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-6 h-11 bg-[#E8431A] hover:bg-[#D03B15] text-white text-sm font-semibold rounded-xl flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {confirmLoading ? (
                 <>
@@ -1202,7 +1246,7 @@ function ExcelUploadCard({ onClose, onSuccess }) {
         {/* Header */}
         <div className="flex items-center justify-between mb-5">
           <div className="flex items-center gap-2">
-            <div className="w-9 h-9 rounded-lg bg-green-50 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center">
               <Upload size={18} className="text-green-600" />
             </div>
             <h2 className="text-lg font-bold text-gray-900">Upload Service Providers via Excel</h2>
@@ -1220,6 +1264,35 @@ function ExcelUploadCard({ onClose, onSuccess }) {
           Select category, sub-category, state, city and upload your Excel file to bulk add service providers.
         </p>
 
+        {uploadError && (
+          <p role="alert" className="mb-4 text-sm font-medium text-red-600">
+            {uploadError}
+          </p>
+        )}
+
+        <div className="mb-4">
+          <label htmlFor="provider-email-source" className="mb-1.5 block text-sm font-semibold text-slate-700">
+            Source-specific email rule <span className="text-red-500">*</span>
+          </label>
+          <select
+            id="provider-email-source"
+            value={emailRequirementSource}
+            onChange={(event) => {
+              setEmailRequirementSource(event.target.value);
+              setErrorMsg("");
+            }}
+            disabled={uploading || confirmLoading}
+            className="h-11 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 text-sm text-gray-700 focus:border-[#E8431A] focus:outline-none"
+          >
+            <option value="">Select source system</option>
+            <option value="e-talash">E-Talash (email optional)</option>
+            <option value="local-trade-street">Local Trade Street (email required)</option>
+          </select>
+          <p className="mt-1 text-xs text-slate-500">
+            This selection applies validation only and is not sent to the API.
+          </p>
+        </div>
+
         {/* Category Dropdown */}
         <div className="mb-4">
           <label className="block text-base font-semibold text-gray-600 mb-1.5 ">
@@ -1230,7 +1303,7 @@ function ExcelUploadCard({ onClose, onSuccess }) {
               type="button"
               onClick={() => !uploading && setDropdownOpen(!dropdownOpen)}
               disabled={catLoading || uploading}
-              className="w-full h-11 px-4 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-green-100 focus:border-green-500 transition-all disabled:opacity-60 cursor-pointer flex items-center justify-between text-left"
+              className="w-full h-11 px-4 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-200 focus:border-[#E8431A] transition-all disabled:opacity-60 cursor-pointer flex items-center justify-between text-left"
             >
               <span>
                 {selectedCatId
@@ -1250,7 +1323,7 @@ function ExcelUploadCard({ onClose, onSuccess }) {
                   placeholder="Search category..."
                   value={categorySearch}
                   onChange={(e) => setCategorySearch(e.target.value)}
-                  className="w-full h-9 px-3 border border-gray-200 rounded-lg text-sm outline-none focus:border-green-500 focus:ring-1 focus:ring-green-300"
+                  className="w-full h-9 px-3 border border-gray-200 rounded-lg text-sm outline-none focus:border-[#E8431A] focus:ring-1 focus:ring-orange-200"
                   onClick={(e) => e.stopPropagation()}
                 />
                 <div className="max-h-48 overflow-y-auto flex flex-col">
@@ -1267,7 +1340,7 @@ function ExcelUploadCard({ onClose, onSuccess }) {
                             setDropdownOpen(false);
                             setCategorySearch("");
                           }}
-                          className={`w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-[#F3F4F6] transition-colors ${selectedCatId === catId ? "bg-green-50 font-semibold text-[#16A34A]" : "text-gray-700"
+                          className={`w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-[#F3F4F6] transition-colors ${selectedCatId === catId ? "bg-green-50 font-semibold text-[#E8431A]" : "text-gray-700"
                             }`}
                         >
                           {cat.name}
@@ -1331,7 +1404,7 @@ function ExcelUploadCard({ onClose, onSuccess }) {
                 type="button"
                 onClick={() => !uploading && setStateDropdownOpen(!stateDropdownOpen)}
                 disabled={uploading}
-                className="w-full h-11 px-4 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-500 transition-all disabled:opacity-60 cursor-pointer flex items-center justify-between text-left"
+                className="w-full h-11 px-4 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-200 focus:border-[#E8431A] transition-all disabled:opacity-60 cursor-pointer flex items-center justify-between text-left"
               >
                 <span>{selectedState || "Select State"}</span>
                 <ChevronDown
@@ -1347,7 +1420,7 @@ function ExcelUploadCard({ onClose, onSuccess }) {
                     placeholder="Search state..."
                     value={stateSearch}
                     onChange={(e) => setStateSearch(e.target.value)}
-                    className="w-full h-9 px-3 border border-gray-200 rounded-lg text-sm outline-none focus:border-green-500 focus:ring-1 focus:ring-green-300"
+                    className="w-full h-9 px-3 border border-gray-200 rounded-lg text-sm outline-none focus:border-[#E8431A] focus:ring-1 focus:ring-orange-200"
                     onClick={(e) => e.stopPropagation()}
                   />
                   <div className="max-h-48 overflow-y-auto flex flex-col">
@@ -1363,7 +1436,7 @@ function ExcelUploadCard({ onClose, onSuccess }) {
                             setStateDropdownOpen(false);
                             setStateSearch("");
                           }}
-                          className={`w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-[#F3F4F6] transition-colors ${selectedState === state ? "bg-green-50 font-semibold text-[#16A34A]" : "text-gray-700"
+                          className={`w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-[#F3F4F6] transition-colors ${selectedState === state ? "bg-green-50 font-semibold text-[#E8431A]" : "text-gray-700"
                             }`}
                         >
                           {state}
@@ -1392,7 +1465,7 @@ function ExcelUploadCard({ onClose, onSuccess }) {
                 type="button"
                 onClick={() => !uploading && selectedState && !citiesLoading && setCityDropdownOpen(!cityDropdownOpen)}
                 disabled={!selectedState || uploading || citiesLoading}
-                className="w-full h-11 px-4 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-500 transition-all disabled:opacity-60 cursor-pointer flex items-center justify-between text-left"
+                className="w-full h-11 px-4 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-200 focus:border-[#E8431A] transition-all disabled:opacity-60 cursor-pointer flex items-center justify-between text-left"
               >
                 <span>
                   {citiesLoading
@@ -1414,7 +1487,7 @@ function ExcelUploadCard({ onClose, onSuccess }) {
                     placeholder="Search city..."
                     value={citySearch}
                     onChange={(e) => setCitySearch(e.target.value)}
-                    className="w-full h-9 px-3 border border-gray-200 rounded-lg text-sm outline-none focus:border-green-500 focus:ring-1 focus:ring-green-300"
+                    className="w-full h-9 px-3 border border-gray-200 rounded-lg text-sm outline-none focus:border-[#E8431A] focus:ring-1 focus:ring-orange-200"
                     onClick={(e) => e.stopPropagation()}
                   />
                   <div className="max-h-48 overflow-y-auto flex flex-col">
@@ -1429,7 +1502,7 @@ function ExcelUploadCard({ onClose, onSuccess }) {
                             setCityDropdownOpen(false);
                             setCitySearch("");
                           }}
-                          className={`w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-[#F3F4F6] transition-colors ${selectedCity === city.name ? "bg-green-50 font-semibold text-[#16A34A]" : "text-gray-700"
+                          className={`w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-[#F3F4F6] transition-colors ${selectedCity === city.name ? "bg-green-50 font-semibold text-[#E8431A]" : "text-gray-700"
                             }`}
                         >
                           {city.name}
@@ -1457,7 +1530,7 @@ function ExcelUploadCard({ onClose, onSuccess }) {
           <div
             onClick={() => !uploading && fileInputRef.current?.click()}
             className={`w-full h-24 border-2 border-dashed rounded-xl flex flex-col items-center justify-center gap-1 cursor-pointer transition-all
-              ${file ? "border-green-400 bg-green-50" : "border-gray-200 bg-gray-50 hover:border-green-300 hover:bg-green-50"}
+              ${file ? "border-green-400 bg-orange-50" : "border-gray-200 bg-gray-50 hover:border-green-300 hover:bg-orange-50"}
               ${uploading ? "opacity-60 cursor-not-allowed" : ""}`}
           >
             <FileDown size={22} className={file ? "text-green-600" : "text-gray-400"} />
@@ -1507,7 +1580,7 @@ function ExcelUploadCard({ onClose, onSuccess }) {
           <button
             onClick={handleUploadPreview}
             disabled={isDisabled}
-            className="flex-1 h-11 rounded-xl bg-green-600 hover:bg-green-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer"
+            className="flex-1 h-11 rounded-xl bg-[#E8431A] hover:bg-[#D03B15] disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer"
           >
             {uploading ? (
               <>
@@ -1542,7 +1615,7 @@ export default function VendorManagement() {
   const {
     vendors = [],
     loading,
-    pagination: apiPagination,
+    error: fetchError,
     toggleLoading,
     toggleListingLoading = {},
     toggleError,
@@ -1553,7 +1626,7 @@ export default function VendorManagement() {
 
   const { categories = [] } = useSelector((state) => state.categoryboth);
 
-  const getCategoryName = (catId) => {
+  const getCategoryName = useCallback((catId) => {
     if (!catId) return "—";
     if (typeof catId === "object" && catId !== null) {
       return catId.name || catId.label || "—";
@@ -1567,7 +1640,7 @@ export default function VendorManagement() {
     if (foundByName) return foundByName.name;
 
     return String(catId);
-  };
+  }, [categories]);
 
   const resolveCurrentPlanName = (v) => {
     if (!v) return null;
@@ -1585,12 +1658,18 @@ export default function VendorManagement() {
   };
 
   const [searchInput, setSearchInput] = useState("");
+  const [accountStatusFilter, setAccountStatusFilter] = useState("all");
+  const [verificationFilter, setVerificationFilter] = useState("all");
   const [currentPage, setCurrentPage] = useState(1);
   const [showExcelCard, setShowExcelCard] = useState(false);
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const [exportLoading, setExportLoading] = useState(false);
   const pageSize = 10;
+  const refreshVendorRecords = useCallback(
+    () => dispatch(fetchVendors({ page: 1, limit: 1000, search: "" })),
+    [dispatch]
+  );
 
   const [vendorToDelete, setVendorToDelete] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -1606,33 +1685,37 @@ export default function VendorManagement() {
   const [togglingTopVendorId, setTogglingTopVendorId] = useState(null);
   const [localTopVendorStatus, setLocalTopVendorStatus] = useState({});
 
-  const handleToggleTopRated = async (vendorId, currentVal) => {
+  const handleToggleTopRated = useCallback(async (vendorId) => {
     if (togglingTopVendorId) return;
     setTogglingTopVendorId(vendorId);
     try {
-      const res = await axiosInstance.patch(`/vendor/toprating/${vendorId}`);
-      const isNowTop = res.data?.data?.topRated ?? !currentVal;
-      setLocalTopVendorStatus((prev) => ({ ...prev, [vendorId]: isNowTop }));
-      toast.success(
-        res.data?.message ||
-          `Vendor ${isNowTop ? "marked as Top Listed" : "removed from Top Listed"}`
-      );
+      const response = await toggleVendorTopRating(vendorId);
+      if (response?.success === false) {
+        throw new Error(response.message || "Failed to update Top Listed status");
+      }
+      const serverStatus = response?.data?.topRated ?? response?.topRated;
+      if (typeof serverStatus === "boolean") {
+        setLocalTopVendorStatus((prev) => ({ ...prev, [vendorId]: serverStatus }));
+      } else {
+        await dispatch(fetchVendors({ page: 1, limit: 1000, search: "" })).unwrap();
+      }
+      toast.success(response?.message || "Top Listed status updated");
     } catch (err) {
       toast.error(
-        err.response?.data?.message || "Failed to update Top Listed status"
+        err.response?.data?.message || err.message || "Failed to update Top Listed status"
       );
     } finally {
       setTogglingTopVendorId(null);
     }
-  };
+  }, [togglingTopVendorId, dispatch]);
 
-  const handleOpenPlanHistory = (vendor) => {
+  const handleOpenPlanHistory = useCallback((vendor) => {
     setSelectedVendorForPlan(vendor);
     setShowPlanHistoryModal(true);
     if (vendor?._id) {
       dispatch(fetchVendorPlanHistory(vendor._id));
     }
-  };
+  }, [dispatch]);
 
   const handleClosePlanHistory = () => {
     setShowPlanHistoryModal(false);
@@ -1641,7 +1724,6 @@ export default function VendorManagement() {
   };
 
   const debouncedSearch = useDebounce(searchInput, 400);
-  const prevSearchRef = useRef(debouncedSearch);
 
   const handleFromDateChange = (e) => {
     const val = e.target.value;
@@ -1735,10 +1817,11 @@ export default function VendorManagement() {
     if (!vendors) return [];
     const lowerSearch = debouncedSearch.toLowerCase().trim();
     let result = vendors.filter((v) => {
-      const matchName = v.name?.toLowerCase().includes(lowerSearch);
-      const matchBusiness = v.companyName?.toLowerCase().includes(lowerSearch);
-      const matchPhone = String(v.phone || "").toLowerCase().includes(lowerSearch);
-      return matchName || matchBusiness || matchPhone;
+      const matchName = !lowerSearch || v.name?.toLowerCase().includes(lowerSearch);
+      const matchBusiness = !lowerSearch || v.companyName?.toLowerCase().includes(lowerSearch);
+      const matchPhone = !lowerSearch || String(v.phone || "").toLowerCase().includes(lowerSearch);
+      const matchEmail = !lowerSearch || v.email?.toLowerCase().includes(lowerSearch);
+      return matchName || matchBusiness || matchPhone || matchEmail;
     });
 
     if (fromDate) {
@@ -1761,8 +1844,20 @@ export default function VendorManagement() {
       });
     }
 
+    if (accountStatusFilter !== "all") {
+      result = result.filter(
+        (vendor) => String(vendor.status || "").toLowerCase() === accountStatusFilter
+      );
+    }
+    if (verificationFilter !== "all") {
+      result = result.filter(
+        (vendor) =>
+          String(vendor.verificationStatus || "").toLowerCase() === verificationFilter
+      );
+    }
+
     return result;
-  }, [vendors, debouncedSearch, fromDate, toDate]);
+  }, [vendors, debouncedSearch, fromDate, toDate, accountStatusFilter, verificationFilter]);
 
   const totalEntries = filteredVendors.length;
   const totalPages = Math.ceil(totalEntries / pageSize) || 1;
@@ -1790,8 +1885,8 @@ export default function VendorManagement() {
           typeof v.businessCount === "number"
             ? v.businessCount
             : Array.isArray(v.businessListingsData)
-            ? v.businessListingsData.length
-            : 0,
+              ? v.businessListingsData.length
+              : null,
         businessListingsData: Array.isArray(v.businessListingsData)
           ? v.businessListingsData
           : [],
@@ -1801,14 +1896,25 @@ export default function VendorManagement() {
         phone: v.phone,
         address: v.addressInfo?.officeAddress || "—",
         verificationStatus: v.verificationStatus,
-        status: v.status || "active",
-        listingStatus: v.listingStatus || "active",
-        topRated: Boolean(v.topRated || v.isTopListed),
-        isTopListed: Boolean(v.isTopListed || v.topRated),
+        status: v.status,
+        listingStatus: v.listingStatus,
+        importStatus: v.importStatus,
+        topRated:
+          typeof v.topRated === "boolean"
+            ? v.topRated
+            : typeof v.isTopListed === "boolean"
+              ? v.isTopListed
+              : null,
+        isTopListed:
+          typeof v.isTopListed === "boolean"
+            ? v.isTopListed
+            : typeof v.topRated === "boolean"
+              ? v.topRated
+              : null,
         topPriority: v.topPriority || 0,
         createdAt: v.createdAt,
       })),
-    [paginatedVendors, currentPage, categories]
+    [paginatedVendors, currentPage, getCategoryName]
   );
 
   const handleDeleteConfirm = async () => {
@@ -1900,46 +2006,72 @@ export default function VendorManagement() {
       XLSX.writeFile(workbook, `Service_Providers_Export${dateRangeSuffix}.xlsx`);
       toast.success("Excel sheet downloaded successfully!");
     } catch (error) {
-      console.error("Export failed", error);
-      toast.error("Failed to download service provider list. Please try again.");
+      toast.error(error?.message || "Failed to download service provider list.");
     } finally {
       setExportLoading(false);
     }
   };
 
-  const handleStatusChange = (vendorId, newStatus) => {
-    dispatch(toggleVendorStatus({ vendorId, status: newStatus }));
-  };
-
-  const handleActiveStatusToggle = async (vendorId) => {
+  const handleStatusChange = useCallback(async (vendorId, newStatus) => {
     try {
-      const res = await dispatch(toggleVendorActiveStatus(vendorId)).unwrap();
-      const newStatus = res?.status || res?.data?.status;
-      toast.success(
-        `Service Provider ${newStatus === "active" ? "activated" : "deactivated"} successfully`,
-        { toastId: `vendor-active-status-${vendorId}` }
-      );
+      await dispatch(toggleVendorStatus({ vendorId, status: newStatus })).unwrap();
+    } catch (error) {
+      toast.error(error || "Failed to update verification status");
+      return;
+    }
+    toast.success("Service-provider verification updated");
+    try {
+      await refreshVendorRecords().unwrap();
+    } catch {
+      toast.error("Verification updated, but the service-provider list could not be refreshed.");
+    }
+  }, [dispatch, refreshVendorRecords]);
+
+  const handleActiveStatusToggle = useCallback(async (vendorId) => {
+    let response;
+    try {
+      response = await dispatch(toggleVendorActiveStatus(vendorId)).unwrap();
     } catch (err) {
       toast.error(err || "Failed to update service provider status", {
         toastId: `vendor-active-status-${vendorId}`,
       });
+      return;
     }
-  };
-
-  const handleToggleVendorListing = async (vendorId) => {
+    const status = response?.status || response?.data?.status;
+    toast.success(status
+      ? `Service provider ${status === "active" ? "activated" : "deactivated"}`
+      : "Service-provider account status updated");
     try {
-      const res = await dispatch(toggleVendorListingStatus(vendorId)).unwrap();
-      const newStatus = res?.listingStatus || res?.data?.listingStatus;
-      toast.success(
-        `Listing ${newStatus === "active" ? "activated" : "deactivated"} successfully`,
-        { toastId: `vendor-listing-status-${vendorId}` }
-      );
+      await refreshVendorRecords().unwrap();
+    } catch {
+      toast.error("Account status updated, but the service-provider list could not be refreshed.", {
+        toastId: `vendor-active-refresh-${vendorId}`,
+      });
+    }
+  }, [dispatch, refreshVendorRecords]);
+
+  const handleToggleVendorListing = useCallback(async (vendorId) => {
+    let response;
+    try {
+      response = await dispatch(toggleVendorListingStatus(vendorId)).unwrap();
     } catch (err) {
       toast.error(err || "Failed to update listing status", {
         toastId: `vendor-listing-status-${vendorId}`,
       });
+      return;
     }
-  };
+    const newStatus = response?.listingStatus || response?.data?.listingStatus;
+    toast.success(newStatus
+      ? `Listing ${newStatus === "active" ? "activated" : "deactivated"}`
+      : "Listing status updated");
+    try {
+      await refreshVendorRecords().unwrap();
+    } catch {
+      toast.error("Listing status updated, but the service-provider list could not be refreshed.", {
+        toastId: `vendor-listing-refresh-${vendorId}`,
+      });
+    }
+  }, [dispatch, refreshVendorRecords]);
 
   const handleBulkVerify = () => {
     if (selectedVendorIds.length === 0) return;
@@ -1972,7 +2104,7 @@ export default function VendorManagement() {
                 type="checkbox"
                 checked={isAllPageSelected}
                 onChange={handleSelectAll}
-                className="w-4 h-4 rounded border-gray-300 text-[#16A34A] focus:ring-green-500 cursor-pointer"
+                className="w-4 h-4 rounded border-gray-300 text-[#E8431A] focus:ring-orange-200 cursor-pointer"
               />
             </div>
           );
@@ -1996,7 +2128,7 @@ export default function VendorManagement() {
                 checked={isSelected}
                 disabled={isVerified}
                 onChange={handleSelectRow}
-                className="w-4 h-4 rounded border-gray-300 text-[#16A34A] focus:ring-green-500 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                className="w-4 h-4 rounded border-gray-300 text-[#E8431A] focus:ring-orange-200 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               />
             </div>
           );
@@ -2031,7 +2163,10 @@ export default function VendorManagement() {
         accessorKey: "businessCount",
         header: "Added Businesses",
         cell: ({ row }) => {
-          const count = row.original.businessCount ?? 0;
+          const count = row.original.businessCount;
+          if (typeof count !== "number") {
+            return <span className="text-xs text-slate-500">—</span>;
+          }
           const listings = row.original.businessListingsData || [];
           const tooltipText =
             listings.length > 0
@@ -2163,9 +2298,10 @@ export default function VendorManagement() {
         header: "Top Listed",
         cell: ({ row }) => {
           const vId = row.original._id;
-          const isTop = localTopVendorStatus[vId] !== undefined
-            ? localTopVendorStatus[vId]
-            : Boolean(row.original.isTopListed || row.original.topRated);
+          const isTop = localTopVendorStatus[vId] ?? row.original.isTopListed;
+          if (typeof isTop !== "boolean") {
+            return <span className="text-xs text-slate-500">—</span>;
+          }
           const isToggling = togglingTopVendorId === vId;
 
           return (
@@ -2173,7 +2309,7 @@ export default function VendorManagement() {
               <button
                 type="button"
                 disabled={isToggling}
-                onClick={() => handleToggleTopRated(vId, isTop)}
+                onClick={() => handleToggleTopRated(vId)}
                 className={`group inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer shadow-xs ${
                   isTop
                     ? "bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100"
@@ -2211,10 +2347,26 @@ export default function VendorManagement() {
         ),
       },
       {
+        accessorKey: "importStatus",
+        header: "Import Status",
+        cell: ({ row }) =>
+          row.original.importStatus ? (
+            <span className="inline-flex rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-600">
+              {String(row.original.importStatus)}
+            </span>
+          ) : (
+            <span className="text-xs text-slate-500">—</span>
+          ),
+      },
+      {
         accessorKey: "listingStatus",
         header: "Listing Status",
         cell: ({ row }) => {
-          const isListingActive = row.original.listingStatus !== "inactive";
+          const normalizedStatus = String(row.original.listingStatus || "").toLowerCase();
+          if (normalizedStatus !== "active" && normalizedStatus !== "inactive") {
+            return <span className="text-xs text-slate-500">—</span>;
+          }
+          const isListingActive = normalizedStatus === "active";
           const isToggling = !!toggleListingLoading?.[row.original._id];
           return (
             <div className="flex flex-col items-center justify-center gap-1">
@@ -2262,19 +2414,25 @@ export default function VendorManagement() {
           <div className="flex items-center justify-center gap-1">
             <button
               onClick={() => navigate(`/vendor/${row.original._id}`)}
+              title="View Service Provider"
+              aria-label="View service provider"
               className="p-1.5 cursor-pointer rounded-full hover:bg-gray-100 text-[#007AFF] transition-all"
             >
               <Eye size={20} />
             </button>
             <button
               onClick={() => navigate(`/vendor/${row.original._id}/edit`)}
+              title="Edit Service Provider"
+              aria-label="Edit service provider"
               className="p-1.5 cursor-pointer rounded-full hover:bg-gray-100 text-[#00CFFF] transition-all"
             >
               <Edit size={18} />
             </button>
             <button
               onClick={() => setVendorToDelete(row.original)}
-              className="p-1.5 cursor-pointer rounded-full hover:bg-gray-100 text-[#16A34A] transition-all"
+              title="Delete Service Provider"
+              aria-label="Delete service provider"
+              className="p-1.5 cursor-pointer rounded-full hover:bg-gray-100 text-[#E8431A] transition-all"
             >
               <Trash2 size={20} />
             </button>
@@ -2282,7 +2440,20 @@ export default function VendorManagement() {
         ),
       },
     ],
-    [navigate, toggleLoading, toggleListingLoading, selectedVendorIds, tableData, localTopVendorStatus, togglingTopVendorId]
+    [
+      navigate,
+      toggleLoading,
+      toggleListingLoading,
+      selectedVendorIds,
+      tableData,
+      localTopVendorStatus,
+      togglingTopVendorId,
+      handleActiveStatusToggle,
+      handleOpenPlanHistory,
+      handleStatusChange,
+      handleToggleTopRated,
+      handleToggleVendorListing,
+    ]
   );
 
   const table = useReactTable({
@@ -2321,19 +2492,22 @@ export default function VendorManagement() {
             <div className="relative w-full sm:w-64">
               <Search
                 size={18}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-[#16A34A]"
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-[#E8431A]"
               />
               <input
                 type="text"
                 placeholder="Search by Service Provider Name and Phone"
                 value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                className="pl-10 h-11 pr-4 bg-gray-50 border border-gray-300 rounded-lg text-sm w-full focus:outline-none focus:ring-1 focus:ring-green-500 text-gray-700"
+                onChange={(e) => {
+                  setSearchInput(e.target.value);
+                  setCurrentPage(1);
+                }}
+                className="pl-10 h-11 pr-4 bg-gray-50 border border-gray-300 rounded-lg text-sm w-full focus:outline-none focus:ring-1 focus:ring-orange-200 text-gray-700"
               />
             </div>
 
             {/* From Date */}
-            <div className="flex items-center border border-gray-300 rounded-lg px-3 bg-gray-50 h-11 w-full sm:w-44 focus-within:ring-1 focus-within:ring-green-500 transition-all">
+            <div className="flex items-center border border-gray-300 rounded-lg px-3 bg-gray-50 h-11 w-full sm:w-44 focus-within:ring-1 focus-within:ring-orange-200 transition-all">
               <span className="text-xs text-gray-400 mr-2 font-medium">From:</span>
               <input
                 type="date"
@@ -2345,7 +2519,7 @@ export default function VendorManagement() {
             </div>
 
             {/* To Date */}
-            <div className="flex items-center border border-gray-300 rounded-lg px-3 bg-gray-50 h-11 w-full sm:w-44 focus-within:ring-1 focus-within:ring-green-500 transition-all">
+            <div className="flex items-center border border-gray-300 rounded-lg px-3 bg-gray-50 h-11 w-full sm:w-44 focus-within:ring-1 focus-within:ring-orange-200 transition-all">
               <span className="text-xs text-gray-400 mr-2 font-medium">To:</span>
               <input
                 type="date"
@@ -2367,10 +2541,59 @@ export default function VendorManagement() {
                 <X size={16} />
               </button>
             )}
+            <select
+              aria-label="Filter service providers by account status"
+              value={accountStatusFilter}
+              onChange={(event) => {
+                setAccountStatusFilter(event.target.value);
+                setCurrentPage(1);
+              }}
+              className="h-11 rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-700"
+            >
+              <option value="all">All account statuses</option>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+            <select
+              aria-label="Filter service providers by verification status"
+              value={verificationFilter}
+              onChange={(event) => {
+                setVerificationFilter(event.target.value);
+                setCurrentPage(1);
+              }}
+              className="h-11 rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-700"
+            >
+              <option value="all">All verification statuses</option>
+              <option value="pending">Pending</option>
+              <option value="verified">Verified</option>
+              <option value="rejected">Rejected</option>
+            </select>
+            <button
+              type="button"
+              onClick={() => {
+                setSearchInput("");
+                setAccountStatusFilter("all");
+                setVerificationFilter("all");
+                handleClearDates();
+              }}
+              disabled={!searchInput && accountStatusFilter === "all" && verificationFilter === "all" && !fromDate && !toDate}
+              className="h-11 rounded-lg border border-gray-300 bg-white px-3 text-xs font-semibold text-slate-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Clear filters
+            </button>
           </div>
 
           {/* Right Side: Action Buttons */}
           <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto justify-end">
+            <button
+              type="button"
+              onClick={refreshVendorRecords}
+              disabled={loading}
+              className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 text-xs font-semibold text-slate-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+            >
+              <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
+              Refresh
+            </button>
             {/* Verify Selected Button */}
             <button
               onClick={handleBulkVerify}
@@ -2397,7 +2620,7 @@ export default function VendorManagement() {
             <button
               onClick={handleExport}
               disabled={exportLoading}
-              className="flex items-center justify-center gap-2 bg-[#16A34A] hover:bg-green-600 active:scale-[0.98] text-white text-xs font-semibold px-4 h-11 rounded-lg transition-all shadow-sm cursor-pointer disabled:opacity-60 w-full sm:w-auto"
+              className="flex items-center justify-center gap-2 bg-[#E8431A] hover:bg-[#D03B15] active:scale-[0.98] text-white text-xs font-semibold px-4 h-11 rounded-lg transition-all shadow-sm cursor-pointer disabled:opacity-60 w-full sm:w-auto"
             >
               {exportLoading ? (
                 <>
@@ -2417,21 +2640,34 @@ export default function VendorManagement() {
 
             <button
               onClick={() => setShowExcelCard(true)}
-              className="flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 active:scale-[0.98] text-white text-xs font-semibold px-4 h-11 rounded-lg transition-all shadow-sm cursor-pointer w-full sm:w-auto"
+              className="flex items-center justify-center gap-2 bg-[#E8431A] hover:bg-[#D03B15] active:scale-[0.98] text-white text-xs font-semibold px-4 h-11 rounded-lg transition-all shadow-sm cursor-pointer w-full sm:w-auto"
             >
-              <FileDown size={14} />
+              <Upload size={14} />
               <span>Import Excel</span>
             </button>
 
             <button
               onClick={() => navigate("/addvendor")}
-              className="flex items-center justify-center gap-2 bg-[#16A34A] hover:bg-green-600 active:scale-[0.98] text-white text-xs font-semibold px-4 h-11 rounded-lg transition-all shadow-sm cursor-pointer w-full sm:w-auto"
+              className="flex items-center justify-center gap-2 bg-[#E8431A] hover:bg-[#D03B15] active:scale-[0.98] text-white text-xs font-semibold px-4 h-11 rounded-lg transition-all shadow-sm cursor-pointer w-full sm:w-auto"
             >
               <Plus size={14} />
               <span>Add Service Provider</span>
             </button>
           </div>
         </div>
+
+        {fetchError && vendors.length > 0 && (
+          <div role="alert" className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            <span>Could not refresh service providers: {fetchError}. Showing the last loaded records.</span>
+            <button
+              type="button"
+              onClick={refreshVendorRecords}
+              className="font-semibold underline"
+            >
+              Retry
+            </button>
+          </div>
+        )}
 
         <div className="rounded-2xl overflow-hidden border border-gray-100 shadow-sm min-h-[450px] flex flex-col">
           <div className="overflow-x-auto flex-1">
@@ -2458,6 +2694,21 @@ export default function VendorManagement() {
                   <tr>
                     <td colSpan={columns.length} className="py-20 text-center">
                       <LoaderSpinner />
+                    </td>
+                  </tr>
+                ) : fetchError && vendors.length === 0 ? (
+                  <tr>
+                    <td colSpan={columns.length} className="py-16 text-center">
+                      <p role="alert" className="mb-3 text-sm font-medium text-red-600">
+                        {fetchError}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={refreshVendorRecords}
+                        className="rounded-lg bg-[#E8431A] px-4 py-2 text-xs font-semibold text-white"
+                      >
+                        Retry
+                      </button>
                     </td>
                   </tr>
                 ) : tableData.length > 0 ? (
@@ -2494,7 +2745,7 @@ export default function VendorManagement() {
 
         {!loading && totalEntries > 0 && (
           <div className="mt-6 flex justify-between items-center">
-            <p className="text-[#16A34A] text-sm font-medium">
+            <p className="text-[#E8431A] text-sm font-medium">
               Showing {showingFrom} to {showingTo} of {totalEntries} Entries
             </p>
 
@@ -2518,7 +2769,7 @@ export default function VendorManagement() {
                     <button
                       onClick={() => setCurrentPage(page)}
                       className={`w-10 h-10 rounded-full text-sm font-bold transition-all ${currentPage === page
-                        ? "bg-[#1D2144] text-white shadow-md"
+                        ? "bg-[#E8431A] text-white shadow-md"
                         : "text-gray-500 border border-gray-300 hover:bg-gray-50"
                         }`}
                     >
@@ -2584,16 +2835,28 @@ export default function VendorManagement() {
 
           setBulkVerifying(true);
           try {
-            const promises = eligibleIds.map((id) =>
-              dispatch(toggleVendorStatus({ vendorId: id, status: "verified" })).unwrap()
+            const results = await Promise.allSettled(
+              eligibleIds.map((id) =>
+                dispatch(toggleVendorStatus({ vendorId: id, status: "verified" })).unwrap()
+              )
             );
-            await Promise.all(promises);
-            toast.success(`Successfully verified ${eligibleIds.length} service providers!`);
-            setSelectedVendorIds([]);
-            setShowConfirmModal(false);
-          } catch (error) {
-            console.error("Bulk verification failed:", error);
-            toast.error(typeof error === "string" ? error : "Some selections failed to verify. Please try again.");
+            const succeededCount = results.filter((r) => r.status === "fulfilled").length;
+            const failedIds = eligibleIds.filter((_, idx) => results[idx].status === "rejected");
+
+            await refreshVendorRecords().unwrap().catch(() => {});
+
+            if (failedIds.length === 0) {
+              toast.success(`Successfully verified ${succeededCount} service provider${succeededCount === 1 ? "" : "s"}!`);
+              setSelectedVendorIds([]);
+              setShowConfirmModal(false);
+            } else if (succeededCount > 0) {
+              toast.warn(`Verified ${succeededCount} service provider${succeededCount === 1 ? "" : "s"}; ${failedIds.length} failed.`);
+              setSelectedVendorIds(failedIds);
+              setShowConfirmModal(false);
+            } else {
+              const firstError = results.find((r) => r.status === "rejected")?.reason;
+              toast.error(typeof firstError === "string" ? firstError : "Failed to verify selected service providers.");
+            }
           } finally {
             setBulkVerifying(false);
           }

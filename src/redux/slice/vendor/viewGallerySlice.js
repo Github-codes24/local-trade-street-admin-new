@@ -1,22 +1,21 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
+import { getVendorGalleryById } from "../../../services/vendorService";
 
-const API_URL = `${import.meta.env.VITE_API_BASE_URL}/admin/vendor/getVendorGallerybyId`;
-
-// Thunk to fetch single gallery item
 export const fetchGalleryDetail = createAsyncThunk(
   "galleryDetail/fetchDetail",
   async (photoId, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.get(`${API_URL}/${photoId}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-      return response.data.data;
+      const response = await getVendorGalleryById(photoId);
+      if (response?.success === false) {
+        throw new Error(response.message || "Failed to fetch details");
+      }
+      return response?.data ?? response;
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || "Failed to fetch details");
+      return rejectWithValue(
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to fetch details"
+      );
     }
   }
 );
@@ -29,7 +28,6 @@ const galleryDetailSlice = createSlice({
     error: null,
   },
   reducers: {
-    // Ye function export hona zaroori hai
     resetDetail: (state) => {
       state.photo = null;
       state.error = null;
@@ -53,6 +51,5 @@ const galleryDetailSlice = createSlice({
   },
 });
 
-// Dono cheezein export karni hain
 export const { resetDetail } = galleryDetailSlice.actions;
 export default galleryDetailSlice.reducer;

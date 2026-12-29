@@ -1,34 +1,26 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
 import { toast } from "react-toastify";
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+import { createVendorBanner } from "../../../services/vendorService";
 
 export const addVendorBanner = createAsyncThunk(
   "banner/addVendorBanner",
   async ({ vendorId, formData }, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.post(
-        `${API_BASE_URL}/admin/vendor/adminAddBannerforVendor/${vendorId}`,
-        formData,
-        {
-          headers: {
-            "Content-Type": "multipart/form-data",
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
-
-      toast.success(response.data.message || "Banner added successfully!");
-      return response.data;
+      const response = await createVendorBanner(vendorId, formData);
+      if (response?.success === false) {
+        throw new Error(response.message || "Failed to add banner");
+      }
+      toast.success(response?.message || "Banner added successfully!");
+      return response;
     } catch (error) {
       const errorMessage =
-        error.response?.data?.message || "Something went wrong";
+        error?.response?.data?.message ||
+        error?.message ||
+        "Something went wrong";
       toast.error(errorMessage);
       return rejectWithValue(errorMessage);
     }
-  },
+  }
 );
 
 const bannerSlice = createSlice({
@@ -49,6 +41,7 @@ const bannerSlice = createSlice({
     builder
       .addCase(addVendorBanner.pending, (state) => {
         state.loading = true;
+        state.error = null;
       })
       .addCase(addVendorBanner.fulfilled, (state) => {
         state.loading = false;

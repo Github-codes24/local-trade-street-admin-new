@@ -1,26 +1,17 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
-
-const BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || "https://e-talash-backend.onrender.com/api";
+import { getRevenueById } from "../../../services/revenueService";
 
 export const fetchRevenueById = createAsyncThunk(
   "revenueDetails/fetchById",
   async (id, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-
-      const response = await axios.get(
-        `${BASE_URL}/admin/revenue/getbyid/${id}`, // Env variable use kiya
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+      return await getRevenueById(id);
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data || {
+          message: error.message || "Error fetching details",
         },
       );
-      return response.data;
-    } catch (error) {
-      return rejectWithValue(error.response?.data || "Error fetching details");
     }
   },
 );
@@ -46,7 +37,7 @@ const revenueDetailsSlice = createSlice({
       })
       .addCase(fetchRevenueById.fulfilled, (state, action) => {
         state.loading = false;
-        state.data = action.payload.data;
+        state.data = action.payload?.data || null;
       })
       .addCase(fetchRevenueById.rejected, (state, action) => {
         state.loading = false;
