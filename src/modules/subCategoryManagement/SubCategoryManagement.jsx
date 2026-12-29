@@ -451,12 +451,12 @@ const SubCategoryManagement = () => {
 
             <button
               onClick={() => setRequestsModalOpen(true)}
-              className="flex items-center cursor-pointer gap-2 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-sm font-semibold px-4 py-2.5 rounded-lg transition-all shadow-xs"
+              className="flex items-center cursor-pointer gap-2 bg-orange-50 hover:bg-orange-100 text-[#E23E08] border border-orange-200 text-sm font-semibold px-4 py-2.5 rounded-lg transition-all shadow-xs"
             >
-              <FolderPlus size={18} className="text-amber-600" />
+              <FolderPlus size={18} className="text-[#E8431A]" />
               <span>Subcategory Requests</span>
               {categoryRequests.length > 0 && (
-                <span className="bg-amber-500 text-white text-xs px-2 py-0.5 rounded-full font-bold">
+                <span className="bg-[#E8431A] text-white text-xs px-2 py-0.5 rounded-full font-bold">
                   {subCategoryRequests.length > 0 ? subCategoryRequests.length : categoryRequests.length}
                 </span>
               )}
@@ -599,30 +599,30 @@ const SubCategoryManagement = () => {
         {/* Vendor Category & Subcategory Requests Modal */}
         {requestsModalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-            <div className="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-              <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-amber-50 to-orange-50">
+            <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-2xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+              <div className="px-6 py-4 border-b border-[#E2E8F0] flex items-center justify-between bg-orange-50/70">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-700">
+                  <div className="w-10 h-10 rounded-xl bg-orange-100 border border-orange-200 flex items-center justify-center text-[#E8431A]">
                     <FolderPlus size={20} />
                   </div>
                   <div>
-                    <h2 className="text-lg font-bold text-gray-900">
+                    <h2 className="text-lg font-bold text-[#353535]">
                       Vendor Category & Subcategory Requests
                     </h2>
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-slate-500">
                       Review requests submitted by vendors
                     </p>
                   </div>
                 </div>
                 <button
                   onClick={() => setRequestsModalOpen(false)}
-                  className="w-8 h-8 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-700 flex items-center justify-center transition cursor-pointer"
+                  className="w-8 h-8 rounded-lg hover:bg-orange-100 text-slate-400 hover:text-[#E23E08] flex items-center justify-center transition cursor-pointer"
                 >
                   <X size={18} />
                 </button>
               </div>
 
-              <div className="p-5 overflow-y-auto flex-1 space-y-3 bg-gray-50/50">
+              <div className="p-5 overflow-y-auto flex-1 space-y-3 bg-[#F3F4F6]">
                 {requestsLoading ? (
                   <div className="py-16 flex justify-center">
                     <LoaderSpinner />
@@ -633,13 +633,13 @@ const SubCategoryManagement = () => {
                     <button
                       type="button"
                       onClick={fetchCategoryRequests}
-                      className="px-4 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer"
+                      className="px-4 py-1.5 rounded-lg bg-[#E8431A] hover:bg-[#D03B15] text-xs font-semibold text-white cursor-pointer transition-colors"
                     >
                       Retry
                     </button>
                   </div>
                 ) : categoryRequests.length === 0 ? (
-                  <div className="py-16 text-center text-gray-500 text-sm">
+                  <div className="py-16 text-center text-slate-500 text-sm">
                     No pending requests from vendors.
                   </div>
                 ) : (
@@ -660,12 +660,12 @@ const SubCategoryManagement = () => {
                         ? "bg-purple-50 text-purple-700 border-purple-200"
                         : req.type === "subcategory"
                         ? "bg-blue-50 text-blue-700 border-blue-200"
-                        : "bg-emerald-50 text-emerald-700 border-emerald-200";
+                        : "bg-orange-50 text-[#E23E08] border-orange-200";
 
                     return (
                       <div
                         key={req._id}
-                        className="p-4 rounded-xl border border-gray-200 bg-white hover:border-gray-300 shadow-xs transition-all flex flex-col md:flex-row md:items-center justify-between gap-4"
+                        className="p-4 rounded-xl border border-[#E2E8F0] bg-white hover:border-orange-200 shadow-xs transition-all flex flex-col md:flex-row md:items-center justify-between gap-4"
                       >
                         <div className="flex-1 min-w-0 space-y-1.5">
                           <div className="flex items-center gap-2 flex-wrap">
@@ -674,28 +674,28 @@ const SubCategoryManagement = () => {
                             >
                               {req.type}
                             </span>
-                            <span className="text-xs text-gray-500 font-medium">
+                            <span className="text-xs text-slate-500 font-medium">
                               From: <span className="capitalize">{req.source?.replace(/_/g, " ")}</span>
                             </span>
                           </div>
 
                           {req.requestedCategoryName && (
-                            <p className="text-sm text-gray-700">
-                              <span className="font-semibold text-gray-900">Category: </span>
+                            <p className="text-sm text-[#353535]">
+                              <span className="font-semibold text-[#353535]">Category: </span>
                               <span className="font-bold text-[#E8431A]">{req.requestedCategoryName}</span>
                             </p>
                           )}
 
                           {!req.requestedCategoryName && req.parentCategoryName && (
-                            <p className="text-sm text-gray-700">
-                              <span className="font-semibold text-gray-900">Parent Category: </span>
+                            <p className="text-sm text-[#353535]">
+                              <span className="font-semibold text-[#353535]">Parent Category: </span>
                               <span className="font-bold text-[#E8431A]">{req.parentCategoryName}</span>
                             </p>
                           )}
 
                           {subList.length > 0 && (
-                            <div className="text-sm text-gray-700 flex items-center gap-1.5 flex-wrap">
-                              <span className="font-semibold text-gray-900">
+                            <div className="text-sm text-[#353535] flex items-center gap-1.5 flex-wrap">
+                              <span className="font-semibold text-[#353535]">
                                 {subList.length > 1 ? "Subcategories:" : "Subcategory:"}
                               </span>
                               {subList.map((sub, sIdx) => (
@@ -704,24 +704,24 @@ const SubCategoryManagement = () => {
                                   to={`/add-sub-category?name=${encodeURIComponent(sub)}${catParam}`}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-semibold rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 hover:border-blue-300 transition cursor-pointer"
+                                  className="inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-semibold rounded-md bg-orange-50 hover:bg-orange-100 text-[#E23E08] border border-orange-200 transition cursor-pointer"
                                   title={`Click to add subcategory "${sub}" in new tab`}
                                 >
-                                  <Plus size={12} className="text-blue-600" />
+                                  <Plus size={12} className="text-[#E8431A]" />
                                   <span>{sub}</span>
                                 </Link>
                               ))}
                               {req.parentCategoryName && req.requestedCategoryName ? (
-                                <span className="text-xs text-gray-400">
+                                <span className="text-xs text-slate-400">
                                   (under {req.parentCategoryName})
                                 </span>
                               ) : null}
                             </div>
                           )}
 
-                          <p className="text-xs text-gray-500">
+                          <p className="text-xs text-slate-500">
                             Requester:{" "}
-                            <span className="text-gray-700 font-medium">{req.requesterName}</span>
+                            <span className="text-[#353535] font-medium">{req.requesterName}</span>
                             {req.requesterPhone ? ` • ${req.requesterPhone}` : ""}
                             {req.requesterEmail ? ` • ${req.requesterEmail}` : ""}
                           </p>
@@ -744,7 +744,7 @@ const SubCategoryManagement = () => {
                               to={`/add-sub-category?name=${encodeURIComponent(subList[0])}${catParam}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors shadow-xs"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-white hover:bg-orange-50 text-[#E23E08] border border-orange-200 rounded-lg transition-colors shadow-xs"
                               title={subList.length > 1 ? `Add Sub (starts with ${subList[0]}) in new tab` : "Add Subcategory in new tab"}
                             >
                               <Plus size={14} /> Add Sub
