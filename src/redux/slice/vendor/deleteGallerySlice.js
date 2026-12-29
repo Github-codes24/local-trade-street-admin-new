@@ -1,48 +1,48 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
 import { toast } from "react-toastify";
+import {
+  deleteMultipleVendorGalleryImages,
+  deleteVendorGalleryImage,
+} from "../../../services/vendorService";
 
-const BASE_URL = `${import.meta.env.VITE_API_BASE_URL}/admin/vendor`;
-
-// Delete Thunk
 export const deleteGalleryPhoto = createAsyncThunk(
   "gallery/deletePhoto",
   async (photoId, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.delete(
-        `${BASE_URL}/deleteVendorGallery/${photoId}`,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
-      toast.success(response.data.message || "Gallery photo deleted successfully");
+      const response = await deleteVendorGalleryImage(photoId);
+      if (response?.success === false) {
+        throw new Error(response.message || "Delete failed");
+      }
+      toast.success(response?.message || "Gallery photo deleted successfully");
       return photoId;
     } catch (error) {
-      const msg = error.response?.data?.message || "Delete failed";
+      const msg =
+        error?.response?.data?.message || error?.message || "Delete failed";
       toast.error(msg);
       return rejectWithValue(msg);
     }
   }
 );
 
-// Delete Multiple Thunk
 export const deleteMultipleGalleryPhotos = createAsyncThunk(
   "gallery/deleteMultiplePhotos",
   async (photoIds, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.post(
-        `${BASE_URL}/delete-multiple-gallery`,
-        { ids: photoIds },
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
+      const response = await deleteMultipleVendorGalleryImages(photoIds);
+      if (response?.success === false) {
+        throw new Error(
+          response.message || "Failed to delete selected photos"
+        );
+      }
+      toast.success(
+        response?.message || "Selected gallery photos deleted successfully"
       );
-      toast.success(response.data.message || "Selected gallery photos deleted successfully");
       return photoIds;
     } catch (error) {
-      const msg = error.response?.data?.message || "Failed to delete selected photos";
+      const msg =
+        error?.response?.data?.message ||
+        error?.message ||
+        "Failed to delete selected photos";
       toast.error(msg);
       return rejectWithValue(msg);
     }
@@ -63,6 +63,7 @@ const deleteGallerySlice = createSlice({
     builder
       .addCase(deleteGalleryPhoto.pending, (state) => {
         state.loading = true;
+        state.error = null;
       })
       .addCase(deleteGalleryPhoto.fulfilled, (state) => {
         state.loading = false;
@@ -74,6 +75,7 @@ const deleteGallerySlice = createSlice({
       })
       .addCase(deleteMultipleGalleryPhotos.pending, (state) => {
         state.loading = true;
+        state.error = null;
       })
       .addCase(deleteMultipleGalleryPhotos.fulfilled, (state) => {
         state.loading = false;

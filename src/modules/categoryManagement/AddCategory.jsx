@@ -18,7 +18,6 @@ const AddCategory = () => {
 
   // Image state
   const [file, setFile] = useState(null);
-  const [fileName, setFileName] = useState("No File Choosen");
   const [imagePreview, setImagePreview] = useState(null);
   const [fullScreenPreview, setFullScreenPreview] = useState({
     isOpen: false,
@@ -28,12 +27,11 @@ const AddCategory = () => {
 
   // Icon state
   const [iconFile, setIconFile] = useState(null);
-  const [iconFileName, setIconFileName] = useState("No File Choosen");
   const [iconPreview, setIconPreview] = useState(null);
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { loading, success } = useSelector((state) => state.category);
+  const { loading, success, error } = useSelector((state) => state.category);
 
   const validateCategoryName = (val) => {
     const trimmed = val.trim();
@@ -59,18 +57,25 @@ const AddCategory = () => {
     setNameError(err);
   };
 
+  useEffect(() => {
+    return () => {
+      if (imagePreview && imagePreview.startsWith("blob:")) {
+        URL.revokeObjectURL(imagePreview);
+      }
+    };
+  }, [imagePreview]);
+
   const handleFileChange = (e) => {
     const selectedFile = e.target.files[0];
     if (selectedFile) {
       if (!selectedFile.type.startsWith("image/")) {
         setImageError("Enter proper category image (image files only)");
         setFile(null);
-        setFileName("No File Chosen");
         setImagePreview(null);
+        e.target.value = "";
         return;
       }
       setFile(selectedFile);
-      setFileName(selectedFile.name);
       setImageError("");
       setImagePreview(URL.createObjectURL(selectedFile));
     } else {
@@ -84,12 +89,11 @@ const AddCategory = () => {
       if (!selectedFile.type.startsWith("image/")) {
         setIconError("Enter proper category icon (image files only)");
         setIconFile(null);
-        setIconFileName("No File Chosen");
         setIconPreview(null);
+        e.target.value = "";
         return;
       }
       setIconFile(selectedFile);
-      setIconFileName(selectedFile.name);
       setIconError("");
       const reader = new FileReader();
       reader.onloadend = () => setIconPreview(reader.result);
@@ -147,7 +151,7 @@ const AddCategory = () => {
         <div className="flex items-center gap-4 mb-4">
           <button
             onClick={() => navigate(-1)}
-            className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#16A34A] hover:border-green-200 transition-all shadow-sm flex-shrink-0"
+            className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#E8431A] hover:border-orange-300 transition-all shadow-sm flex-shrink-0"
           >
             <ArrowLeft size={17} />
           </button>
@@ -161,6 +165,12 @@ const AddCategory = () => {
             Category Details
           </h2>
 
+          {error && (
+            <div role="alert" className="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              {error}
+            </div>
+          )}
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6">
             {/* Category Name */}
             <div className="md:col-span-2">
@@ -171,10 +181,10 @@ const AddCategory = () => {
                 type="text"
                 value={name}
                 onChange={handleNameChange}
-                maxLength={50}
+                maxLength={80}
                 placeholder="Enter Category Name"
                 className={`w-full h-[48px] bg-[#F7F8F9] border rounded-[8px] px-4 outline-none text-[15px] transition-colors ${
-                  nameError ? "border-red-500 focus:border-red-500" : "border-gray-300 focus:border-[#16A34A]"
+                  nameError ? "border-red-500 focus:border-red-500" : "border-gray-300 focus:border-[#E8431A]"
                 }`}
               />
               {nameError && (
@@ -191,7 +201,7 @@ const AddCategory = () => {
                 className={`relative w-full h-36 bg-[#F7F8F9] border-2 border-dashed rounded-xl flex items-center justify-center overflow-hidden transition ${
                   imageError
                     ? "border-red-500"
-                    : "border-gray-300 hover:border-[#16A34A]"
+                    : "border-gray-300 hover:border-[#E8431A]"
                 }`}
               >
                 {imagePreview ? (
@@ -211,12 +221,12 @@ const AddCategory = () => {
                             title: "Category Image",
                           })
                         }
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/95 text-[#16A34A] border border-emerald-200 shadow-xs hover:bg-emerald-50 cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/95 text-[#E8431A] border border-emerald-200 shadow-xs hover:bg-orange-50 cursor-pointer"
                       >
                         <Maximize2 size={12} />
                         Full Screen
                       </button>
-                      <label className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#16A34A] text-white shadow-xs hover:bg-green-700 cursor-pointer">
+                      <label className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#E8431A] text-white shadow-xs hover:bg-[#D03B15] cursor-pointer">
                         Change
                         <input
                           type="file"
@@ -228,8 +238,8 @@ const AddCategory = () => {
                     </div>
                   </>
                 ) : (
-                  <label className="w-full h-full flex flex-col items-center justify-center gap-1.5 cursor-pointer hover:bg-emerald-50/40 transition">
-                    <UploadCloud size={26} className="text-[#16A34A]" />
+                  <label className="w-full h-full flex flex-col items-center justify-center gap-1.5 cursor-pointer hover:bg-orange-50 transition">
+                    <UploadCloud size={26} className="text-[#E8431A]" />
                     <span className="text-sm font-semibold text-gray-700">
                       Click to upload Category Image
                     </span>
@@ -257,7 +267,7 @@ const AddCategory = () => {
                 className={`relative w-full h-36 bg-[#F7F8F9] border-2 border-dashed rounded-xl flex items-center justify-center overflow-hidden transition ${
                   iconError
                     ? "border-red-500"
-                    : "border-gray-300 hover:border-[#16A34A]"
+                    : "border-gray-300 hover:border-[#E8431A]"
                 }`}
               >
                 {iconPreview ? (
@@ -277,12 +287,12 @@ const AddCategory = () => {
                             title: "Category Icon",
                           })
                         }
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/95 text-[#16A34A] border border-emerald-200 shadow-xs hover:bg-emerald-50 cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/95 text-[#E8431A] border border-emerald-200 shadow-xs hover:bg-orange-50 cursor-pointer"
                       >
                         <Maximize2 size={12} />
                         Full Screen
                       </button>
-                      <label className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#16A34A] text-white shadow-xs hover:bg-green-700 cursor-pointer">
+                      <label className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#E8431A] text-white shadow-xs hover:bg-[#D03B15] cursor-pointer">
                         Change
                         <input
                           type="file"
@@ -294,8 +304,8 @@ const AddCategory = () => {
                     </div>
                   </>
                 ) : (
-                  <label className="w-full h-full flex flex-col items-center justify-center gap-1.5 cursor-pointer hover:bg-emerald-50/40 transition">
-                    <UploadCloud size={26} className="text-[#16A34A]" />
+                  <label className="w-full h-full flex flex-col items-center justify-center gap-1.5 cursor-pointer hover:bg-orange-50 transition">
+                    <UploadCloud size={26} className="text-[#E8431A]" />
                     <span className="text-sm font-semibold text-gray-700">
                       Click to upload Category Icon
                     </span>
@@ -327,7 +337,7 @@ const AddCategory = () => {
           <button
             onClick={handleSubmit}
             disabled={loading}
-            className="flex items-center cursor-pointer gap-2 bg-[#16A34A] hover:bg-green-600 text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition-all shadow-sm"
+            className="flex items-center cursor-pointer gap-2 bg-[#E8431A] hover:bg-[#D03B15] text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition-all shadow-sm"
           >
             {loading ? (
               <Loader2 className="animate-spin" size={20} />

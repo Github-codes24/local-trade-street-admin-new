@@ -1,32 +1,26 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
 import { toast } from "react-toastify";
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+import { createVendorService } from "../../../services/vendorService";
 
 export const addVendorService = createAsyncThunk(
   "vendorService/add",
   async ({ vendorId, formData }, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.post(
-        `${API_BASE_URL}/admin/vendor/addVendorService/${vendorId}`,
-        formData,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "multipart/form-data",
-          },
-        },
-      );
-      toast.success(response.data.message || "Service added successfully");
-      return response.data;
+      const response = await createVendorService(vendorId, formData);
+      if (response?.success === false) {
+        throw new Error(response.message || "Failed to add service");
+      }
+      toast.success(response?.message || "Service added successfully");
+      return response;
     } catch (error) {
-      const message = error.response?.data?.message || "Failed to add service";
+      const message =
+        error?.response?.data?.message ||
+        error?.message ||
+        "Failed to add service";
       toast.error(message);
       return rejectWithValue(message);
     }
-  },
+  }
 );
 
 const addServiceSlice = createSlice({
@@ -43,14 +37,15 @@ const addServiceSlice = createSlice({
     builder
       .addCase(addVendorService.pending, (state) => {
         state.loading = true;
+        state.error = null;
       })
       .addCase(addVendorService.fulfilled, (state) => {
         state.loading = false;
         state.success = true;
       })
-      .addCase(addVendorService.rejected, (state) => {
+      .addCase(addVendorService.rejected, (state, action) => {
         state.loading = false;
-        state.error = true;
+        state.error = action.payload;
       });
   },
 });

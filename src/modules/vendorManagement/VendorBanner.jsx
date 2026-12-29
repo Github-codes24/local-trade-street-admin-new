@@ -1,11 +1,13 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
+import { toast } from "react-toastify";
 import { fetchVendorBanners } from "../../redux/slice/vendor/viewBannerSlice";
 import {
   deleteVendorBanner,
   resetDeleteState,
 } from "../../redux/slice/vendor/deleteBannerSlice";
+import { updateAdminVendorBannerStatusRecord } from "../../services/vendorService";
 import {
   ArrowLeft,
   Plus,
@@ -25,12 +27,14 @@ import {
   Clock,
   CheckCircle2,
   XCircle,
+  Search,
+  Power,
 } from "lucide-react";
 import ImagePreviewModal from "../../components/common/ImagePreviewModal";
 
 const LoaderSpinner = () => (
   <div className="flex flex-col justify-center items-center py-20 w-full">
-    <div className="inline-block animate-spin rounded-full h-12 w-12 border-t-4 border-b-4 border-emerald-600"></div>
+    <div className="inline-block animate-spin rounded-full h-12 w-12 border-t-4 border-b-4 border-[#E8431A]"></div>
     <p className="text-slate-500 text-sm mt-4 font-medium">Loading Banners & Usage History...</p>
   </div>
 );
@@ -46,6 +50,7 @@ const VendorBanner = () => {
     creditsSummary = null,
     creditHistory = [],
     loading,
+    error: fetchError,
   } = useSelector((state) => state.vendorBanners || {});
   const { loading: deleteLoading, success: deleteSuccess } = useSelector(
     (state) => state.deleteBanner || {}
@@ -54,6 +59,9 @@ const VendorBanner = () => {
   // Local States
   const [entriesPerPage] = useState(10);
   const [currentPage, setCurrentPage] = useState(1);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [togglingBannerId, setTogglingBannerId] = useState(null);
   const [showModal, setShowModal] = useState(false);
   const [selectedBannerId, setSelectedBannerId] = useState(null);
 
@@ -95,12 +103,52 @@ const VendorBanner = () => {
     }
   };
 
-  const bannerList = Array.isArray(banners) ? banners : [];
-  const totalEntries = bannerList.length;
+  const handleToggleBannerStatus = async (banner) => {
+    if (!banner?._id || togglingBannerId) return;
+    const nextStatus = banner.status === "approved" ? "rejected" : "approved";
+    setTogglingBannerId(banner._id);
+    try {
+      const response = await updateAdminVendorBannerStatusRecord(banner._id, nextStatus);
+      if (response?.success === false) {
+        throw new Error(response.message || "Failed to update banner status");
+      }
+      toast.success(
+        response?.message ||
+          `Banner ${nextStatus === "approved" ? "activated" : "deactivated"}`
+      );
+      dispatch(fetchVendorBanners(id));
+    } catch (err) {
+      toast.error(
+        err?.response?.data?.message || err?.message || "Failed to update banner status"
+      );
+    } finally {
+      setTogglingBannerId(null);
+    }
+  };
+
+  const bannerList = useMemo(() => (Array.isArray(banners) ? banners : []), [banners]);
+  const filteredBanners = useMemo(() => {
+    const q = search.toLowerCase().trim();
+    return bannerList.filter((banner) => {
+      const matchesSearch =
+        !q ||
+        (banner.title || "").toLowerCase().includes(q) ||
+        (banner.bannerPosition || "").toLowerCase().includes(q) ||
+        (banner.city || "").toLowerCase().includes(q) ||
+        (banner.state || "").toLowerCase().includes(q) ||
+        (banner.categoryId?.name || "").toLowerCase().includes(q);
+      const normalizedStatus = String(banner.status || "").toLowerCase();
+      const matchesStatus =
+        statusFilter === "all" || normalizedStatus === statusFilter;
+      return matchesSearch && matchesStatus;
+    });
+  }, [bannerList, search, statusFilter]);
+
+  const totalEntries = filteredBanners.length;
   const totalPages = Math.max(1, Math.ceil(totalEntries / entriesPerPage));
   const startIdx = (currentPage - 1) * entriesPerPage;
   const endIdx = Math.min(startIdx + entriesPerPage, totalEntries);
-  const visibleBanners = bannerList.slice(startIdx, endIdx);
+  const visibleBanners = filteredBanners.slice(startIdx, endIdx);
 
   const canPrev = currentPage > 1;
   const canNext = currentPage < totalPages;
@@ -172,7 +220,7 @@ const VendorBanner = () => {
           <div className="flex items-center gap-3">
             <button
               onClick={() => navigate(`/vendor/${id}`)}
-              className="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-600 hover:text-emerald-600 hover:bg-emerald-50/60 hover:border-emerald-200 transition-all shadow-xs"
+              className="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-600 hover:text-[#E8431A] hover:bg-orange-50 hover:border-orange-200 transition-all shadow-xs"
               title="Back to Vendor Profile"
             >
               <ArrowLeft size={18} />
@@ -195,7 +243,7 @@ const VendorBanner = () => {
           <div className="flex items-center gap-3">
             <button
               onClick={() => navigate(`/vendor/${id}/banners/add`)}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-xs transition-all active:scale-95"
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-[#E8431A] hover:bg-[#D03B15] shadow-xs transition-all active:scale-95"
             >
               <Plus size={16} strokeWidth={2.5} />
               <span>Add Banner</span>
@@ -241,7 +289,7 @@ const VendorBanner = () => {
           <div className="mt-4">
             <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
               <div
-                className="h-full bg-emerald-600 transition-all duration-500 rounded-full"
+                className="h-full bg-[#E8431A] transition-all duration-500 rounded-full"
                 style={{ width: `${isUnlimited ? 100 : usagePercent}%` }}
               />
             </div>
@@ -250,14 +298,44 @@ const VendorBanner = () => {
 
         {/* ── Banners Table ── */}
         <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+          <div className="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
               <ImageIcon size={18} className="text-emerald-600" />
               Active Banners
             </h3>
-            <span className="text-xs font-semibold text-slate-400">
-              Showing {totalEntries > 0 ? startIdx + 1 : 0}–{endIdx} of {totalEntries}
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative">
+                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  aria-label="Search provider banners"
+                  placeholder="Search title, position, location..."
+                  value={search}
+                  onChange={(e) => {
+                    setSearch(e.target.value);
+                    setCurrentPage(1);
+                  }}
+                  className="pl-8 pr-3 h-9 rounded-lg border border-slate-200 bg-slate-50 text-xs text-slate-700 outline-none focus:border-[#E8431A] w-56"
+                />
+              </div>
+              <select
+                aria-label="Filter provider banners by status"
+                value={statusFilter}
+                onChange={(e) => {
+                  setStatusFilter(e.target.value);
+                  setCurrentPage(1);
+                }}
+                className="h-9 px-3 rounded-lg border border-slate-200 bg-slate-50 text-xs text-slate-700 outline-none focus:border-[#E8431A] cursor-pointer"
+              >
+                <option value="all">All Statuses</option>
+                <option value="approved">Live / Approved</option>
+                <option value="pending">Pending Approval</option>
+                <option value="rejected">Rejected</option>
+              </select>
+              <span className="text-xs font-semibold text-slate-400">
+                Showing {totalEntries > 0 ? startIdx + 1 : 0}–{endIdx} of {totalEntries}
+              </span>
+            </div>
           </div>
 
           <div className="overflow-x-auto">
@@ -291,18 +369,37 @@ const VendorBanner = () => {
                       <LoaderSpinner />
                     </td>
                   </tr>
+                ) : fetchError ? (
+                  <tr>
+                    <td colSpan={6} className="py-14 text-center">
+                      <div className="flex flex-col items-center justify-center gap-3 text-red-600">
+                        <p role="alert" className="text-sm font-medium">{fetchError}</p>
+                        <button
+                          type="button"
+                          onClick={() => id && dispatch(fetchVendorBanners(id))}
+                          className="rounded-lg bg-[#E8431A] px-4 py-2 text-xs font-semibold text-white cursor-pointer"
+                        >
+                          Retry
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
                 ) : visibleBanners.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="text-center py-14 text-slate-400 text-sm font-medium">
                       <div className="flex flex-col items-center justify-center space-y-2">
                         <ImageIcon size={28} className="text-slate-300" />
-                        <p>No banners uploaded by this vendor yet.</p>
+                        <p>
+                          {search || statusFilter !== "all"
+                            ? "No banners match your current search or filter."
+                            : "No banners uploaded by this vendor yet."}
+                        </p>
                       </div>
                     </td>
                   </tr>
                 ) : (
                   visibleBanners.map((banner, idx) => {
-                    const bannerSrc = banner.image || "https://via.placeholder.com/160x90?text=No+Banner";
+                    const bannerSrc = banner.image || null;
                     const bannerTitle = banner.title || banner.bannerPosition || "Promotional Banner";
 
                     return (
@@ -316,27 +413,34 @@ const VendorBanner = () => {
 
                         {/* Banner Preview Thumbnail */}
                         <td className="px-6 py-4">
-                          <div
-                            onClick={() =>
-                              setPreviewModal({
-                                isOpen: true,
-                                imageUrl: bannerSrc,
-                                title: bannerTitle,
-                                subtitle: `Position: ${banner.bannerPosition || "Banner"}`,
-                              })
-                            }
-                            className="group/img relative w-36 h-20 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 cursor-pointer shadow-2xs"
-                            title="Click to preview full size"
-                          >
-                            <img
-                              src={bannerSrc}
-                              alt={bannerTitle}
-                              className="w-full h-full object-cover transition-transform duration-300 group-hover/img:scale-105"
-                            />
-                            <div className="absolute inset-0 bg-black/30 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center text-white">
-                              <ZoomIn size={16} />
+                          {bannerSrc ? (
+                            <div
+                              onClick={() =>
+                                setPreviewModal({
+                                  isOpen: true,
+                                  imageUrl: bannerSrc,
+                                  title: bannerTitle,
+                                  subtitle: `Position: ${banner.bannerPosition || "Banner"}`,
+                                })
+                              }
+                              className="group/img relative w-36 h-20 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 cursor-pointer shadow-2xs"
+                              title="Click to preview full size"
+                            >
+                              <img
+                                src={bannerSrc}
+                                alt={bannerTitle}
+                                className="w-full h-full object-cover transition-transform duration-300 group-hover/img:scale-105"
+                              />
+                              <div className="absolute inset-0 bg-black/30 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center text-white">
+                                <ZoomIn size={16} />
+                              </div>
                             </div>
-                          </div>
+                          ) : (
+                            <div className="w-36 h-20 rounded-xl border border-dashed border-slate-200 bg-slate-50 flex flex-col items-center justify-center text-slate-400">
+                              <ImageIcon size={20} className="mb-1" />
+                              <span className="text-[10px] font-medium">No Image</span>
+                            </div>
+                          )}
                         </td>
 
                         {/* Title & Position */}
@@ -379,17 +483,35 @@ const VendorBanner = () => {
                         <td className="px-6 py-4 text-center">
                           <div className="flex items-center justify-center gap-1.5">
                             <button
+                              type="button"
+                              disabled={togglingBannerId === banner._id}
+                              onClick={() => handleToggleBannerStatus(banner)}
+                              title={banner.status === "approved" ? "Deactivate Banner" : "Activate / Approve Banner"}
+                              aria-label={banner.status === "approved" ? "Deactivate banner" : "Activate banner"}
+                              className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors disabled:opacity-50 ${
+                                banner.status === "approved"
+                                  ? "text-emerald-600 hover:bg-emerald-50"
+                                  : "text-amber-600 hover:bg-amber-50"
+                              }`}
+                            >
+                              <Power size={15} className={togglingBannerId === banner._id ? "animate-spin" : ""} />
+                            </button>
+                            <button
+                              type="button"
                               onClick={() =>
                                 navigate(`/vendor/${id}/banners/edit/${banner._id}`)
                               }
                               title="Edit Banner"
+                              aria-label="Edit banner"
                               className="w-8 h-8 rounded-lg text-slate-500 hover:text-cyan-600 hover:bg-cyan-50 flex items-center justify-center transition-colors"
                             >
                               <Edit size={16} />
                             </button>
                             <button
+                              type="button"
                               onClick={() => openDeleteModal(banner._id)}
                               title="Delete Banner"
+                              aria-label="Delete banner"
                               className="w-8 h-8 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition-colors"
                             >
                               <Trash2 size={16} />

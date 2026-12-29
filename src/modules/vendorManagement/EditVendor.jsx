@@ -29,9 +29,12 @@ import {
   ChevronDown,
   X,
 } from "lucide-react";
+import { toast } from "react-toastify";
 import LoaderSpinner from "../../components/common/LoaderSpinner";
 import Select from "react-select";
 import LgdLocationSelector from "../../components/common/LgdLocationSelector";
+import EmailRequirementSourceField from "./EmailRequirementSourceField";
+import { getVendorSuggestedServices } from "../../services/vendorService";
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -142,7 +145,7 @@ const getSelectStyles = (hasError) => ({
     border: hasError
       ? "1px solid #f87171"
       : state.isFocused
-        ? "1px solid #16A34A"
+        ? "1px solid #E8431A"
         : "1px solid #e2e8f0",
     backgroundColor: state.isFocused ? "#ffffff" : "#f8fafc",
     boxShadow: state.isFocused
@@ -150,7 +153,7 @@ const getSelectStyles = (hasError) => ({
         ? "0 0 0 2px #fee2e2"
         : "0 0 0 2px #fff7ed"
       : "none",
-    "&:hover": { borderColor: hasError ? "#f87171" : "#16A34A" },
+    "&:hover": { borderColor: hasError ? "#f87171" : "#E8431A" },
     fontSize: "14px",
     cursor: "pointer",
     transition: "all 0.15s",
@@ -161,7 +164,7 @@ const getSelectStyles = (hasError) => ({
   option: (base, state) => ({
     ...base,
     backgroundColor: state.isSelected
-      ? "#16A34A"
+      ? "#E8431A"
       : state.isFocused
         ? "#fff7ed"
         : "#ffffff",
@@ -189,7 +192,7 @@ const getSelectStyles = (hasError) => ({
     color: "#94a3b8",
     cursor: "pointer",
     padding: "0 4px",
-    "&:hover": { color: "#16A34A" },
+    "&:hover": { color: "#E8431A" },
   }),
 });
 
@@ -199,7 +202,7 @@ const SectionHeader = ({ icon: Icon, title }) => (
       className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
       style={{ background: "#F0FDF4", border: "1.5px solid #fcd5c4" }}
     >
-      <Icon size={15} className="text-[#16A34A]" />
+      <Icon size={15} className="text-[#E8431A]" />
     </div>
     <h3 className="text-sm font-bold text-slate-800 tracking-widest uppercase">
       {title}
@@ -241,7 +244,7 @@ const InputField = ({
         className={`w-full px-3.5 py-2.5 rounded-lg border bg-slate-50 text-sm text-slate-700 placeholder-slate-400 outline-none focus:bg-white focus:ring-2 transition-all ${
           hasError
             ? "border-red-400 focus:border-red-400 focus:ring-red-50"
-            : "border-slate-200 focus:border-[#16A34A] focus:ring-green-50"
+            : "border-slate-200 focus:border-[#E8431A] focus:ring-green-50"
         }`}
       />
       {hasError && (
@@ -359,7 +362,7 @@ const SubCategoryMultiSelect = ({
           touched && error
             ? "border-red-400"
             : open
-              ? "border-[#16A34A] ring-2 ring-green-50 bg-white"
+              ? "border-[#E8431A] ring-2 ring-green-50 bg-white"
               : "border-slate-200"
         }`}
       >
@@ -371,7 +374,7 @@ const SubCategoryMultiSelect = ({
             return (
               <span
                 key={optionId}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-green-100 text-[#16A34A]"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-green-100 text-[#E8431A]"
               >
                 {opt.name || opt.label}
                 <button
@@ -406,14 +409,14 @@ const SubCategoryMultiSelect = ({
                   onClick={() => toggle(optionId)}
                   className={`flex items-center gap-2.5 px-4 py-2.5 text-sm cursor-pointer transition-colors ${
                     safeValue.includes(optionId)
-                      ? "bg-green-50 text-[#16A34A] font-semibold"
+                      ? "bg-green-50 text-[#E8431A] font-semibold"
                       : "text-slate-700 hover:bg-slate-50"
                   }`}
                 >
                   <div
                     className={`w-4 h-4 rounded border flex items-center justify-center flex-shrink-0 transition-all ${
                       safeValue.includes(optionId)
-                        ? "bg-[#16A34A] border-[#16A34A]"
+                        ? "bg-[#E8431A] border-[#E8431A]"
                         : "border-slate-300"
                     }`}
                   >
@@ -448,11 +451,18 @@ const validationSchema = Yup.object({
   phone: Yup.string()
     .matches(/^[0-9]{10}$/, "Phone must be exactly 10 digits")
     .required("Phone number is required"),
-  email: Yup.string()
-    .test("is-valid-email", "Invalid email address", (value) => {
-      if (!value || value.trim() === "") return true;
-      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
-    }),
+  emailRequirementSource: Yup.string()
+    .oneOf(["e-talash", "local-trade-street"], "Select a source system")
+    .required("Select a source system"),
+  email: Yup.string().when("emailRequirementSource", {
+    is: "local-trade-street",
+    then: (schema) => schema.trim().email("Invalid email address").required("Email is required"),
+    otherwise: (schema) =>
+      schema.test("is-valid-email", "Invalid email address", (value) => {
+        if (!value || value.trim() === "") return true;
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+      }),
+  }),
   companyName: Yup.string()
     .max(100, "Company name cannot exceed 100 characters")
     .required("Company name is required"),
@@ -532,15 +542,23 @@ const EditVendor = () => {
     (state) => state.businessType,
   );
 
-  const [showPassword, setShowPassword] = useState(false);
   const [companyImage, setCompanyImage] = useState(null);
+  const [companyImagePreviewUrl, setCompanyImagePreviewUrl] = useState(null);
   const [aadhaarFile, setAadhaarFile] = useState(null);
   const [panFile, setPanFile] = useState(null);
   const [gstFile, setGstFile] = useState(null);
-  const [cityOptions, setCityOptions] = useState([]);
   const [basicFilled, setBasicFilled] = useState(false);
-  const [subsFilled, setSubsFilled] = useState(false);
   const [fetchedCatId, setFetchedCatId] = useState("");
+
+  useEffect(() => {
+    if (!companyImage) {
+      setCompanyImagePreviewUrl(null);
+      return;
+    }
+    const url = URL.createObjectURL(companyImage);
+    setCompanyImagePreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [companyImage]);
 
   const companyImageRef = useRef(null);
   const aadhaarRef = useRef(null);
@@ -608,6 +626,7 @@ const EditVendor = () => {
       vendorName: "",
       phone: "",
       email: "",
+      emailRequirementSource: "",
       companyName: "",
       serviceCategory: "",
       serviceSubcategories: [],
@@ -744,6 +763,8 @@ const EditVendor = () => {
       dispatch(updateVendor({ id, formData }));
     },
   });
+  const { resetForm, setFieldValue } = formik;
+  const formValues = formik.values;
 
   // ── Step 3a: Prefill basic fields ──
   useEffect(() => {
@@ -787,14 +808,15 @@ const EditVendor = () => {
         return "";
       };
 
-      formik.resetForm({
+      resetForm({
         values: {
           vendorName: vendor.name || "",
           phone: vendor.phone || "",
           email: vendor.email || "",
+          emailRequirementSource: "",
           companyName: vendor.companyName || "",
           serviceCategory: resolvedCatId,
-          serviceSubcategories: formik.values.serviceSubcategories || [],
+          serviceSubcategories: formValues.serviceSubcategories || [],
           startedIn: vendor.startedIn || "",
           aboutUs: vendor.aboutUs || "",
           openingFrom: vendor.openingTime?.from || "",
@@ -833,7 +855,7 @@ const EditVendor = () => {
 
       setBasicFilled(true);
     }
-  }, [vendor, categories, basicFilled]);
+  }, [vendor, categories, basicFilled, formValues.serviceSubcategories, resetForm]);
 
   // ── Step 3b: Prefill subcategories once subCategories load ──
   useEffect(() => {
@@ -859,11 +881,10 @@ const EditVendor = () => {
         .filter(Boolean);
 
       if (resolvedIds.length > 0) {
-        formik.setFieldValue("serviceSubcategories", resolvedIds);
-        setSubsFilled(true);
+        setFieldValue("serviceSubcategories", resolvedIds);
       }
     }
-  }, [subCategories, vendor]);
+  }, [subCategories, vendor, setFieldValue]);
 
   // ── Step 3c: Re-resolve businessType once API types load ──
   useEffect(() => {
@@ -875,7 +896,7 @@ const EditVendor = () => {
       const mappedBT = REVERSE_BUSINESS_TYPE_MAP[rawBT] || rawBT;
       const directMatch = businessTypes.find((bt) => bt.value === mappedBT || bt.value === rawBT);
       if (directMatch) {
-        formik.setFieldValue("businessType", directMatch.value);
+        setFieldValue("businessType", directMatch.value);
         return;
       }
 
@@ -883,51 +904,49 @@ const EditVendor = () => {
         (bt) => bt.label?.toLowerCase() === rawBT?.toLowerCase() || bt.label?.toLowerCase() === mappedBT?.toLowerCase(),
       );
       if (labelMatch) {
-        formik.setFieldValue("businessType", labelMatch.value);
+        setFieldValue("businessType", labelMatch.value);
       }
     }
-  }, [businessTypes, vendor, basicFilled]);
+  }, [businessTypes, vendor, basicFilled, setFieldValue]);
 
   const toggleDay = (day) => {
-    const current = formik.values.openingDays;
+    const current = formValues.openingDays;
     const updated = current.includes(day)
       ? current.filter((d) => d !== day)
       : [...current, day];
-    formik.setFieldValue("openingDays", updated);
+    setFieldValue("openingDays", updated);
   };
 
   const [suggestedServices, setSuggestedServices] = useState([]);
+  const [suggestedServicesError, setSuggestedServicesError] = useState("");
 
   useEffect(() => {
-    const catId = formik.values.serviceCategory;
-    const subIds = formik.values.serviceSubcategories;
+    const catId = formValues.serviceCategory;
+    const subIds = formValues.serviceSubcategories;
     if (!catId) {
       setSuggestedServices([]);
+      setSuggestedServicesError("");
       return;
     }
-    const base = (
-      import.meta.env.VITE_API_BASE_URL ||
-      "https://e-talash-backend.onrender.com/api"
-    ).replace(/\/admin\/?$/, "");
-    const params = new URLSearchParams({ categoryId: catId });
-    if (Array.isArray(subIds) && subIds.length > 0) {
-      params.append("subCategoryIds", subIds.filter(Boolean).join(","));
-    }
     let cancelled = false;
-    fetch(`${base}/vendor/dropdown/services?${params.toString()}`)
-      .then((r) => r.json())
-      .then((json) => {
-        if (!cancelled) {
-          setSuggestedServices(Array.isArray(json?.data) ? json.data : []);
+    setSuggestedServicesError("");
+    getVendorSuggestedServices(catId, subIds)
+      .then((response) => {
+        if (response?.success === false || !Array.isArray(response?.data)) {
+          throw new Error(response?.message || "Invalid services response");
         }
+        if (!cancelled) setSuggestedServices(response.data);
       })
-      .catch(() => {
-        if (!cancelled) setSuggestedServices([]);
+      .catch((error) => {
+        if (!cancelled) {
+          setSuggestedServices([]);
+          setSuggestedServicesError(error?.response?.data?.message || error?.message || "Failed to load services.");
+        }
       });
     return () => {
       cancelled = true;
     };
-  }, [formik.values.serviceCategory, formik.values.serviceSubcategories]);
+  }, [formValues.serviceCategory, formValues.serviceSubcategories]);
 
   const field = (name) => ({ field: formik.getFieldProps(name), form: formik });
 
@@ -935,7 +954,7 @@ const EditVendor = () => {
     `w-full px-3.5 py-2.5 rounded-lg border bg-slate-50 text-sm text-slate-600 outline-none focus:ring-2 transition-all appearance-none cursor-pointer ${
       formik.touched[name] && formik.errors[name]
         ? "border-red-400 focus:border-red-400 focus:ring-red-50"
-        : "border-slate-200 focus:border-[#16A34A] focus:ring-green-50"
+        : "border-slate-200 focus:border-[#E8431A] focus:ring-green-50"
     }`;
 
   const isLoading = fetchLoading || updateLoading;
@@ -965,8 +984,9 @@ const EditVendor = () => {
           <div className="flex items-center gap-3 mb-1">
             <button
               type="button"
+              aria-label="Back"
               onClick={() => navigate("/vendor")}
-              className="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#16A34A] hover:border-green-200 transition-all shadow-sm flex-shrink-0"
+              className="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#E8431A] hover:border-orange-300 transition-all shadow-sm flex-shrink-0"
             >
               <ArrowLeft size={17} />
             </button>
@@ -1021,7 +1041,7 @@ const EditVendor = () => {
                       className={`w-full px-3.5 py-2.5 rounded-lg border bg-slate-50 text-sm text-slate-700 placeholder-slate-400 outline-none focus:bg-white focus:ring-2 transition-all ${
                         formik.touched.phone && formik.errors.phone
                           ? "border-red-400 focus:border-red-400 focus:ring-red-50"
-                          : "border-slate-200 focus:border-[#16A34A] focus:ring-green-50"
+                          : "border-slate-200 focus:border-[#E8431A] focus:ring-green-50"
                       }`}
                     />
                     {formik.touched.phone && formik.errors.phone ? (
@@ -1037,10 +1057,18 @@ const EditVendor = () => {
                     )}
                   </div>
 
+                  <EmailRequirementSourceField
+                    value={formik.values.emailRequirementSource}
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
+                    error={formik.errors.emailRequirementSource}
+                    touched={formik.touched.emailRequirementSource}
+                  />
                   <InputField
                     label="Email"
-                    optional
-                    placeholder="Enter Email (optional)"
+                    required={formik.values.emailRequirementSource === "local-trade-street"}
+                    optional={formik.values.emailRequirementSource === "e-talash"}
+                    placeholder={formik.values.emailRequirementSource === "local-trade-street" ? "Enter Email" : "Enter Email (optional)"}
                     type="email"
                     autoComplete="email"
                     {...field("email")}
@@ -1148,8 +1176,8 @@ const EditVendor = () => {
                               }}
                               className={`text-xs font-semibold px-3 py-1 rounded-full border transition cursor-pointer ${
                                 isAdded
-                                  ? "bg-[#16A34A] text-white border-[#16A34A]"
-                                  : "bg-white text-slate-700 border-slate-200 hover:border-[#16A34A]"
+                                  ? "bg-[#E8431A] text-white border-[#E8431A]"
+                                  : "bg-white text-slate-700 border-slate-200 hover:border-[#E8431A]"
                               }`}
                             >
                               {isAdded ? `✓ ${srv.label}` : `+ ${srv.label}`}
@@ -1158,6 +1186,11 @@ const EditVendor = () => {
                         })
                       )}
                     </div>
+                    {suggestedServicesError && (
+                      <p role="alert" className="mt-1 text-xs text-red-600">
+                        {suggestedServicesError}
+                      </p>
+                    )}
                   </div>
 
                   <InputField
@@ -1180,7 +1213,7 @@ const EditVendor = () => {
                       maxLength={500}
                       rows={3}
                       {...formik.getFieldProps("aboutUs")}
-                      className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm text-slate-700 placeholder-slate-400 outline-none focus:border-[#16A34A] focus:bg-white focus:ring-2 focus:ring-green-50 transition-all resize-none"
+                      className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm text-slate-700 placeholder-slate-400 outline-none focus:border-[#E8431A] focus:bg-white focus:ring-2 focus:ring-green-50 transition-all resize-none"
                     />
                     {formik.touched.aboutUs && formik.errors.aboutUs && (
                       <p className="text-xs text-red-500 mt-1">
@@ -1205,18 +1238,18 @@ const EditVendor = () => {
                           className="w-16 h-16 rounded-xl object-cover border-2 border-green-200 flex-shrink-0"
                         />
                       )}
-                      {companyImage && (
+                      {companyImage && companyImagePreviewUrl && (
                         <img
-                          src={URL.createObjectURL(companyImage)}
+                          src={companyImagePreviewUrl}
                           alt="New company"
-                          className="w-16 h-16 rounded-xl object-cover border-2 border-[#16A34A] flex-shrink-0"
+                          className="w-16 h-16 rounded-xl object-cover border-2 border-[#E8431A] flex-shrink-0"
                         />
                       )}
                       <div className="flex-1">
                         <div className="w-full flex items-center border border-slate-200 rounded-lg overflow-hidden bg-slate-50">
                           <label
                             htmlFor="edit-company-image"
-                            className="px-4 py-2.5 text-sm font-semibold text-white bg-[#16A34A] hover:bg-green-600 transition-colors cursor-pointer flex-shrink-0 select-none"
+                            className="px-4 py-2.5 text-sm font-semibold text-white bg-[#E8431A] hover:bg-[#D03B15] transition-colors cursor-pointer flex-shrink-0 select-none"
                           >
                             Choose File
                           </label>
@@ -1252,8 +1285,12 @@ const EditVendor = () => {
                       onChange={(e) => {
                         const f = e.target.files?.[0];
                         if (f) {
-                          setCompanyImage(f);
-                          companyImageRef.current = f;
+                          if (!f.type.startsWith("image/")) {
+                            toast.error("Please select a valid image file (JPG, PNG, or WEBP).");
+                          } else {
+                            setCompanyImage(f);
+                            companyImageRef.current = f;
+                          }
                         }
                         e.target.value = "";
                       }}
@@ -1301,8 +1338,8 @@ const EditVendor = () => {
                           onClick={() => toggleDay(day)}
                           className={`px-4 py-1.5 rounded-full text-sm font-semibold border transition-all ${
                             formik.values.openingDays.includes(day)
-                              ? "bg-[#16A34A] text-white border-[#16A34A]"
-                              : "bg-white text-slate-500 border-slate-300 hover:border-[#16A34A] hover:text-[#16A34A]"
+                              ? "bg-[#E8431A] text-white border-[#E8431A]"
+                              : "bg-white text-slate-500 border-slate-300 hover:border-[#E8431A] hover:text-[#E8431A]"
                           }`}
                         >
                           {day}
@@ -1439,7 +1476,7 @@ const EditVendor = () => {
                               className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border transition ${
                                 isAdded
                                   ? "bg-emerald-100 text-emerald-800 border-emerald-300 cursor-not-allowed opacity-75"
-                                  : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 cursor-pointer"
+                                  : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-orange-50 hover:text-[#E23E08] hover:border-orange-300 cursor-pointer"
                               }`}
                             >
                               {isAdded ? `✓ ${srv.label}` : `+ ${srv.label}`}
@@ -1509,7 +1546,7 @@ const EditVendor = () => {
                                   href={existingUrl}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="inline-flex items-center gap-1 text-xs text-[#16A34A] hover:underline font-semibold bg-green-50 px-2.5 py-1 rounded border border-green-200"
+                                  className="inline-flex items-center gap-1 text-xs text-[#E8431A] hover:underline font-semibold bg-green-50 px-2.5 py-1 rounded border border-green-200"
                                 >
                                   📄 View Existing Aadhaar
                                 </a>
@@ -1518,7 +1555,7 @@ const EditVendor = () => {
                             <div className="w-full flex items-center border border-slate-200 rounded-lg overflow-hidden bg-slate-50">
                               <label
                                 htmlFor="edit-aadhaar"
-                                className="px-4 py-2.5 text-sm font-semibold text-white bg-[#16A34A] hover:bg-green-600 transition-colors cursor-pointer flex-shrink-0 select-none"
+                                className="px-4 py-2.5 text-sm font-semibold text-white bg-[#E8431A] hover:bg-[#D03B15] transition-colors cursor-pointer flex-shrink-0 select-none"
                               >
                                 Choose File
                               </label>
@@ -1552,8 +1589,12 @@ const EditVendor = () => {
                         onChange={(e) => {
                           const f = e.target.files?.[0];
                           if (f) {
-                            setAadhaarFile(f);
-                            aadhaarRef.current = f;
+                            if (!f.type.startsWith("image/") && f.type !== "application/pdf") {
+                              toast.error("Please select a valid image or PDF document.");
+                            } else {
+                              setAadhaarFile(f);
+                              aadhaarRef.current = f;
+                            }
                           }
                           e.target.value = "";
                         }}
@@ -1593,7 +1634,7 @@ const EditVendor = () => {
                                   href={existingUrl}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="inline-flex items-center gap-1 text-xs text-[#16A34A] hover:underline font-semibold bg-green-50 px-2.5 py-1 rounded border border-green-200"
+                                  className="inline-flex items-center gap-1 text-xs text-[#E8431A] hover:underline font-semibold bg-green-50 px-2.5 py-1 rounded border border-green-200"
                                 >
                                   📄 View Existing PAN
                                 </a>
@@ -1602,7 +1643,7 @@ const EditVendor = () => {
                             <div className="w-full flex items-center border border-slate-200 rounded-lg overflow-hidden bg-slate-50">
                               <label
                                 htmlFor="edit-pan"
-                                className="px-4 py-2.5 text-sm font-semibold text-white bg-[#16A34A] hover:bg-green-600 transition-colors cursor-pointer flex-shrink-0 select-none"
+                                className="px-4 py-2.5 text-sm font-semibold text-white bg-[#E8431A] hover:bg-[#D03B15] transition-colors cursor-pointer flex-shrink-0 select-none"
                               >
                                 Choose File
                               </label>
@@ -1636,8 +1677,12 @@ const EditVendor = () => {
                         onChange={(e) => {
                           const f = e.target.files?.[0];
                           if (f) {
-                            setPanFile(f);
-                            panRef.current = f;
+                            if (!f.type.startsWith("image/") && f.type !== "application/pdf") {
+                              toast.error("Please select a valid image or PDF document.");
+                            } else {
+                              setPanFile(f);
+                              panRef.current = f;
+                            }
                           }
                           e.target.value = "";
                         }}
@@ -1680,7 +1725,7 @@ const EditVendor = () => {
                                   href={existingUrl}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="inline-flex items-center gap-1 text-xs text-[#16A34A] hover:underline font-semibold bg-green-50 px-2.5 py-1 rounded border border-green-200"
+                                  className="inline-flex items-center gap-1 text-xs text-[#E8431A] hover:underline font-semibold bg-green-50 px-2.5 py-1 rounded border border-green-200"
                                 >
                                   📄 View Existing GST / Certificate
                                 </a>
@@ -1689,7 +1734,7 @@ const EditVendor = () => {
                             <div className="w-full flex items-center border border-slate-200 rounded-lg overflow-hidden bg-slate-50">
                               <label
                                 htmlFor="edit-gst"
-                                className="px-4 py-2.5 text-sm font-semibold text-white bg-[#16A34A] hover:bg-green-600 transition-colors cursor-pointer flex-shrink-0 select-none"
+                                className="px-4 py-2.5 text-sm font-semibold text-white bg-[#E8431A] hover:bg-[#D03B15] transition-colors cursor-pointer flex-shrink-0 select-none"
                               >
                                 Choose File
                               </label>
@@ -1723,8 +1768,12 @@ const EditVendor = () => {
                         onChange={(e) => {
                           const f = e.target.files?.[0];
                           if (f) {
-                            setGstFile(f);
-                            gstRef.current = f;
+                            if (!f.type.startsWith("image/") && f.type !== "application/pdf") {
+                              toast.error("Please select a valid image or PDF document.");
+                            } else {
+                              setGstFile(f);
+                              gstRef.current = f;
+                            }
                           }
                           e.target.value = "";
                         }}
@@ -1746,7 +1795,7 @@ const EditVendor = () => {
                 <button
                   type="submit"
                   disabled={updateLoading}
-                  className="px-10 py-3 rounded-xl text-sm font-bold text-white bg-[#16A34A] hover:bg-green-600 active:scale-95 transition-all shadow-sm disabled:opacity-60 disabled:cursor-not-allowed disabled:active:scale-100"
+                  className="px-10 py-3 rounded-xl text-sm font-bold text-white bg-[#E8431A] hover:bg-[#D03B15] active:scale-95 transition-all shadow-sm disabled:opacity-60 disabled:cursor-not-allowed disabled:active:scale-100"
                 >
                   {updateLoading ? "Updating..." : "Update Service Provider"}
                 </button>

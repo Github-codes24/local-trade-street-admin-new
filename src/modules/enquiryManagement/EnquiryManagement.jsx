@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useRef } from "react";
+import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   fetchEnquiries,
@@ -27,7 +27,7 @@ import { toast } from "react-toastify";
 // Loader Spinner Component
 const LoaderSpinner = () => (
   <div className="flex justify-center items-center h-64 w-full">
-    <div className="inline-block animate-spin rounded-full h-12 w-12 border-t-4 border-b-4 border-green-600"></div>
+    <div className="inline-block animate-spin rounded-full h-12 w-12 border-t-4 border-b-4 border-[#E8431A]"></div>
   </div>
 );
 
@@ -62,10 +62,19 @@ const STATUS_CONFIG = {
 const ALL_STATUSES = ["Pending", "In Progress", "Resolved", "Closed", "Cancelled"];
 
 const TableStatusSelect = ({ currentStatus = "Pending", onChange }) => {
+  if (!ALL_STATUSES.includes(currentStatus)) {
+    return (
+      <span className="rounded-full border border-slate-200 bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">
+        {currentStatus || "—"}
+      </span>
+    );
+  }
+
   const cfg = STATUS_CONFIG[currentStatus] || STATUS_CONFIG.Pending;
 
   return (
     <select
+      aria-label="Change enquiry status"
       value={currentStatus}
       onChange={(e) => onChange(e.target.value)}
       onClick={(e) => e.stopPropagation()}
@@ -84,7 +93,7 @@ const EnquiryManagement = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  const { enquiries, loading } = useSelector((state) => state.enquiry);
+  const { enquiries, loading, error } = useSelector((state) => state.enquiry);
 
   // States
   const [search, setSearch] = useState("");
@@ -100,18 +109,18 @@ const EnquiryManagement = () => {
 
   const statusOptions = ["All Statuses", "Pending", "In Progress", "Resolved", "Closed", "Cancelled"];
 
-  const refetch = () => {
+  const refetch = useCallback(() => {
     dispatch(
       fetchEnquiries({
         page: 1,
         limit: 1000,
       }),
     );
-  };
+  }, [dispatch]);
 
   useEffect(() => {
     refetch();
-  }, [dispatch]);
+  }, [refetch]);
 
   const handleReset = () => {
     setStartDate("");
@@ -147,11 +156,17 @@ const EnquiryManagement = () => {
 
       const isVendorMessage =
         item.senderRole === "vendor" || item.type === "vendor_contact";
+      const type = String(item.type || "").toLowerCase();
+      const status = String(item.status || "").toLowerCase();
+      const isCall = type === "call" || status === "call";
+      const isEnquiry = type === "enquiry" || status === "enquiry";
 
       const matchSource =
         selectedSource === "all" ||
         (selectedSource === "vendor" && isVendorMessage) ||
-        (selectedSource === "customer" && !isVendorMessage);
+        (selectedSource === "customer" && !isVendorMessage) ||
+        (selectedSource === "call" && isCall) ||
+        (selectedSource === "enquiry" && isEnquiry);
 
       return matchSearch && matchStatus && matchSource;
     });
@@ -160,7 +175,7 @@ const EnquiryManagement = () => {
       const from = new Date(startDate);
       from.setHours(0, 0, 0, 0);
       result = result.filter((item) => {
-        if (!item.createdAt) return true;
+        if (!item.createdAt) return false;
         return new Date(item.createdAt) >= from;
       });
     }
@@ -169,7 +184,7 @@ const EnquiryManagement = () => {
       const to = new Date(endDate);
       to.setHours(23, 59, 59, 999);
       result = result.filter((item) => {
-        if (!item.createdAt) return true;
+        if (!item.createdAt) return false;
         return new Date(item.createdAt) <= to;
       });
     }
@@ -210,6 +225,20 @@ const EnquiryManagement = () => {
             return (
               <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 inline-block whitespace-nowrap">
                 Contact Form
+              </span>
+            );
+          }
+          if (String(item.type || "").toLowerCase() === "call") {
+            return (
+              <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 inline-block whitespace-nowrap">
+                Call
+              </span>
+            );
+          }
+          if (String(item.type || "").toLowerCase() === "enquiry") {
+            return (
+              <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 inline-block whitespace-nowrap">
+                Enquiry
               </span>
             );
           }
@@ -297,12 +326,16 @@ const EnquiryManagement = () => {
           const item = info.row.original;
           return (
             <div className="text-left mx-auto">
-              <a
-                href={`tel:${item.phone}`}
-                className="text-xs font-semibold text-gray-800 hover:text-green-600 block"
-              >
-                {item.phone}
-              </a>
+              {item.phone ? (
+                <a
+                  href={`tel:${item.phone}`}
+                  className="text-xs font-semibold text-gray-800 hover:text-green-600 block"
+                >
+                  {item.phone}
+                </a>
+              ) : (
+                <span className="text-xs text-gray-400 block">—</span>
+              )}
               {item.email && (
                 <a
                   href={`mailto:${item.email}`}
@@ -367,7 +400,7 @@ const EnquiryManagement = () => {
         ),
       },
     ],
-    [navigate, pagination],
+    [dispatch, navigate, pagination],
   );
 
   const table = useReactTable({
@@ -427,6 +460,8 @@ const EnquiryManagement = () => {
           { key: "all", label: "All Inquiries" },
           { key: "customer", label: "Customer Leads" },
           { key: "vendor", label: "Vendor Support Messages" },
+          { key: "call", label: "Call" },
+          { key: "enquiry", label: "Enquiry" },
         ].map((tab) => (
           <button
             key={tab.key}
@@ -436,7 +471,7 @@ const EnquiryManagement = () => {
             }}
             className={`px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-all ${
               selectedSource === tab.key
-                ? "bg-[#16A34A] text-white shadow-sm"
+                ? "bg-[#E8431A] text-white shadow-sm"
                 : "bg-gray-100 text-gray-600 hover:bg-gray-200"
             }`}
           >
@@ -448,10 +483,11 @@ const EnquiryManagement = () => {
       {/* Filter Bar */}
       <div className="flex flex-wrap items-center gap-2 py-5">
         <div className="flex items-center border border-[#D3D3D3] rounded-lg px-4 bg-[#F7F8F9] w-64 h-11">
-          <Search size={18} className="text-[#16A34A] mr-2" />
+          <Search size={18} className="text-[#E8431A] mr-2" />
           <input
             type="text"
-            placeholder="Search Name or Phone"
+            placeholder="Search name, phone, email, ID..."
+            aria-label="Search enquiries"
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -465,7 +501,9 @@ const EnquiryManagement = () => {
           <Calendar size={16} className="text-gray-500 mr-2" />
           <input
             type="date"
+            aria-label="Filter enquiries from date"
             value={startDate}
+            max={endDate || undefined}
             onChange={(e) => {
               setStartDate(e.target.value);
               setPagination((p) => ({ ...p, pageIndex: 0 }));
@@ -478,7 +516,9 @@ const EnquiryManagement = () => {
           <Calendar size={16} className="text-gray-500 mr-2" />
           <input
             type="date"
+            aria-label="Filter enquiries to date"
             value={endDate}
+            min={startDate || undefined}
             onChange={(e) => {
               setEndDate(e.target.value);
               setPagination((p) => ({ ...p, pageIndex: 0 }));
@@ -489,7 +529,9 @@ const EnquiryManagement = () => {
 
         <button
           onClick={handleReset}
-          className="flex items-center justify-center w-11 h-11 border border-[#D3D3D3] rounded-lg bg-[#F7F8F9] hover:bg-gray-100 text-[#16A34A] transition-all"
+          type="button"
+          aria-label="Clear enquiry filters"
+          className="flex items-center justify-center w-11 h-11 border border-[#D3D3D3] rounded-lg bg-[#F7F8F9] hover:bg-gray-100 text-[#E8431A] transition-all"
         >
           <RotateCcw size={18} />
         </button>
@@ -552,6 +594,22 @@ const EnquiryManagement = () => {
                   <LoaderSpinner />
                 </td>
               </tr>
+            ) : error ? (
+              <tr>
+                <td colSpan={columns.length} className="h-64 text-center">
+                  <div className="flex flex-col items-center justify-center gap-3 text-red-600">
+                    <p role="alert">{error}</p>
+                    <button
+                      type="button"
+                      onClick={refetch}
+                      disabled={loading}
+                      className="rounded-lg bg-[#E8431A] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+                    >
+                      Retry
+                    </button>
+                  </div>
+                </td>
+              </tr>
             ) : paginatedData.length > 0 ? (
               table.getRowModel().rows.map((row) => (
                 <tr
@@ -588,7 +646,7 @@ const EnquiryManagement = () => {
       {/* Pagination */}
       {!loading && total > 0 && (
         <div className="flex justify-between items-center mt-6 text-sm">
-          <span className="text-[#16A34A] font-medium">
+          <span className="text-[#E8431A] font-medium">
             Showing {pagination.pageIndex * pagination.pageSize + 1} to{" "}
             {Math.min((pagination.pageIndex + 1) * pagination.pageSize, total)}{" "}
             of {total} Entries
@@ -626,7 +684,7 @@ const EnquiryManagement = () => {
                 onClick={() => setPagination((p) => ({ ...p, pageIndex: i }))}
                 className={`w-10 h-10 rounded-full font-bold transition-colors ${
                   pagination.pageIndex === i
-                    ? "bg-[#1D2144] text-white"
+                    ? "bg-[#E8431A] text-white"
                     : "text-gray-500 border hover:bg-gray-50"
                 }`}
               >
@@ -667,7 +725,7 @@ const EnquiryManagement = () => {
 
       <ConfirmModal
         isOpen={!!deleteRow}
-        onCancel={() => setDeleteRow(null)}
+        onCancel={() => !isDeleting && setDeleteRow(null)}
         onConfirm={confirmDelete}
         title="Delete Enquiry"
         message={`Are you sure you want to delete "${capitalize(deleteRow?.name)}"?`}

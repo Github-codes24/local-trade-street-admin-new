@@ -26,8 +26,7 @@ const Dashboard = () => {
   }, [dispatch]);
 
   return (
-    <div className="bg-[#F3F4F6] -m-6 min-h-screen p-6">
-      <div className="bg-white rounded shadow p-6">
+    <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-sm p-4 sm:p-6">
         {/* Header Section */}
         <div className="sticky top-0 z-20 bg-white px-1 pt-3 flex justify-between items-center">
           <div>
@@ -63,57 +62,61 @@ const Dashboard = () => {
           {/* Summary Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
             {/* Total Customers */}
-            <div className="p-6 rounded-xl bg-[#00C8B3] text-white flex flex-col justify-between">
+            <div className="p-6 rounded-xl bg-[#E8431A] text-white flex flex-col justify-between">
               <div className="flex justify-between items-center">
                 <h3 className="font-semibold text-lg">
                   Total Customers
                 </h3>
-                <div className="bg-[#34C759] p-1 rounded">
+                <div className="bg-white/20 p-1 rounded">
                   <TrendingUp className="w-6 h-5 text-white" />
                 </div>
               </div>
 
               <div className="flex justify-between items-baseline mt-4">
                 <h2 className="text-2xl font-bold">
-                  {dashboardLoading ? "..." : (summary?.totalCustomers ?? 0)}
+                  {dashboardLoading ? "..." : (summary?.totalCustomers ?? "—")}
                 </h2>
                 <p className="text-xs opacity-90">Customers</p>
               </div>
             </div>
 
             {/* Active Businesses */}
-            <div className="p-6 rounded-xl bg-[#AC7F5E] text-white flex flex-col justify-between">
+            <div className="p-6 rounded-xl bg-[#EA740C] text-white flex flex-col justify-between">
               <div className="flex justify-between items-center">
                 <h3 className="font-semibold text-lg">
                   Active Businesses
                 </h3>
-                <div className="bg-[#FF383C] p-1 rounded">
+                <div className="bg-white/20 p-1 rounded">
                   <TrendingDown className="w-6 h-5 text-white" />
                 </div>
               </div>
 
               <div className="flex justify-between items-baseline mt-4">
                 <h2 className="text-2xl font-bold">
-                  {dashboardLoading ? "..." : (summary?.activeBusinesses ?? 0)}
+                  {dashboardLoading ? "..." : (summary?.activeBusinesses ?? "—")}
                 </h2>
                 <p className="text-xs opacity-90">Businesses</p>
               </div>
             </div>
 
             {/* Total Revenue */}
-            <div className="p-6 rounded-xl bg-[#FFCC00] text-white flex flex-col justify-between">
+            <div className="p-6 rounded-xl bg-[#E23E08] text-white flex flex-col justify-between">
               <div className="flex justify-between items-center">
                 <h3 className="font-semibold text-lg">
                   Total Revenue
                 </h3>
-                <div className="bg-[#34C759] p-1 rounded">
+                <div className="bg-white/20 p-1 rounded">
                   <TrendingUp className="w-6 h-5 text-white" />
                 </div>
               </div>
 
               <div className="flex justify-between items-baseline mt-4">
                 <h2 className="text-2xl font-bold truncate">
-                  ₹{dashboardLoading ? "..." : (summary?.totalRevenue?.toLocaleString("en-IN") ?? 0)}
+                  {dashboardLoading
+                    ? "..."
+                    : summary?.totalRevenue == null
+                      ? "—"
+                      : `₹${summary.totalRevenue.toLocaleString("en-IN")}`}
                 </h2>
                 <p className="text-xs opacity-90">Revenue</p>
               </div>
@@ -132,7 +135,7 @@ const Dashboard = () => {
 
               <div className="flex justify-between items-baseline mt-4">
                 <h2 className="text-2xl font-bold">
-                  {dashboardLoading ? "..." : (summary?.paymentPaid ?? 0)}
+                  {dashboardLoading ? "..." : (summary?.paymentPaid ?? "—")}
                 </h2>
                 <p className="text-xs opacity-90">Successful</p>
               </div>
@@ -151,7 +154,7 @@ const Dashboard = () => {
 
               <div className="flex justify-between items-baseline mt-4">
                 <h2 className="text-2xl font-bold">
-                  {dashboardLoading ? "..." : (summary?.paymentFailed ?? 0)}
+                  {dashboardLoading ? "..." : (summary?.paymentFailed ?? "—")}
                 </h2>
                 <p className="text-xs opacity-90">Failed</p>
               </div>
@@ -170,7 +173,6 @@ const Dashboard = () => {
             <TopLocations data={topLocations} />
           </div>
         </div>
-      </div>
     </div>
   );
 };

@@ -1,14 +1,17 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { ArrowLeft, SquarePen } from "lucide-react";
+import { ArrowLeft, Maximize2 } from "lucide-react";
 import { getServiceById } from "../../redux/slice/Servicemanagement/getService";
 import LoaderSpinner from "../../components/common/LoaderSpinner";
+import ImagePreviewModal from "../../components/common/ImagePreviewModal";
+import { resolveMediaUrl } from "../../services/categoryService";
 
 const ViewService = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { id } = useParams();
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
   const {
     singleService: service,
@@ -23,6 +26,14 @@ const ViewService = () => {
   const capitalizeFirst = (str) =>
     str ? str.charAt(0).toUpperCase() + str.slice(1).toLowerCase() : "";
 
+  const formatDate = (val) => {
+    if (!val) return "—";
+    const d = new Date(val);
+    return Number.isNaN(d.getTime()) ? "—" : d.toLocaleString();
+  };
+
+  const resolvedImage = resolveMediaUrl(service?.image);
+
   return (
     <div className="bg-white min-h-screen flex flex-col">
       {/* ── Fixed Header ─────────────────────────────────────── */}
@@ -31,7 +42,7 @@ const ViewService = () => {
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#16A34A] transition-all flex-shrink-0"
+            className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#E8431A] transition-all flex-shrink-0"
           >
             <ArrowLeft size={17} />
           </button>
@@ -51,10 +62,19 @@ const ViewService = () => {
 
         {/* Error */}
         {!loading && (error || !service) && (
-          <div className="flex-1 flex items-center justify-center min-h-[60vh]">
-            <p className="text-gray-400 text-sm">
+          <div className="flex-1 flex flex-col items-center justify-center gap-3 min-h-[60vh]">
+            <p className="text-red-600 text-sm font-medium">
               {error || "Service not found."}
             </p>
+            {id && (
+              <button
+                type="button"
+                onClick={() => dispatch(getServiceById(id))}
+                className="px-4 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer"
+              >
+                Retry
+              </button>
+            )}
           </div>
         )}
 
@@ -63,11 +83,27 @@ const ViewService = () => {
           <div className="border border-gray-200 rounded-xl p-8 w-full">
             {/* Image */}
             <div className="flex justify-center mb-8">
-              <img
-                src={service.image}
-                alt={service.title}
-                className="w-36 h-36 rounded-2xl object-cover border border-gray-200 shadow"
-              />
+              {resolvedImage ? (
+                <button
+                  type="button"
+                  onClick={() => setIsPreviewOpen(true)}
+                  className="relative group cursor-pointer"
+                  title="Click to preview full image"
+                >
+                  <img
+                    src={resolvedImage}
+                    alt={service.title}
+                    className="w-36 h-36 rounded-2xl object-cover border border-gray-200 shadow"
+                  />
+                  <span className="absolute bottom-2 right-2 w-7 h-7 rounded-full bg-white/95 border border-gray-200 shadow flex items-center justify-center text-gray-700 group-hover:text-[#E8431A]">
+                    <Maximize2 size={13} />
+                  </span>
+                </button>
+              ) : (
+                <div className="w-36 h-36 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-2xl font-bold text-[#E8431A]">
+                  {(service.title || "S").slice(0, 2).toUpperCase()}
+                </div>
+              )}
             </div>
 
             {/* Detail Rows */}
@@ -140,7 +176,7 @@ const ViewService = () => {
                   Created At
                 </span>
                 <span className="text-sm text-gray-700">
-                  {new Date(service.createdAt).toLocaleString()}
+                  {formatDate(service.createdAt)}
                 </span>
               </div>
 
@@ -149,13 +185,20 @@ const ViewService = () => {
                   Updated At
                 </span>
                 <span className="text-sm text-gray-700">
-                  {new Date(service.updatedAt).toLocaleString()}
+                  {formatDate(service.updatedAt)}
                 </span>
               </div>
             </div>
           </div>
         )}
       </div>
+
+      <ImagePreviewModal
+        isOpen={isPreviewOpen}
+        onClose={() => setIsPreviewOpen(false)}
+        imageUrl={resolvedImage}
+        title={service?.title || "Service Image"}
+      />
     </div>
   );
 };

@@ -1,27 +1,15 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
-
-const BASE_URL = `${import.meta.env.VITE_API_BASE_URL}/admin/telecaller`;
+import { getTelecallers } from "../../../services/telecallerService";
 
 export const gettelecaller = createAsyncThunk(
   "telecaller/gettelecaller",
   async ({ page = 1, limit = 10, search = "", status = "" } = {}, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const params = { page, limit, search };
-      if (status) params.status = status;
-      const response = await axios.get(
-        `${BASE_URL}/getall-telecaller`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-          params,
-        }
-      );
-      return response.data;
+      return await getTelecallers({ page, limit, search, status });
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || "Failed to fetch");
+      return rejectWithValue(
+        error.response?.data?.message || error.message || "Failed to fetch telecallers"
+      );
     }
   }
 );
@@ -43,19 +31,29 @@ const getCallerSlice = createSlice({
       })
       .addCase(gettelecaller.fulfilled, (state, action) => {
         state.loading = false;
-        state.telecallers = action.payload.data || [];
-        const total = action.payload.total ?? action.payload.totalCount ?? action.payload.count ?? action.payload.totalCallers;
-        const totalPages = action.payload.totalPages ?? action.payload.pages ?? action.payload.totalpages;
-        state.pagination = action.payload.pagination || (total !== undefined ? {
-          total,
-          totalPages,
-          currentPage: action.payload.page,
-          limit: action.payload.limit
-        } : null);
+        const payload = action.payload || {};
+        state.telecallers = Array.isArray(payload.data) ? payload.data : [];
+        const total =
+          payload.total ??
+          payload.totalCount ??
+          payload.count ??
+          payload.totalCallers;
+        const totalPages =
+          payload.totalPages ?? payload.pages ?? payload.totalpages;
+        state.pagination =
+          payload.pagination ||
+          (total !== undefined
+            ? {
+                total,
+                totalPages,
+                currentPage: payload.page,
+                limit: payload.limit,
+              }
+            : null);
       })
       .addCase(gettelecaller.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload;
+        state.error = action.payload || "Failed to fetch telecallers";
       });
   },
 });

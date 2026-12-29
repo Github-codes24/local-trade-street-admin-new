@@ -18,6 +18,7 @@ import {
   Maximize2,
 } from "lucide-react";
 import ImagePreviewModal from "../../components/common/ImagePreviewModal";
+import ConfirmModal from "../../components/common/ConfirmModal";
 import {
   fetchAdminVendorBanners,
   updateAdminVendorBannerStatus,
@@ -26,17 +27,30 @@ import {
 export default function VendorPromotionalBannersTab() {
   const dispatch = useDispatch();
 
-  const { vendorBanners, counts, pagination, loading } = useSelector(
+  const { vendorBanners, counts, pagination, loading, error } = useSelector(
     (state) => state.adminVendorBanners
   );
 
   const [activeStatus, setActiveStatus] = useState("all");
   const [search, setSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
+  const [approvingBanner, setApprovingBanner] = useState(null);
   const [rejectingBanner, setRejectingBanner] = useState(null);
   const [rejectionReason, setRejectionReason] = useState("");
   const [previewImage, setPreviewImage] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [actingId, setActingId] = useState(null);
+
+  const reloadBanners = () => {
+    dispatch(
+      fetchAdminVendorBanners({
+        page: currentPage,
+        limit: 10,
+        status: activeStatus,
+        search,
+      })
+    );
+  };
 
   useEffect(() => {
     dispatch(
@@ -49,29 +63,28 @@ export default function VendorPromotionalBannersTab() {
     );
   }, [dispatch, currentPage, activeStatus, search]);
 
-  const handleApprove = async (banner) => {
-    if (!window.confirm(`Are you sure you want to approve "${banner.title || "this banner"}"? It will go live immediately on the customer platform.`)) {
-      return;
+  const handleApproveConfirm = async () => {
+    if (!approvingBanner || actingId) return;
+    setActingId(approvingBanner._id);
+    try {
+      const result = await dispatch(
+        updateAdminVendorBannerStatus({
+          id: approvingBanner._id,
+          status: "approved",
+          adminNote: "Approved by admin",
+        })
+      );
+      if (updateAdminVendorBannerStatus.fulfilled.match(result)) {
+        reloadBanners();
+      }
+    } finally {
+      setActingId(null);
+      setApprovingBanner(null);
     }
-    await dispatch(
-      updateAdminVendorBannerStatus({
-        id: banner._id,
-        status: "approved",
-        adminNote: "Approved by admin",
-      })
-    );
-    dispatch(
-      fetchAdminVendorBanners({
-        page: currentPage,
-        limit: 10,
-        status: activeStatus,
-        search,
-      })
-    );
   };
 
   const handleRejectConfirm = async () => {
-    if (!rejectingBanner) return;
+    if (!rejectingBanner || isSubmitting) return;
     if (!rejectionReason.trim()) {
       toast.error("Please provide a reason for rejecting this banner.");
       return;
@@ -79,45 +92,41 @@ export default function VendorPromotionalBannersTab() {
 
     setIsSubmitting(true);
     try {
-      await dispatch(
+      const result = await dispatch(
         updateAdminVendorBannerStatus({
           id: rejectingBanner._id,
           status: "rejected",
           adminNote: rejectionReason.trim(),
         })
       );
-      setRejectingBanner(null);
-      setRejectionReason("");
-      dispatch(
-        fetchAdminVendorBanners({
-          page: currentPage,
-          limit: 10,
-          status: activeStatus,
-          search,
-        })
-      );
+      if (updateAdminVendorBannerStatus.fulfilled.match(result)) {
+        setRejectingBanner(null);
+        setRejectionReason("");
+        reloadBanners();
+      }
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleDeactivate = async (banner) => {
+    if (actingId) return;
     const nextStatus = banner.status === "active" || banner.status === "approved" ? "inactive" : "approved";
-    await dispatch(
-      updateAdminVendorBannerStatus({
-        id: banner._id,
-        status: nextStatus,
-        adminNote: `Status updated to ${nextStatus}`,
-      })
-    );
-    dispatch(
-      fetchAdminVendorBanners({
-        page: currentPage,
-        limit: 10,
-        status: activeStatus,
-        search,
-      })
-    );
+    setActingId(banner._id);
+    try {
+      const result = await dispatch(
+        updateAdminVendorBannerStatus({
+          id: banner._id,
+          status: nextStatus,
+          adminNote: `Status updated to ${nextStatus}`,
+        })
+      );
+      if (updateAdminVendorBannerStatus.fulfilled.match(result)) {
+        reloadBanners();
+      }
+    } finally {
+      setActingId(null);
+    }
   };
 
   return (
@@ -140,7 +149,7 @@ export default function VendorPromotionalBannersTab() {
               }}
               className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer border ${
                 isSelected
-                  ? "bg-[#16A34A] text-white border-[#16A34A] shadow-sm"
+                  ? "bg-[#E8431A] text-white border-[#E8431A] shadow-sm"
                   : "bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100"
               }`}
             >
@@ -166,13 +175,14 @@ export default function VendorPromotionalBannersTab() {
           />
           <input
             type="text"
+            aria-label="Search vendor promotional banners"
             placeholder="Search by vendor, title, or city..."
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
               setCurrentPage(1);
             }}
-            className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A] transition-all"
+            className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:border-[#E8431A] focus:ring-1 focus:ring-[#E8431A] transition-all"
           />
         </div>
       </div>
@@ -196,9 +206,22 @@ export default function VendorPromotionalBannersTab() {
               <tr>
                 <td colSpan="7" className="py-16 text-center text-gray-500 font-medium">
                   <div className="flex items-center justify-center gap-2">
-                    <div className="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-[#16A34A]"></div>
+                    <div className="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-[#E8431A]"></div>
                     <span>Loading vendor banners...</span>
                   </div>
+                </td>
+              </tr>
+            ) : error && vendorBanners.length === 0 ? (
+              <tr>
+                <td colSpan="7" className="py-16 text-center">
+                  <p className="text-sm font-semibold text-red-600">{error}</p>
+                  <button
+                    type="button"
+                    onClick={reloadBanners}
+                    className="mt-3 px-4 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer"
+                  >
+                    Retry
+                  </button>
                 </td>
               </tr>
             ) : vendorBanners.length === 0 ? (
@@ -287,7 +310,10 @@ export default function VendorPromotionalBannersTab() {
                             {banner.title || "Promotional Banner"}
                           </div>
                           <span className="text-[10px] text-gray-400 block">
-                            Submitted {new Date(banner.createdAt).toLocaleDateString()}
+                            Submitted{" "}
+                            {banner.createdAt && !Number.isNaN(new Date(banner.createdAt).getTime())
+                              ? new Date(banner.createdAt).toLocaleDateString()
+                              : "—"}
                           </span>
                         </div>
                       </div>
@@ -387,8 +413,10 @@ export default function VendorPromotionalBannersTab() {
                         {isPending && (
                           <>
                             <button
-                              onClick={() => handleApprove(banner)}
-                              className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition-all flex items-center gap-1 cursor-pointer"
+                              type="button"
+                              disabled={actingId === banner._id}
+                              onClick={() => setApprovingBanner(banner)}
+                              className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition-all flex items-center gap-1 cursor-pointer disabled:opacity-50"
                               title="Approve & Publish Live"
                             >
                               <CheckCircle2 size={14} />
@@ -396,11 +424,13 @@ export default function VendorPromotionalBannersTab() {
                             </button>
 
                             <button
+                              type="button"
+                              disabled={actingId === banner._id}
                               onClick={() => {
                                 setRejectingBanner(banner);
                                 setRejectionReason("");
                               }}
-                              className="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs transition-all flex items-center gap-1 cursor-pointer"
+                              className="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs transition-all flex items-center gap-1 cursor-pointer disabled:opacity-50"
                               title="Reject & Refund 1 Credit"
                             >
                               <XCircle size={14} />
@@ -411,8 +441,10 @@ export default function VendorPromotionalBannersTab() {
 
                         {isApproved && (
                           <button
+                            type="button"
+                            disabled={actingId === banner._id}
                             onClick={() => handleDeactivate(banner)}
-                            className="px-3 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-xs transition-all cursor-pointer"
+                            className="px-3 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-xs transition-all cursor-pointer disabled:opacity-50"
                           >
                             Deactivate
                           </button>
@@ -420,8 +452,10 @@ export default function VendorPromotionalBannersTab() {
 
                         {banner.status === "inactive" && (
                           <button
+                            type="button"
+                            disabled={actingId === banner._id}
                             onClick={() => handleDeactivate(banner)}
-                            className="px-3 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold text-xs transition-all cursor-pointer"
+                            className="px-3 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold text-xs transition-all cursor-pointer disabled:opacity-50"
                           >
                             Reactivate
                           </button>
@@ -429,8 +463,10 @@ export default function VendorPromotionalBannersTab() {
 
                         {isRejected && (
                           <button
-                            onClick={() => handleApprove(banner)}
-                            className="px-2.5 py-1 rounded-lg bg-gray-50 hover:bg-emerald-50 text-gray-600 hover:text-emerald-700 text-xs font-semibold border border-gray-200 transition-all cursor-pointer"
+                            type="button"
+                            disabled={actingId === banner._id}
+                            onClick={() => setApprovingBanner(banner)}
+                            className="px-2.5 py-1 rounded-lg bg-gray-50 hover:bg-emerald-50 text-gray-600 hover:text-emerald-700 text-xs font-semibold border border-gray-200 transition-all cursor-pointer disabled:opacity-50"
                           >
                             Re-approve
                           </button>
@@ -523,6 +559,20 @@ export default function VendorPromotionalBannersTab() {
           </div>
         </div>
       )}
+
+      {/* ── Approve Confirmation Modal ── */}
+      <ConfirmModal
+        isOpen={Boolean(approvingBanner)}
+        title="Approve Banner Request"
+        message={`Are you sure you want to approve "${approvingBanner?.title || "this banner"}"? It will go live immediately on the customer platform.`}
+        confirmText="Approve"
+        cancelText="Cancel"
+        loading={Boolean(actingId && approvingBanner && actingId === approvingBanner._id)}
+        onConfirm={handleApproveConfirm}
+        onCancel={() => {
+          if (!actingId) setApprovingBanner(null);
+        }}
+      />
 
       {/* ── Image Fullscreen Zoom Preview Modal ── */}
       <ImagePreviewModal

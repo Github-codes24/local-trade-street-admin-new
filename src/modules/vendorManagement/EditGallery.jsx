@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { ArrowLeft, ImageIcon, Loader2 } from "lucide-react";
+import { toast } from "react-toastify";
 import {
   updateGalleryThunk,
   resetGalleryState,
@@ -53,9 +54,25 @@ const EditGallery = () => {
     }
   }, [success, dispatch, navigate, id]);
 
+  useEffect(() => {
+    return () => {
+      if (previewUrl && previewUrl.startsWith("blob:")) {
+        URL.revokeObjectURL(previewUrl);
+      }
+    };
+  }, [previewUrl]);
+
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select a valid image file (JPG, PNG, or WEBP).");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("File size must be less than 5MB.");
+      return;
+    }
     setFileName(file.name);
     setPreviewUrl(URL.createObjectURL(file));
     setSelectedFile(file);
@@ -74,7 +91,7 @@ const EditGallery = () => {
         <div className="flex items-center gap-3 mb-1">
           <button
             onClick={() => navigate(`/vendor/${id}/gallery`)}
-            className="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#16A34A] transition-all shadow-sm"
+            className="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#E8431A] transition-all shadow-sm"
           >
             <ArrowLeft size={17} />
           </button>
@@ -105,7 +122,7 @@ const EditGallery = () => {
               className={`w-full rounded-xl border-2 border-dashed transition-colors cursor-pointer flex flex-col items-center justify-center py-12 px-6 ${
                 loading
                   ? "bg-slate-50 border-slate-200"
-                  : "border-slate-300 bg-white hover:border-[#16A34A] hover:bg-green-50"
+                  : "border-slate-300 bg-white hover:border-[#E8431A] hover:bg-orange-50"
               }`}
               style={{ minHeight: 180 }}
             >
@@ -120,7 +137,7 @@ const EditGallery = () => {
                   <p className="text-xs text-slate-500 font-medium">
                     {fileName}
                   </p>
-                  <p className="text-xs text-[#16A34A] font-semibold">
+                  <p className="text-xs text-[#E8431A] font-semibold">
                     Click to change image
                   </p>
                 </div>
@@ -155,7 +172,7 @@ const EditGallery = () => {
               disabled={!selectedFile || loading}
               className={`px-5 py-2.5 rounded-xl text-sm font-bold text-white transition-all flex items-center gap-2 ${
                 selectedFile && !loading
-                  ? "bg-[#16A34A] hover:bg-green-600 shadow-sm"
+                  ? "bg-[#E8431A] hover:bg-[#D03B15] shadow-sm"
                   : "bg-slate-300 cursor-not-allowed"
               }`}
             >

@@ -26,7 +26,7 @@ export default function PlanRulesGuide({ defaultOpen = true }) {
       {/* Banner Header (Always visible, click to toggle) */}
       <div
         onClick={() => setIsOpen(!isOpen)}
-        className="p-5 sm:p-6 bg-gradient-to-r from-emerald-800 via-[#006838] to-teal-800 text-white flex items-center justify-between cursor-pointer select-none transition hover:brightness-105"
+        className="p-5 sm:p-6 bg-gradient-to-r from-emerald-800 via-[#E23E08] to-teal-800 text-white flex items-center justify-between cursor-pointer select-none transition hover:brightness-105"
       >
         <div className="flex items-center gap-3.5">
           <div className="w-11 h-11 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center shrink-0 border border-white/20 shadow-inner">
@@ -66,8 +66,8 @@ export default function PlanRulesGuide({ defaultOpen = true }) {
               onClick={() => setActiveTab("steps")}
               className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 cursor-pointer shrink-0 ${
                 activeTab === "steps"
-                  ? "bg-[#006838] text-white shadow-sm"
-                  : "bg-white text-gray-700 hover:bg-emerald-50 border border-gray-200"
+                  ? "bg-[#E23E08] text-white shadow-sm"
+                  : "bg-white text-[#353535] hover:bg-orange-50 border border-[#E2E8F0]"
               }`}
             >
               <CheckCircle2 size={16} />
@@ -79,8 +79,8 @@ export default function PlanRulesGuide({ defaultOpen = true }) {
               onClick={() => setActiveTab("features")}
               className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 cursor-pointer shrink-0 ${
                 activeTab === "features"
-                  ? "bg-[#006838] text-white shadow-sm"
-                  : "bg-white text-gray-700 hover:bg-emerald-50 border border-gray-200"
+                  ? "bg-[#E23E08] text-white shadow-sm"
+                  : "bg-white text-[#353535] hover:bg-orange-50 border border-[#E2E8F0]"
               }`}
             >
               <Sliders size={16} />
@@ -92,8 +92,8 @@ export default function PlanRulesGuide({ defaultOpen = true }) {
               onClick={() => setActiveTab("rules")}
               className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 cursor-pointer shrink-0 ${
                 activeTab === "rules"
-                  ? "bg-[#006838] text-white shadow-sm"
-                  : "bg-white text-gray-700 hover:bg-emerald-50 border border-gray-200"
+                  ? "bg-[#E23E08] text-white shadow-sm"
+                  : "bg-white text-[#353535] hover:bg-orange-50 border border-[#E2E8F0]"
               }`}
             >
               <AlertCircle size={16} />
@@ -109,7 +109,7 @@ export default function PlanRulesGuide({ defaultOpen = true }) {
                 <div className="bg-white rounded-xl p-4 border border-emerald-100 shadow-xs flex flex-col justify-between">
                   <div>
                     <div className="flex items-center gap-2 mb-2">
-                      <span className="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-black flex items-center justify-center">
+                      <span className="w-6 h-6 rounded-full bg-[#E8431A] text-white text-xs font-black flex items-center justify-center">
                         1
                       </span>
                       <h3 className="font-bold text-gray-900 text-sm">
@@ -129,7 +129,7 @@ export default function PlanRulesGuide({ defaultOpen = true }) {
                 <div className="bg-white rounded-xl p-4 border border-emerald-100 shadow-xs flex flex-col justify-between">
                   <div>
                     <div className="flex items-center gap-2 mb-2">
-                      <span className="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-black flex items-center justify-center">
+                      <span className="w-6 h-6 rounded-full bg-[#E8431A] text-white text-xs font-black flex items-center justify-center">
                         2
                       </span>
                       <h3 className="font-bold text-gray-900 text-sm">
@@ -149,7 +149,7 @@ export default function PlanRulesGuide({ defaultOpen = true }) {
                 <div className="bg-white rounded-xl p-4 border border-emerald-100 shadow-xs flex flex-col justify-between">
                   <div>
                     <div className="flex items-center gap-2 mb-2">
-                      <span className="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-black flex items-center justify-center">
+                      <span className="w-6 h-6 rounded-full bg-[#E8431A] text-white text-xs font-black flex items-center justify-center">
                         3
                       </span>
                       <h3 className="font-bold text-gray-900 text-sm">
@@ -169,7 +169,7 @@ export default function PlanRulesGuide({ defaultOpen = true }) {
                 <div className="bg-white rounded-xl p-4 border border-emerald-100 shadow-xs flex flex-col justify-between">
                   <div>
                     <div className="flex items-center gap-2 mb-2">
-                      <span className="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-black flex items-center justify-center">
+                      <span className="w-6 h-6 rounded-full bg-[#E8431A] text-white text-xs font-black flex items-center justify-center">
                         4
                       </span>
                       <h3 className="font-bold text-gray-900 text-sm">
@@ -189,7 +189,7 @@ export default function PlanRulesGuide({ defaultOpen = true }) {
                 <div className="bg-white rounded-xl p-4 border border-emerald-100 shadow-xs flex flex-col justify-between">
                   <div>
                     <div className="flex items-center gap-2 mb-2">
-                      <span className="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-black flex items-center justify-center">
+                      <span className="w-6 h-6 rounded-full bg-[#E8431A] text-white text-xs font-black flex items-center justify-center">
                         5
                       </span>
                       <h3 className="font-bold text-gray-900 text-sm">
@@ -209,7 +209,7 @@ export default function PlanRulesGuide({ defaultOpen = true }) {
                 <div className="bg-white rounded-xl p-4 border border-emerald-100 shadow-xs flex flex-col justify-between">
                   <div>
                     <div className="flex items-center gap-2 mb-2">
-                      <span className="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-black flex items-center justify-center">
+                      <span className="w-6 h-6 rounded-full bg-[#E8431A] text-white text-xs font-black flex items-center justify-center">
                         6
                       </span>
                       <h3 className="font-bold text-gray-900 text-sm">
@@ -243,7 +243,7 @@ export default function PlanRulesGuide({ defaultOpen = true }) {
                   </thead>
                   <tbody className="divide-y divide-gray-100 text-gray-700">
                     {/* Feature 1 */}
-                    <tr className="hover:bg-emerald-50/30 transition">
+                    <tr className="hover:bg-orange-50/40 transition">
                       <td className="p-3 sm:p-3.5 font-bold text-gray-900">
                         <div className="flex items-center gap-2">
                           <Layers size={16} className="text-emerald-700 shrink-0" />
@@ -262,7 +262,7 @@ export default function PlanRulesGuide({ defaultOpen = true }) {
                     </tr>
 
                     {/* Feature 2 */}
-                    <tr className="hover:bg-emerald-50/30 transition">
+                    <tr className="hover:bg-orange-50/40 transition">
                       <td className="p-3 sm:p-3.5 font-bold text-gray-900">
                         <div className="flex items-center gap-2">
                           <ImageIcon size={16} className="text-blue-700 shrink-0" />
@@ -281,7 +281,7 @@ export default function PlanRulesGuide({ defaultOpen = true }) {
                     </tr>
 
                     {/* Feature 3 */}
-                    <tr className="hover:bg-emerald-50/30 transition">
+                    <tr className="hover:bg-orange-50/40 transition">
                       <td className="p-3 sm:p-3.5 font-bold text-gray-900">
                         <div className="flex items-center gap-2">
                           <Search size={16} className="text-purple-700 shrink-0" />
@@ -300,7 +300,7 @@ export default function PlanRulesGuide({ defaultOpen = true }) {
                     </tr>
 
                     {/* Feature 4 */}
-                    <tr className="hover:bg-emerald-50/30 transition">
+                    <tr className="hover:bg-orange-50/40 transition">
                       <td className="p-3 sm:p-3.5 font-bold text-gray-900">
                         <div className="flex items-center gap-2">
                           <ShieldCheck size={16} className="text-emerald-600 shrink-0" />
@@ -319,7 +319,7 @@ export default function PlanRulesGuide({ defaultOpen = true }) {
                     </tr>
 
                     {/* Feature 5 */}
-                    <tr className="hover:bg-emerald-50/30 transition">
+                    <tr className="hover:bg-orange-50/40 transition">
                       <td className="p-3 sm:p-3.5 font-bold text-gray-900">
                         <div className="flex items-center gap-2">
                           <Award size={16} className="text-amber-600 shrink-0" />
@@ -338,7 +338,7 @@ export default function PlanRulesGuide({ defaultOpen = true }) {
                     </tr>
 
                     {/* Feature 6 */}
-                    <tr className="hover:bg-emerald-50/30 transition">
+                    <tr className="hover:bg-orange-50/40 transition">
                       <td className="p-3 sm:p-3.5 font-bold text-gray-900">
                         <div className="flex items-center gap-2">
                           <ShieldCheck size={16} className="text-indigo-600 shrink-0" />
@@ -357,7 +357,7 @@ export default function PlanRulesGuide({ defaultOpen = true }) {
                     </tr>
 
                     {/* Feature 7 */}
-                    <tr className="hover:bg-emerald-50/30 transition">
+                    <tr className="hover:bg-orange-50/40 transition">
                       <td className="p-3 sm:p-3.5 font-bold text-gray-900">
                         <div className="flex items-center gap-2">
                           <Sparkles size={16} className="text-rose-600 shrink-0" />
@@ -376,7 +376,7 @@ export default function PlanRulesGuide({ defaultOpen = true }) {
                     </tr>
 
                     {/* Feature 8 */}
-                    <tr className="hover:bg-emerald-50/30 transition">
+                    <tr className="hover:bg-orange-50/40 transition">
                       <td className="p-3 sm:p-3.5 font-bold text-gray-900">
                         <div className="flex items-center gap-2">
                           <PhoneCall size={16} className="text-teal-600 shrink-0" />
@@ -437,7 +437,7 @@ export default function PlanRulesGuide({ defaultOpen = true }) {
 
                 <div className="bg-emerald-50/80 rounded-xl p-4 border border-emerald-200">
                   <div className="flex items-start gap-3">
-                    <span className="p-2 rounded-lg bg-emerald-600 text-white shrink-0 mt-0.5">
+                    <span className="p-2 rounded-lg bg-[#E8431A] text-white shrink-0 mt-0.5">
                       <Sparkles size={18} />
                     </span>
                     <div>

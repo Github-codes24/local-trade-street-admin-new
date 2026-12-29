@@ -17,7 +17,7 @@ const EditFaq = () => {
   const { id } = useParams();
   const dispatch = useDispatch();
 
-  const { faq, fetchLoading, updateLoading } = useSelector(
+  const { faq, fetchLoading, updateLoading, error } = useSelector(
     (state) => state.updatefaq,
   );
   const { categories, catLoading } = useSelector((state) => state.categoryboth);
@@ -156,7 +156,7 @@ const EditFaq = () => {
         <button
           type="button"
           onClick={() => navigate(-1)}
-          className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#16A34A] hover:border-green-200 transition-all shadow-sm flex-shrink-0"
+          className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#E8431A] hover:border-orange-300 transition-all shadow-sm flex-shrink-0"
         >
           <ArrowLeft size={17} />
         </button>
@@ -168,11 +168,36 @@ const EditFaq = () => {
         <div className="flex items-center justify-center py-40">
           <LoaderSpinner />
         </div>
+      ) : error && !faq ? (
+        <div className="flex flex-col items-center justify-center py-32 gap-3">
+          <p className="text-sm font-semibold text-red-600">{error}</p>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => id && dispatch(fetchFaqDetails(id))}
+              className="px-4 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer"
+            >
+              Retry
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate("/faq")}
+              className="px-4 py-1.5 rounded-lg bg-gray-900 text-white text-xs font-semibold cursor-pointer"
+            >
+              Go Back
+            </button>
+          </div>
+        </div>
       ) : (
         <form
           onSubmit={handleSubmit}
           className="w-full mx-auto space-y-6 animate-in fade-in duration-500"
         >
+          {error && (
+            <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              {error}
+            </div>
+          )}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Target Audience */}
             <div>
@@ -183,7 +208,7 @@ const EditFaq = () => {
                 name="targetAudience"
                 value={form.targetAudience}
                 onChange={handleChange}
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 text-sm text-gray-700 outline-none focus:border-[#16A34A] appearance-none"
+                className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 text-sm text-gray-700 outline-none focus:border-[#E8431A] appearance-none"
                 style={{
                   backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`,
                   backgroundRepeat: "no-repeat",
@@ -207,7 +232,7 @@ const EditFaq = () => {
                 value={form.title}
                 onChange={handleChange}
                 placeholder="Short topic or summary"
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 text-sm text-gray-700 outline-none focus:border-[#16A34A] transition-all"
+                className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 text-sm text-gray-700 outline-none focus:border-[#E8431A] transition-all"
               />
             </div>
           </div>
@@ -223,7 +248,7 @@ const EditFaq = () => {
                 value={form.category}
                 onChange={handleChange}
                 disabled={catLoading}
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 text-sm text-gray-700 outline-none focus:border-[#16A34A] appearance-none disabled:opacity-60"
+                className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 text-sm text-gray-700 outline-none focus:border-[#E8431A] appearance-none disabled:opacity-60"
                 style={{
                   backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`,
                   backgroundRepeat: "no-repeat",
@@ -253,7 +278,7 @@ const EditFaq = () => {
                 value={form.city}
                 onChange={handleChange}
                 placeholder="All Cities (Pan India)"
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 text-sm text-gray-700 outline-none focus:border-[#16A34A] transition-all"
+                className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 text-sm text-gray-700 outline-none focus:border-[#E8431A] transition-all"
               />
             </div>
 
@@ -266,7 +291,7 @@ const EditFaq = () => {
                 name="status"
                 value={form.status}
                 onChange={handleChange}
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 text-sm text-gray-700 outline-none focus:border-[#16A34A] appearance-none"
+                className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 text-sm text-gray-700 outline-none focus:border-[#E8431A] appearance-none"
                 style={{
                   backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`,
                   backgroundRepeat: "no-repeat",
@@ -295,7 +320,7 @@ const EditFaq = () => {
               className={`w-full px-4 py-3 rounded-xl border bg-gray-50 text-sm text-gray-700 outline-none transition-all ${
                 questionError
                   ? "border-red-500 focus:border-red-500"
-                  : "border-gray-200 focus:border-[#16A34A]"
+                  : "border-gray-200 focus:border-[#E8431A]"
               }`}
             />
             {questionError && (
@@ -319,7 +344,7 @@ const EditFaq = () => {
               className={`w-full px-4 py-3 rounded-xl border bg-gray-50 text-sm text-gray-700 outline-none resize-none transition-all ${
                 answerError
                   ? "border-red-500 focus:border-red-500"
-                  : "border-gray-200 focus:border-[#16A34A]"
+                  : "border-gray-200 focus:border-[#E8431A]"
               }`}
             />
             {answerError && (
@@ -339,7 +364,7 @@ const EditFaq = () => {
             <button
               type="submit"
               disabled={updateLoading}
-              className="w-36 py-3 cursor-pointer bg-[#16A34A] hover:bg-[#15803D] text-white rounded-xl font-semibold transition-all flex items-center justify-center gap-2 disabled:opacity-70 shadow-sm"
+              className="w-36 py-3 cursor-pointer bg-[#E8431A] hover:bg-[#D03B15] text-white rounded-xl font-semibold transition-all flex items-center justify-center gap-2 disabled:opacity-70 shadow-sm"
             >
               {updateLoading ? (
                 <Loader2 className="animate-spin" size={20} />

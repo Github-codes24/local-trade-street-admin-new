@@ -1,24 +1,21 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
-
-const BASE_URL = `${import.meta.env.VITE_API_BASE_URL}/admin/keywordmanagement`;
+import { getKeywordById } from "../../../services/keywordService";
 
 // ── Fetch Keyword By ID Thunk ─────────────────────────────────────────────────
 export const fetchKeywordById = createAsyncThunk(
   "keywordDetail/fetchById",
   async (id, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.get(`${BASE_URL}/get/${id}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      return response.data?.data || response.data?.keyword || response.data;
+      const response = await getKeywordById(id);
+      return response?.data || response?.keyword || response;
     } catch (error) {
       return rejectWithValue(
-        error.response?.data?.message || "Failed to fetch keyword"
+        error.response?.data?.message ||
+          error.message ||
+          "Failed to fetch keyword",
       );
     }
-  }
+  },
 );
 
 // ── Slice ─────────────────────────────────────────────────────────────────────

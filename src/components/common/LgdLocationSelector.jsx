@@ -547,7 +547,7 @@ export default function LgdLocationSelector({
             type="button"
             disabled={disabled || gpsLoading}
             onClick={handleDetectGps}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-emerald-200 bg-emerald-50/70 text-[#0e9a64] hover:bg-emerald-100/80 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-orange-200 bg-orange-50 text-[#E23E08] hover:bg-orange-100 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {gpsLoading ? (
               <Loader2 size={13} className="animate-spin" />
@@ -560,7 +560,7 @@ export default function LgdLocationSelector({
           {gpsStatus && (
             <div
               className={`flex items-center gap-1.5 text-[11px] font-medium ${
-                gpsStatus.type === "error" ? "text-red-600" : "text-[#0e9a64]"
+                gpsStatus.type === "error" ? "text-red-600" : "text-green-700"
               }`}
             >
               {gpsStatus.type === "error" ? (
@@ -586,7 +586,7 @@ export default function LgdLocationSelector({
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center justify-between">
             <span className="flex items-center gap-1.5">
-              <MapPin size={13} className="text-[#0e9a64]" />
+              <MapPin size={13} className="text-[#E8431A]" />
               State / UT <span className="text-red-500">*</span>
             </span>
             {currentStateCode && (
@@ -615,7 +615,7 @@ export default function LgdLocationSelector({
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center justify-between">
             <span className="flex items-center gap-1.5">
-              <Building2 size={13} className="text-[#0e9a64]" />
+              <Building2 size={13} className="text-[#E8431A]" />
               District <span className="text-red-500">*</span>
             </span>
             {currentDistrictCode && (
@@ -647,7 +647,7 @@ export default function LgdLocationSelector({
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center justify-between">
             <span className="flex items-center gap-1.5">
-              <Navigation size={13} className="text-[#0e9a64]" />
+              <Navigation size={13} className="text-[#E8431A]" />
               Sub-district / Taluka <span className="text-red-500">*</span>
             </span>
             {currentSubdistrictCode && (
@@ -681,7 +681,7 @@ export default function LgdLocationSelector({
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center justify-between">
             <span className="flex items-center gap-1.5">
-              <Home size={13} className="text-[#0e9a64]" />
+              <Home size={13} className="text-[#E8431A]" />
               Village / Town
             </span>
             {currentVillageCode && (
@@ -717,7 +717,7 @@ export default function LgdLocationSelector({
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center justify-between">
               <span className="flex items-center gap-1.5">
-                <Layers size={13} className="text-[#0e9a64]" />
+                <Layers size={13} className="text-[#E8431A]" />
                 Block (Optional)
               </span>
               {currentBlockCode && (

@@ -12,7 +12,7 @@ import { fetchCities } from "../../redux/slice/city/getCitySlice"; // Import Fet
 const LoaderSpinner = () => {
   return (
     <div className="flex justify-center items-center h-[60vh]">
-      <div className="inline-block animate-spin rounded-full h-12 w-12 border-t-4 border-b-4 border-green-600"></div>
+      <div className="inline-block animate-spin rounded-full h-12 w-12 border-t-4 border-b-4 border-[#E8431A]"></div>
     </div>
   );
 };
@@ -21,11 +21,11 @@ const customSelectStyles = {
   control: (base, state) => ({
     ...base,
     borderRadius: "0.75rem",
-    border: state.isFocused ? "1px solid #16A34A" : "1px solid #e5e7eb",
+    border: state.isFocused ? "1px solid #E8431A" : "1px solid #e5e7eb",
     backgroundColor: "#f9fafb",
     minHeight: "48px",
     fontSize: "0.875rem",
-    "&:hover": { borderColor: "#16A34A" },
+    "&:hover": { borderColor: "#E8431A" },
   }),
 };
 
@@ -83,11 +83,13 @@ const AddFaq = () => {
       dispatch(resetFaqState());
       navigate("/faq");
     }
-    if (faqError) {
-      toast.error(faqError);
+  }, [faqSuccess, dispatch, navigate]);
+
+  useEffect(() => {
+    return () => {
       dispatch(resetFaqState());
-    }
-  }, [faqSuccess, faqError, dispatch, navigate]);
+    };
+  }, [dispatch]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -135,7 +137,7 @@ const AddFaq = () => {
         <button
           type="button"
           onClick={() => navigate(-1)}
-          className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#16A34A] transition-all flex-shrink-0"
+          className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#E8431A] transition-all flex-shrink-0"
         >
           <ArrowLeft size={17} />
         </button>
@@ -147,6 +149,11 @@ const AddFaq = () => {
         <LoaderSpinner />
       ) : (
         <form onSubmit={handleSubmit} className="w-full mx-auto space-y-6">
+          {faqError && (
+            <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              {faqError}
+            </div>
+          )}
           {/* Target Audience & Title */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
@@ -157,7 +164,7 @@ const AddFaq = () => {
                 name="targetAudience"
                 value={form.targetAudience}
                 onChange={handleChange}
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 text-sm outline-none focus:border-[#16A34A] appearance-none"
+                className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 text-sm outline-none focus:border-[#E8431A] appearance-none"
                 style={{
                   backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`,
                   backgroundRepeat: "no-repeat",
@@ -183,7 +190,7 @@ const AddFaq = () => {
                 value={form.title}
                 onChange={handleChange}
                 placeholder="e.g. Account & Verification"
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 text-sm outline-none focus:border-[#16A34A]"
+                className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 text-sm outline-none focus:border-[#E8431A]"
               />
             </div>
           </div>
@@ -246,7 +253,7 @@ const AddFaq = () => {
               className={`w-full px-4 py-3 rounded-xl border bg-gray-50 text-sm outline-none transition-all ${
                 questionError
                   ? "border-red-500 focus:border-red-500"
-                  : "border-gray-200 focus:border-[#16A34A]"
+                  : "border-gray-200 focus:border-[#E8431A]"
               }`}
             />
             {questionError && (
@@ -270,7 +277,7 @@ const AddFaq = () => {
               className={`w-full px-4 py-3 rounded-xl border bg-gray-50 text-sm outline-none resize-none transition-all ${
                 answerError
                   ? "border-red-500 focus:border-red-500"
-                  : "border-gray-200 focus:border-[#16A34A]"
+                  : "border-gray-200 focus:border-[#E8431A]"
               }`}
             />
             {answerError && (
@@ -289,7 +296,7 @@ const AddFaq = () => {
             <button
               type="submit"
               disabled={faqLoading}
-              className="w-36 py-3 cursor-pointer bg-[#16A34A] text-white rounded-xl font-semibold flex items-center justify-center gap-2 disabled:opacity-70"
+              className="w-36 py-3 cursor-pointer bg-[#E8431A] text-white rounded-xl font-semibold flex items-center justify-center gap-2 disabled:opacity-70"
             >
               {faqLoading ? (
                 <Loader2 className="animate-spin" size={20} />

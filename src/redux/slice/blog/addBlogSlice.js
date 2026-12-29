@@ -1,30 +1,16 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
+import { createBlog as createBlogRequest } from "../../../services/blogService";
 
-// Environment variable ka use karte hue BASE_URL set kiya gaya hai
-const BASE_URL = import.meta.env.VITE_API_BASE_URL;
-
-// Thunk - Create Blog
 export const createBlog = createAsyncThunk(
   "blog/createBlog",
   async (formData, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.post(
-        // Yaha variable use ho raha hai, endpoint append kiya gaya hai
-        `${BASE_URL}/admin/blog/create`,
-        formData,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "multipart/form-data",
-          },
-        },
-      );
-      return response.data;
+      return await createBlogRequest(formData);
     } catch (error) {
       return rejectWithValue(
-        error.response?.data?.message || "Blog creation failed",
+        error.response?.data?.message ||
+          error.message ||
+          "Blog creation failed",
       );
     }
   },
@@ -53,8 +39,11 @@ const blogSlice = createSlice({
       })
       .addCase(createBlog.fulfilled, (state, action) => {
         state.loading = false;
-        state.blogs.push(action.payload.data);
-        state.successMessage = "Blog created successfully";
+        if (action.payload?.data) {
+          state.blogs.push(action.payload.data);
+        }
+        state.successMessage =
+          action.payload?.message || "Blog created successfully";
       })
       .addCase(createBlog.rejected, (state, action) => {
         state.loading = false;

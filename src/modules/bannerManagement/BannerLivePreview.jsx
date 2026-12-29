@@ -55,7 +55,7 @@ const BannerLivePreview = ({
     {
       text: "Button 1",
       link: "#",
-      bgColor: "#0e9a64",
+      bgColor: "#E8431A",
       textColor: "#ffffff",
     },
     {
@@ -202,7 +202,7 @@ const BannerLivePreview = ({
                     }
                     className="font-bold tracking-wider uppercase transition-all rounded-full text-[10px] sm:text-xs px-3.5 sm:px-5 py-1.5 sm:py-2.5 shadow-xl hover:scale-105 active:scale-95 cursor-pointer inline-flex items-center gap-1 border border-white/20"
                     style={{
-                      backgroundColor: btn.bgColor || "#0e9a64",
+                      backgroundColor: btn.bgColor || "#E8431A",
                       color: btn.textColor || "#ffffff",
                     }}
                     title={`Target: ${btn.link || "Not configured"}`}
@@ -215,7 +215,7 @@ const BannerLivePreview = ({
 
               {/* Home Slide Indicators Mockup */}
               <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-black/40 px-2.5 py-0.5 rounded-full border border-white/10">
-                <span className="w-4 h-1.5 rounded-full bg-[#0e9a64]" />
+                <span className="w-4 h-1.5 rounded-full bg-[#E8431A]" />
                 <span className="w-1.5 h-1.5 rounded-full bg-white/40" />
                 <span className="w-1.5 h-1.5 rounded-full bg-white/40" />
               </div>
@@ -227,7 +227,7 @@ const BannerLivePreview = ({
 
           {/* Click Tooltip Toast */}
           {activeTooltip && (
-            <div className="absolute top-3 right-3 bg-emerald-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow-lg z-30 animate-fade-in flex items-center gap-2">
+            <div className="absolute top-3 right-3 bg-[#E8431A] text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow-lg z-30 animate-fade-in flex items-center gap-2">
               <span>{activeTooltip}</span>
               <button
                 type="button"

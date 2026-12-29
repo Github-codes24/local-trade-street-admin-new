@@ -15,6 +15,7 @@ import {
   fetchSubCategories,
   clearSubCategories,
 } from "../../redux/slice/categoryandsubcategory/getBothSlice";
+import { resolveMediaUrl } from "../../services/categoryService";
 
 const SearchableSelect = ({
   label,
@@ -61,7 +62,7 @@ const SearchableSelect = ({
         className={`w-full border rounded-lg px-4 py-2.5 text-sm flex items-center justify-between transition ${
           disabled
             ? "bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed"
-            : "bg-white border-gray-200 text-gray-800 cursor-pointer hover:border-[#16A34A]"
+            : "bg-white border-gray-200 text-gray-800 cursor-pointer hover:border-[#E8431A]"
         }`}
       >
         <span className={selectedOption ? "text-gray-900 font-medium" : "text-gray-400"}>
@@ -84,7 +85,7 @@ const SearchableSelect = ({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={searchPlaceholder}
-                className="w-full pl-8 pr-7 py-1.5 bg-white border border-gray-200 rounded-lg text-xs text-gray-800 outline-none focus:border-[#16A34A]"
+                className="w-full pl-8 pr-7 py-1.5 bg-white border border-gray-200 rounded-lg text-xs text-gray-800 outline-none focus:border-[#E8431A]"
               />
               {query && (
                 <button
@@ -108,8 +109,8 @@ const SearchableSelect = ({
                   }}
                   className={`px-4 py-2 text-xs sm:text-sm cursor-pointer transition-colors ${
                     opt._id === value
-                      ? "bg-emerald-50 text-[#16A34A] font-semibold"
-                      : "text-gray-700 hover:bg-emerald-50/50 hover:text-[#16A34A]"
+                      ? "bg-emerald-50 text-[#E8431A] font-semibold"
+                      : "text-gray-700 hover:bg-orange-50 hover:text-[#E8431A]"
                   }`}
                 >
                   {opt.name}
@@ -136,6 +137,7 @@ const EditService = () => {
     singleService: service,
     singleLoading,
     updateLoading,
+    error,
     page,
     limit,
   } = useSelector((state) => state.getservice);
@@ -186,9 +188,17 @@ const EditService = () => {
         title: srvName,
         image: null,
       });
-      setImagePreview(service.image || null);
+      setImagePreview(service.image ? resolveMediaUrl(service.image) : null);
     }
   }, [service]);
+
+  useEffect(() => {
+    return () => {
+      if (imagePreview && imagePreview.startsWith("blob:")) {
+        URL.revokeObjectURL(imagePreview);
+      }
+    };
+  }, [imagePreview]);
 
   useEffect(() => {
     dispatch(clearSubCategories());
@@ -200,6 +210,11 @@ const EditService = () => {
   const handleImageChange = (e) => {
     const file = e.target.files[0];
     if (file) {
+      if (!file.type.startsWith("image/")) {
+        toast.error("Please select a valid image file");
+        e.target.value = "";
+        return;
+      }
       setForm((prev) => ({ ...prev, image: file }));
       setImagePreview(URL.createObjectURL(file));
     }
@@ -250,7 +265,7 @@ const EditService = () => {
             <button
               type="button"
               onClick={() => navigate(-1)}
-              className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#16A34A] transition-all flex-shrink-0"
+              className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#E8431A] transition-all flex-shrink-0"
             >
               <ArrowLeft size={17} />
             </button>
@@ -272,7 +287,7 @@ const EditService = () => {
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#16A34A] transition-all flex-shrink-0"
+            className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#E8431A] transition-all flex-shrink-0"
           >
             <ArrowLeft size={17} />
           </button>
@@ -282,6 +297,18 @@ const EditService = () => {
       </div>
 
       <div className="flex-1 px-6 pt-6 pb-6">
+        {error && !service ? (
+          <div className="border border-red-200 bg-red-50 rounded-xl p-8 text-center space-y-3">
+            <p className="text-sm font-semibold text-red-700">{error}</p>
+            <button
+              type="button"
+              onClick={() => id && dispatch(getServiceById(id))}
+              className="px-4 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer"
+            >
+              Retry
+            </button>
+          </div>
+        ) : (
         <div className="border border-gray-200 rounded-xl p-8 w-full mx-auto">
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -319,7 +346,7 @@ const EditService = () => {
                 placeholder="e.g. Building Construction"
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
-                className="w-full h-[48px] bg-[#F7F8F9] border border-gray-300 rounded-[8px] px-4 text-sm outline-none focus:border-[#16A34A] focus:bg-white transition"
+                className="w-full h-[48px] bg-[#F7F8F9] border border-gray-300 rounded-[8px] px-4 text-sm outline-none focus:border-[#E8431A] focus:bg-white transition"
               />
             </div>
 
@@ -328,7 +355,7 @@ const EditService = () => {
               <label className="block text-sm font-semibold text-gray-700 mb-1.5">
                 Service Image <span className="text-xs font-normal text-gray-400">(Optional)</span>
               </label>
-              <div className="relative w-full h-36 bg-[#F7F8F9] border-2 border-dashed border-gray-300 hover:border-[#16A34A] rounded-xl flex items-center justify-center overflow-hidden transition">
+              <div className="relative w-full h-36 bg-[#F7F8F9] border-2 border-dashed border-gray-300 hover:border-[#E8431A] rounded-xl flex items-center justify-center overflow-hidden transition">
                 {imagePreview ? (
                   <>
                     <img
@@ -340,12 +367,12 @@ const EditService = () => {
                       <button
                         type="button"
                         onClick={() => setIsFullScreenOpen(true)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/95 text-[#16A34A] border border-emerald-200 shadow-xs hover:bg-emerald-50 cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/95 text-[#E8431A] border border-emerald-200 shadow-xs hover:bg-orange-50 cursor-pointer"
                       >
                         <Maximize2 size={12} />
                         Full Screen
                       </button>
-                      <label className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#16A34A] text-white shadow-xs hover:bg-green-700 cursor-pointer">
+                      <label className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#E8431A] text-white shadow-xs hover:bg-[#D03B15] cursor-pointer">
                         Change
                         <input
                           type="file"
@@ -357,8 +384,8 @@ const EditService = () => {
                     </div>
                   </>
                 ) : (
-                  <label className="w-full h-full flex flex-col items-center justify-center gap-1.5 cursor-pointer hover:bg-emerald-50/40 transition">
-                    <UploadCloud size={26} className="text-[#16A34A]" />
+                  <label className="w-full h-full flex flex-col items-center justify-center gap-1.5 cursor-pointer hover:bg-orange-50 transition">
+                    <UploadCloud size={26} className="text-[#E8431A]" />
                     <span className="text-sm font-semibold text-gray-700">
                       Click to upload Service Image
                     </span>
@@ -386,7 +413,7 @@ const EditService = () => {
               <button
                 type="submit"
                 disabled={updateLoading}
-                className="min-w-[160px] h-[42px] cursor-pointer px-6 bg-[#16A34A] hover:bg-[#15803D] text-white rounded-lg text-sm font-semibold transition flex items-center justify-center gap-2 disabled:opacity-70 shadow-sm"
+                className="min-w-[160px] h-[42px] cursor-pointer px-6 bg-[#E8431A] hover:bg-[#D03B15] text-white rounded-lg text-sm font-semibold transition flex items-center justify-center gap-2 disabled:opacity-70 shadow-sm"
               >
                 {updateLoading ? (
                   <div className="flex items-center gap-2">
@@ -400,6 +427,7 @@ const EditService = () => {
             </div>
           </form>
         </div>
+        )}
       </div>
 
       <ImagePreviewModal

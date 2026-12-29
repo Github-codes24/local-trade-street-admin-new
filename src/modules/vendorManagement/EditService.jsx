@@ -12,7 +12,7 @@ import { fetchServiceById } from "../../redux/slice/vendor/viewVendorServiceSlic
 const LoaderSpinner = () => {
   return (
     <div className="flex justify-center items-center h-[70vh] w-full">
-      <div className="inline-block animate-spin rounded-full h-12 w-12 border-t-4 border-b-4 border-green-600"></div>
+      <div className="inline-block animate-spin rounded-full h-12 w-12 border-t-4 border-b-4 border-[#E8431A]"></div>
     </div>
   );
 };
@@ -63,17 +63,12 @@ const UpdateItem = () => {
   useEffect(() => {
     if (service && service._id === serviceId) {
       setItemName(service.name || "");
-      setPrice(service.price?.toString() || ""); // String mein convert kiya for better input handling
+      setPrice(service.price?.toString() || "");
       if (service.image) {
         setPreviewUrl(service.image);
         setFileName("Current Service Image");
       }
     }
-    return () => {
-      if (previewUrl && previewUrl.startsWith("blob:")) {
-        URL.revokeObjectURL(previewUrl);
-      }
-    };
   }, [service, serviceId]);
 
   useEffect(() => {
@@ -83,21 +78,39 @@ const UpdateItem = () => {
     }
   }, [success, navigate, dispatch, id]);
 
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
+  useEffect(() => {
+    return () => {
+      if (previewUrl && previewUrl.startsWith("blob:")) {
+        URL.revokeObjectURL(previewUrl);
+      }
+    };
+  }, [previewUrl]);
+
+  const processFile = (file) => {
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select a valid image file (JPG, PNG, or WEBP).");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("File size must be less than 5MB.");
+      return;
+    }
     setSelectedFile(file);
     setFileName(file.name);
     setPreviewUrl(URL.createObjectURL(file));
+  };
+
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    processFile(file);
   };
 
   const handleDrop = (e) => {
     e.preventDefault();
     const file = e.dataTransfer.files[0];
     if (!file) return;
-    setSelectedFile(file);
-    setFileName(file.name);
-    setPreviewUrl(URL.createObjectURL(file));
+    processFile(file);
   };
 
   const handleDragOver = (e) => e.preventDefault();
@@ -134,7 +147,7 @@ const UpdateItem = () => {
         <div className="flex items-center gap-3">
           <button
             onClick={() => navigate(`/vendor/${id}/items`)}
-            className="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#16A34A] hover:border-green-200 transition-all shadow-sm flex-shrink-0"
+            className="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#E8431A] hover:border-orange-300 transition-all shadow-sm flex-shrink-0"
           >
             <ArrowLeft size={17} />
           </button>
@@ -185,7 +198,7 @@ const UpdateItem = () => {
                   className={`w-full px-4 py-2.5 rounded-xl border text-sm text-slate-700 outline-none focus:ring-2 transition-all bg-white ${
                     itemNameError
                       ? "border-red-400 focus:border-red-400 focus:ring-red-50"
-                      : "border-slate-200 focus:border-[#16A34A] focus:ring-green-100"
+                      : "border-slate-200 focus:border-[#E8431A] focus:ring-orange-200"
                   }`}
                 />
                 {itemNameError && (
@@ -207,7 +220,7 @@ const UpdateItem = () => {
                     onChange={(e) => setPrice(e.target.value)} // Ab ye large numbers accept karega
                     onWheel={(e) => e.target.blur()} // Prevents scrolling to change number
                     placeholder="0.00"
-                    className="w-full pl-8 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-700 outline-none focus:border-[#16A34A] focus:ring-2 focus:ring-green-100 transition-all bg-white"
+                    className="w-full pl-8 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-700 outline-none focus:border-[#E8431A] focus:ring-2 focus:ring-orange-200 transition-all bg-white"
                   />
                 </div>
               </div>
@@ -221,7 +234,7 @@ const UpdateItem = () => {
                 onClick={() => fileInputRef.current.click()}
                 onDrop={handleDrop}
                 onDragOver={handleDragOver}
-                className="w-full rounded-xl border-2 border-dashed border-slate-300 bg-white hover:border-[#16A34A] hover:bg-green-50 transition-colors cursor-pointer flex flex-col items-center justify-center py-12 px-6"
+                className="w-full rounded-xl border-2 border-dashed border-slate-300 bg-white hover:border-[#E8431A] hover:bg-orange-50 transition-colors cursor-pointer flex flex-col items-center justify-center py-12 px-6"
                 style={{ minHeight: 180 }}
               >
                 {previewUrl ? (
@@ -234,7 +247,7 @@ const UpdateItem = () => {
                     <p className="text-xs text-slate-500 font-medium">
                       {fileName}
                     </p>
-                    <p className="text-xs text-[#16A34A] font-semibold">
+                    <p className="text-xs text-[#E8431A] font-semibold">
                       Click to change image
                     </p>
                   </div>
@@ -277,7 +290,7 @@ const UpdateItem = () => {
                 disabled={!itemName.trim() || updateLoading}
                 className={`px-5 py-2.5 rounded-xl text-sm font-bold text-white transition-all flex items-center gap-2 ${
                   itemName.trim() && !updateLoading
-                    ? "bg-[#16A34A] hover:bg-green-600 shadow-sm"
+                    ? "bg-[#E8431A] hover:bg-[#D03B15] shadow-sm"
                     : "bg-slate-300 cursor-not-allowed"
                 }`}
               >

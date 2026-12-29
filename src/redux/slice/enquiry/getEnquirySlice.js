@@ -1,30 +1,16 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
 import { toast } from "react-toastify";
-
-const getBaseUrl = () => {
-  let base =
-    import.meta.env.VITE_API_BASE_URL ||
-    "https://e-talash-backend.onrender.com/api";
-  base = base.replace(/\/+$/, "");
-  if (base.endsWith("/admin")) {
-    base = base.slice(0, -6);
-  }
-  return base;
-};
-
-const getCustomerEnquiryUrl = (endpoint) => {
-  const base = getBaseUrl();
-  const cleanEndpoint = endpoint.replace(/^\/+/, "");
-  return `${base}/admin/customerenquiry/${cleanEndpoint}`;
-};
+import {
+  deleteEnquiryRecord,
+  getEnquiryRecords,
+  updateEnquiryRecordStatus,
+} from "../../../services/enquiryService";
 
 // Fetch All Enquiries
 export const fetchEnquiries = createAsyncThunk(
   "enquiry/fetchAll",
   async ({ startDate, endDate, page, limit, search } = {}, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
       const params = {};
       if (page) params.page = page;
       if (limit) params.limit = limit;
@@ -32,14 +18,14 @@ export const fetchEnquiries = createAsyncThunk(
       if (endDate) params.endDate = endDate;
       if (search) params.search = search;
 
-      const response = await axios.get(getCustomerEnquiryUrl("getallenquiry"), {
-        params,
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      return response.data;
+      const response = await getEnquiryRecords(params);
+      if (response?.success === false || !Array.isArray(response?.data)) {
+        return rejectWithValue(response?.message || "Invalid enquiry response");
+      }
+      return response;
     } catch (error) {
       return rejectWithValue(
-        error.response?.data?.message || "Failed to fetch enquiries"
+        error.response?.data?.message || error.message || "Failed to fetch enquiries"
       );
     }
   }
@@ -50,13 +36,13 @@ export const deleteEnquiry = createAsyncThunk(
   "enquiry/delete",
   async (enquiryId, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.delete(getCustomerEnquiryUrl(`deletebyid/${enquiryId}`), {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      return { id: enquiryId, message: response.data?.message || "Enquiry deleted successfully" };
+      const response = await deleteEnquiryRecord(enquiryId);
+      if (response?.success === false) {
+        return rejectWithValue(response.message || "Failed to delete enquiry");
+      }
+      return { id: enquiryId, message: response?.message || "Enquiry deleted successfully" };
     } catch (error) {
-      const errorMsg = error.response?.data?.message || "Failed to delete enquiry";
+      const errorMsg = error.response?.data?.message || error.message || "Failed to delete enquiry";
       return rejectWithValue(errorMsg);
     }
   }
@@ -67,16 +53,14 @@ export const updateEnquiryStatus = createAsyncThunk(
   "enquiry/updateStatus",
   async ({ id, status }, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.patch(
-        getCustomerEnquiryUrl(`status/${id}`),
-        { status },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
+      const response = await updateEnquiryRecordStatus(id, status);
+      if (response?.success === false) {
+        return rejectWithValue(response.message || "Failed to update status");
+      }
       toast.success(`Enquiry status updated to ${status}`);
-      return { id, status, data: response.data?.data };
+      return { id, status, data: response?.data };
     } catch (error) {
-      const errorMsg = error.response?.data?.message || "Failed to update status";
+      const errorMsg = error.response?.data?.message || error.message || "Failed to update status";
       toast.error(errorMsg);
       return rejectWithValue(errorMsg);
     }

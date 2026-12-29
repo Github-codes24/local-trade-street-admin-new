@@ -56,6 +56,7 @@ const SubscriptionManagement = () => {
   const {
     plans = [],
     loading,
+    error,
     deleteLoading,
   } = useSelector((state) => state.getPlans ?? {});
   const { categories = [] } = useSelector((state) => state.planCategory ?? {});
@@ -65,6 +66,7 @@ const SubscriptionManagement = () => {
   const [showGuide, setShowGuide] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState(null);
+  const [togglingId, setTogglingId] = useState(null);
   const [previewImage, setPreviewImage] = useState(null);
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
 
@@ -91,23 +93,10 @@ const SubscriptionManagement = () => {
   };
 
   const handleDeleteConfirm = async () => {
-    if (selectedPlan) {
-      await dispatch(deletePlan(selectedPlan._id));
-      setShowDeleteModal(false);
-      setSelectedPlan(null);
-    }
-  };
-
-  const formatDurations = (durations = []) => {
-    if (!durations || durations.length === 0) return "N/A";
-    return durations
-      .map((d) => {
-        const val =
-          typeof d === "object" ? (d?.duration ?? d?.months ?? d?.value) : d;
-        // Duration formatting logic
-        return val >= 30 ? `${val} Days` : `${val} Month`;
-      })
-      .join(", ");
+    if (!selectedPlan || deleteLoading) return;
+    await dispatch(deletePlan(selectedPlan._id));
+    setShowDeleteModal(false);
+    setSelectedPlan(null);
   };
 
   const filteredData = useMemo(() => {
@@ -326,15 +315,22 @@ const SubscriptionManagement = () => {
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() =>
-                  dispatch(
-                    togglePlanStatus({
-                      id: plan._id,
-                      status: isActive ? "inactive" : "active",
-                    })
-                  )
-                }
-                className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors cursor-pointer ${
+                disabled={togglingId === plan._id}
+                onClick={async () => {
+                  if (togglingId) return;
+                  setTogglingId(plan._id);
+                  try {
+                    await dispatch(
+                      togglePlanStatus({
+                        id: plan._id,
+                        status: isActive ? "inactive" : "active",
+                      })
+                    );
+                  } finally {
+                    setTogglingId(null);
+                  }
+                }}
+                className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                   isActive ? "bg-emerald-600" : "bg-gray-300"
                 }`}
                 title="Toggle Active / Inactive"
@@ -391,7 +387,7 @@ const SubscriptionManagement = () => {
         ),
       },
     ],
-    [navigate, dispatch]
+    [navigate, dispatch, togglingId]
   );
 
   const table = useReactTable({
@@ -461,7 +457,7 @@ const SubscriptionManagement = () => {
         <button
           type="button"
           onClick={() => setShowGuide(!showGuide)}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition cursor-pointer shrink-0 shadow-xs"
+          className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold border border-orange-200 bg-orange-50 hover:bg-orange-100 text-[#E23E08] transition cursor-pointer shrink-0 shadow-xs"
         >
           <BookOpen size={16} />
           <span>{showGuide ? "गाइड छुपाएं (Hide Guide)" : "📖 प्लान नियम व गाइड (Rules & Guide)"}</span>
@@ -485,6 +481,7 @@ const SubscriptionManagement = () => {
           />
           <input
             type="text"
+            aria-label="Search subscription plans"
             placeholder="Enter plan name,Enter price"
             value={search}
             onChange={(e) => {
@@ -514,7 +511,7 @@ const SubscriptionManagement = () => {
 
           <button
             onClick={() => navigate("/subscription/add-subscriptions")}
-            className="flex items-center cursor-pointer gap-2 bg-[#16A34A] hover:bg-green-600 text-white text-sm font-semibold px-6 py-2.5 rounded-lg shadow-sm"
+            className="flex items-center cursor-pointer gap-2 bg-[#E8431A] hover:bg-[#D03B15] text-white text-sm font-semibold px-6 py-2.5 rounded-lg shadow-sm"
           >
             <Plus size={20} />
             <span>Add Plan</span>
@@ -555,6 +552,19 @@ const SubscriptionManagement = () => {
                   <div className="flex justify-center">
                     <LoaderSpinner />
                   </div>
+                </td>
+              </tr>
+            ) : error && plans.length === 0 ? (
+              <tr>
+                <td colSpan={columns.length} className="py-16 text-center">
+                  <p className="text-sm font-semibold text-red-600">{error}</p>
+                  <button
+                    type="button"
+                    onClick={() => dispatch(getAllPlans())}
+                    className="mt-3 px-4 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer"
+                  >
+                    Retry
+                  </button>
                 </td>
               </tr>
             ) : filteredData.length === 0 ? (
@@ -604,6 +614,8 @@ const SubscriptionManagement = () => {
 
         <div className="flex items-center gap-2">
           <button
+            type="button"
+            aria-label="Previous page"
             onClick={() => table.previousPage()}
             disabled={!table.getCanPreviousPage()}
             className="w-9 h-9 flex items-center justify-center border border-gray-200 rounded-full disabled:opacity-30 hover:bg-gray-50"
@@ -642,6 +654,8 @@ const SubscriptionManagement = () => {
           )}
 
           <button
+            type="button"
+            aria-label="Next page"
             onClick={() => table.nextPage()}
             disabled={!table.getCanNextPage()}
             className="w-9 h-9 flex items-center justify-center border border-gray-200 rounded-full disabled:opacity-30 hover:bg-gray-50"
@@ -664,14 +678,18 @@ const SubscriptionManagement = () => {
             </p>
             <div className="flex justify-end gap-3 mt-2">
               <button
+                type="button"
+                disabled={deleteLoading}
                 onClick={() => setShowDeleteModal(false)}
-                className="px-5 py-2 rounded-lg border border-gray-300 text-sm"
+                className="px-5 py-2 rounded-lg border border-gray-300 text-sm disabled:opacity-50"
               >
                 Cancel
               </button>
               <button
+                type="button"
+                disabled={deleteLoading}
                 onClick={handleDeleteConfirm}
-                className="px-5 py-2 rounded-lg bg-green-600 text-white text-sm font-semibold"
+                className="px-5 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-semibold disabled:opacity-60 cursor-pointer"
               >
                 {deleteLoading ? "Deleting..." : "Delete"}
               </button>

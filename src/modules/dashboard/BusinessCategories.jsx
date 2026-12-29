@@ -13,7 +13,7 @@ const polarToCartesian = (cx, cy, r, angle) => {
 };
 
 const BusinessCategories = ({ data: apiData = [] }) => {
-  const segments = apiData.map((item, index) => ({
+  const segments = apiData.slice(0, 5).map((item, index) => ({
     value: item.percentage || 0,
     color: COLORS[index % COLORS.length],
     label: item.name,

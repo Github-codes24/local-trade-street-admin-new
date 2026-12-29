@@ -161,7 +161,7 @@ export default function ImagePreviewModal({
             type="button"
             onClick={handleDownload}
             title="Download image"
-            className="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white shadow-lg shadow-emerald-900/50 transition-all cursor-pointer"
+            className="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-xl bg-[#E8431A] hover:bg-[#D03B15] active:scale-95 text-white shadow-lg shadow-orange-900/40 transition-all cursor-pointer"
           >
             <Download size={16} />
           </button>
@@ -189,7 +189,7 @@ export default function ImagePreviewModal({
       >
         {isLoading && (
           <div className="absolute inset-0 flex items-center justify-center">
-            <div className="w-10 h-10 border-3 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+            <div className="w-10 h-10 border-3 border-[#E8431A] border-t-transparent rounded-full animate-spin" />
           </div>
         )}
 

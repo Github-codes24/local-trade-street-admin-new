@@ -25,7 +25,7 @@ export default defineConfig({
         manualChunks: {
           'react-vendor': ['react', 'react-dom', 'react-router-dom', '@reduxjs/toolkit', 'react-redux'],
           'charts-vendor': ['apexcharts', 'react-apexcharts', 'chart.js', 'react-chartjs-2'],
-          'editor-vendor': ['@tiptap/react', '@tiptap/starter-kit', '@tiptap/pm'],
+          'editor-vendor': ['@tiptap/react', '@tiptap/starter-kit'],
           'export-vendor': ['jspdf', 'html2canvas', 'xlsx'],
         },
       },

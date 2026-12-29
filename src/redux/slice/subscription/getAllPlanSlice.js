@@ -1,31 +1,21 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
 import { toast } from "react-toastify";
-
-const getAdminApiUrl = (endpoint) => {
-  let base =
-    import.meta.env.VITE_API_BASE_URL ||
-    "https://e-talash-backend.onrender.com/api/admin";
-  base = base.replace(/\/+$/, "");
-  if (!base.endsWith("/admin")) {
-    base = `${base}/admin`;
-  }
-  const cleanEndpoint = endpoint.replace(/^\/+/, "");
-  return `${base}/${cleanEndpoint}`;
-};
+import {
+  getPlans,
+  togglePlanStatus as togglePlanStatusRequest,
+  deletePlan as deletePlanRequest,
+} from "../../../services/subscriptionService";
 
 export const getAllPlans = createAsyncThunk(
   "getPlans/fetchAll",
   async (_, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.get(getAdminApiUrl("plan/getall"), {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      return response.data;
+      return await getPlans();
     } catch (error) {
       return rejectWithValue(
-        error.response?.data?.message || "Failed to fetch plans",
+        error.response?.data?.message ||
+          error.message ||
+          "Failed to fetch plans",
       );
     }
   },
@@ -35,36 +25,36 @@ export const togglePlanStatus = createAsyncThunk(
   "getPlans/toggleStatus",
   async ({ id, status }, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.patch(
-        getAdminApiUrl(`plan/status/${id}`),
-        { status },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      toast.success(response.data.message || "Status updated", { toastId: "status-toast" });
-      return response.data.data;
+      const response = await togglePlanStatusRequest(id, status);
+      toast.success(response?.message || "Status updated", {
+        toastId: "status-toast",
+      });
+      return response?.data;
     } catch (error) {
-      const message = error.response?.data?.message || "Failed to toggle status";
+      const message =
+        error.response?.data?.message ||
+        error.message ||
+        "Failed to toggle status";
       toast.error(message, { toastId: "status-toast" });
       return rejectWithValue(message);
     }
-  }
+  },
 );
 
 export const deletePlan = createAsyncThunk(
   "getPlans/delete",
   async (id, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.delete(getAdminApiUrl(`plan/delete/${id}`), {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      toast.success(response.data.message || "Plan deleted successfully", {
+      const response = await deletePlanRequest(id);
+      toast.success(response?.message || "Plan deleted successfully", {
         toastId: "delete-plan-toast",
       });
       return id;
     } catch (error) {
-      const message = error.response?.data?.message || "Failed to delete plan";
+      const message =
+        error.response?.data?.message ||
+        error.message ||
+        "Failed to delete plan";
       toast.error(message, { toastId: "delete-plan-toast" });
       return rejectWithValue(message);
     }
@@ -85,16 +75,24 @@ const getPlanSlice = createSlice({
     builder
       .addCase(getAllPlans.pending, (state) => {
         state.loading = true;
+        state.error = null;
       })
       .addCase(getAllPlans.fulfilled, (state, action) => {
         state.loading = false;
-        state.plans = action.payload.data || [];
+        state.plans = Array.isArray(action.payload?.data)
+          ? action.payload.data
+          : [];
       })
       .addCase(getAllPlans.rejected, (state, action) => {
         state.loading = false;
+        state.plans = [];
         state.error = action.payload;
       })
+      .addCase(togglePlanStatus.pending, (state) => {
+        state.statusLoading = true;
+      })
       .addCase(togglePlanStatus.fulfilled, (state, action) => {
+        state.statusLoading = false;
         const updated = action.payload;
         if (updated && updated._id) {
           const index = state.plans.findIndex((p) => p._id === updated._id);
@@ -102,6 +100,9 @@ const getPlanSlice = createSlice({
             state.plans[index] = { ...state.plans[index], ...updated };
           }
         }
+      })
+      .addCase(togglePlanStatus.rejected, (state) => {
+        state.statusLoading = false;
       })
       .addCase(deletePlan.pending, (state) => {
         state.deleteLoading = true;

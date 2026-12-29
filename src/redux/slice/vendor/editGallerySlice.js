@@ -1,33 +1,26 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
 import { toast } from "react-toastify";
-
-const BASE_URL = `${import.meta.env.VITE_API_BASE_URL}/admin/vendor`;
+import { updateVendorGalleryImage } from "../../../services/vendorService";
 
 export const updateGalleryThunk = createAsyncThunk(
   "gallery/updateGallery",
   async ({ photoId, formData }, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.put(
-        `${BASE_URL}/updateVendorGallery/${photoId}`,
-        formData,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "multipart/form-data",
-          },
-        },
-      );
-      // Success Toast yahan bhi dikha sakte hain ya component mein
-      toast.success("Gallery updated successfully!");
-      return response.data;
+      const response = await updateVendorGalleryImage(photoId, formData);
+      if (response?.success === false) {
+        throw new Error(response.message || "Update failed");
+      }
+      toast.success(response?.message || "Gallery updated successfully!");
+      return response;
     } catch (error) {
-      const message = error.response?.data?.message || "Update Failed";
-      toast.error(message); // Error Toast
+      const message =
+        error?.response?.data?.message ||
+        error?.message ||
+        "Update Failed";
+      toast.error(message);
       return rejectWithValue(message);
     }
-  },
+  }
 );
 
 const gallerySlice = createSlice({

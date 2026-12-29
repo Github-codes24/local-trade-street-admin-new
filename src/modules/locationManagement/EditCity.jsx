@@ -29,9 +29,8 @@ const EditCity = () => {
         .required("PIN Code is required"),
     }),
 
-    onSubmit: (values) => {
-      console.log(values);
-      navigate(-1);
+    onSubmit: () => {
+      // No location update endpoint exists in either source project.
     },
   });
 
@@ -53,6 +52,13 @@ const EditCity = () => {
 
         <hr className="mb-6 border-gray-200" />
 
+        <div
+          role="alert"
+          className="mb-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800"
+        >
+          Editing existing city records is currently unavailable because no backend update endpoint exists in either source project. You can review the record below or add/delete records from Location Management.
+        </div>
+
         {/* Form */}
         <form onSubmit={formik.handleSubmit} className="flex-1 flex flex-col">
           <div className="grid grid-cols-2 gap-6">
@@ -66,7 +72,7 @@ const EditCity = () => {
                   name="stateValue"
                   value={formik.values.stateValue}
                   onChange={formik.handleChange}
-                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm appearance-none focus:ring-2 focus:ring-green-300 bg-[#F7F8F9]"
+                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm appearance-none focus:ring-2 focus:ring-orange-200 bg-[#F7F8F9]"
                 >
                   {states.map((state, i) => (
                     <option key={i} value={state}>
@@ -92,7 +98,7 @@ const EditCity = () => {
                 value={formik.values.city}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
-                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-green-300 bg-[#F7F8F9]"
+                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-orange-200 bg-[#F7F8F9]"
               />
 
               {formik.touched.city && formik.errors.city && (
@@ -110,7 +116,7 @@ const EditCity = () => {
                 value={formik.values.pin}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
-                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-green-300 bg-[#F7F8F9]"
+                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-orange-200 bg-[#F7F8F9]"
               />
 
               {formik.touched.pin && formik.errors.pin && (
@@ -132,9 +138,11 @@ const EditCity = () => {
 
             <button
               type="submit"
-              className="px-10 py-1 text-white rounded-lg bg-gradient-to-b from-green-600 to-green-700 shadow-inner"
+              disabled
+              title="Location update endpoint is not available"
+              className="px-10 py-1 text-white rounded-lg bg-gray-400 cursor-not-allowed"
             >
-              Submit
+              Update Unavailable
             </button>
           </div>
 

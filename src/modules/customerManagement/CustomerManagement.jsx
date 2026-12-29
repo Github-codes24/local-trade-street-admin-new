@@ -30,7 +30,7 @@ const getCreatedDateFromId = (id) => {
 
 const LoaderSpinner = () => (
   <div className="flex justify-center items-center h-64 w-full">
-    <div className="inline-block animate-spin rounded-full h-12 w-12 border-t-4 border-b-4 border-green-600"></div>
+    <div className="inline-block animate-spin rounded-full h-12 w-12 border-t-4 border-b-4 border-[#E8431A]"></div>
   </div>
 );
 
@@ -66,7 +66,8 @@ const StatusToggle = ({ customerId, initialStatus, onToggle }) => {
           className="sr-only peer"
           checked={enabled}
           onChange={handleToggle}
-          readOnly
+          disabled={isUpdating}
+          aria-label={`Toggle status for customer ${customerId}`}
         />
         <div className="w-11 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all duration-500 peer-checked:bg-green-500"></div>
       </label>
@@ -87,7 +88,7 @@ const CustomerManagement = () => {
   // ✅ FIX 1: Track whether it's the very first load
   const isInitialLoad = useRef(true);
 
-  const { customers, loading } = useSelector(
+  const { customers, loading, error } = useSelector(
     (state) => state.customer,
   );
 
@@ -167,9 +168,7 @@ const CustomerManagement = () => {
       const msg = res?.message || "Customer deleted successfully";
       toast.success(msg);
       setCustomerToDelete(null);
-      if (res && !res.isFallback) {
-        refetchCustomers();
-      }
+      refetchCustomers();
     } catch (err) {
       const errMsg = err?.message || (typeof err === "string" ? err : "Failed to delete customer");
       toast.error(errMsg);
@@ -257,9 +256,14 @@ const CustomerManagement = () => {
 
 
 
-  const handleClearDates = () => {
+  const handleClearFilters = () => {
+    setSearchInput("");
+    setSearch("");
     setFromDate("");
     setToDate("");
+    setSelected("Select Status");
+    setOpen(false);
+    setPagination((previous) => ({ ...previous, pageIndex: 0 }));
   };
 
   const paginatedData = useMemo(() => {
@@ -301,7 +305,7 @@ const CustomerManagement = () => {
         header: "Mobile Number",
         cell: (info) => (
           <div className="text-center text-gray-700 text-sm">
-            {info.getValue()}
+            {info.row.original.phone || info.row.original.mobile || "—"}
           </div>
         ),
       },
@@ -337,13 +341,17 @@ const CustomerManagement = () => {
                   state: info.row.original,
                 })
               }
+              title="View Customer Profile"
+              aria-label="View customer profile"
               className="p-1.5 cursor-pointer rounded-full hover:bg-gray-100 text-[#007AFF] transition-all"
             >
               <Eye size={20} />
             </button>
             <button
               onClick={() => setCustomerToDelete(info.row.original)}
-              className="p-1.5 cursor-pointer rounded-full hover:bg-gray-100 text-[#16A34A] transition-all"
+              title="Delete Customer"
+              aria-label="Delete customer"
+              className="p-1.5 cursor-pointer rounded-full hover:bg-gray-100 text-[#E8431A] transition-all"
             >
               <Trash2 size={20} />
             </button>
@@ -387,11 +395,12 @@ const CustomerManagement = () => {
         
         {/* Left Side: Search + Date Inputs */}
         <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
-          <div className="flex items-center border border-gray-300 rounded-lg px-4 bg-gray-50 w-full sm:w-64 h-11 focus-within:ring-1 focus-within:ring-green-500 transition-all">
-            <Search size={18} className="text-[#16A34A] mr-2" />
+          <div className="flex items-center border border-gray-300 rounded-lg px-4 bg-gray-50 w-full sm:w-64 h-11 focus-within:ring-1 focus-within:ring-orange-200 transition-all">
+            <Search size={18} className="text-[#E8431A] mr-2" />
             <input
               type="text"
               placeholder="Search Name or Phone"
+              aria-label="Search customers by name or phone"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               className="bg-transparent outline-none text-sm w-full text-gray-700"
@@ -399,33 +408,38 @@ const CustomerManagement = () => {
           </div>
 
           {/* From Date */}
-          <div className="flex items-center border border-gray-300 rounded-lg px-3 bg-gray-50 h-11 w-full sm:w-44 focus-within:ring-1 focus-within:ring-green-500 transition-all">
+          <div className="flex items-center border border-gray-300 rounded-lg px-3 bg-gray-50 h-11 w-full sm:w-44 focus-within:ring-1 focus-within:ring-orange-200 transition-all">
             <span className="text-xs text-gray-400 mr-2 font-medium">From:</span>
             <input
               type="date"
+              aria-label="Filter customers from date"
               value={fromDate}
+              max={toDate || undefined}
               onChange={(e) => setFromDate(e.target.value)}
               className="bg-transparent outline-none text-sm w-full text-gray-700 cursor-pointer"
             />
           </div>
 
             {/* To Date */}
-            <div className="flex items-center border border-gray-300 rounded-lg px-3 bg-gray-50 h-11 w-full sm:w-44 focus-within:ring-1 focus-within:ring-green-500 transition-all">
+            <div className="flex items-center border border-gray-300 rounded-lg px-3 bg-gray-50 h-11 w-full sm:w-44 focus-within:ring-1 focus-within:ring-orange-200 transition-all">
               <span className="text-xs text-gray-400 mr-2 font-medium">To:</span>
               <input
                 type="date"
+                aria-label="Filter customers to date"
                 value={toDate}
+                min={fromDate || undefined}
                 onChange={(e) => setToDate(e.target.value)}
                 className="bg-transparent outline-none text-sm w-full text-gray-700 cursor-pointer"
               />
             </div>
 
-            {(fromDate || toDate) && (
+            {(searchInput || fromDate || toDate || selected !== "Select Status") && (
               <button
                 type="button"
-                onClick={handleClearDates}
+                onClick={handleClearFilters}
                 className="flex items-center justify-center p-2.5 h-11 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 hover:text-red-500 text-gray-400 transition-all cursor-pointer"
-                title="Clear Dates"
+                title="Clear Filters"
+                aria-label="Clear customer filters"
               >
                 <X size={16} />
               </button>
@@ -438,7 +452,7 @@ const CustomerManagement = () => {
           <button
             type="button"
             onClick={handleExportExcel}
-            className="flex items-center justify-center gap-2 px-3.5 h-11 text-xs font-semibold text-white bg-[#16A34A] hover:bg-[#c23507] active:scale-[0.98] rounded-xl shadow-sm transition-all duration-200 cursor-pointer w-full sm:w-auto"
+            className="flex items-center justify-center gap-2 px-3.5 h-11 text-xs font-semibold text-white bg-[#E8431A] hover:bg-[#D03B15] active:scale-[0.98] rounded-xl shadow-sm transition-all duration-200 cursor-pointer w-full sm:w-auto"
           >
             <Download size={15} />
             <span>Download</span>
@@ -448,6 +462,14 @@ const CustomerManagement = () => {
           <div className="relative w-full sm:w-auto">
             <div
               onClick={() => setOpen(!open)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  setOpen((previous) => !previous);
+                }
+              }}
               className="flex items-center justify-between border border-gray-300 rounded-lg px-4 h-11 w-full sm:w-44 bg-gray-50 cursor-pointer shadow-sm hover:bg-gray-100 transition-all"
             >
               <span className="text-sm text-gray-700">{selected}</span>
@@ -464,8 +486,9 @@ const CustomerManagement = () => {
                     onClick={() => {
                       setSelected(option);
                       setOpen(false);
+                      setPagination((previous) => ({ ...previous, pageIndex: 0 }));
                     }}
-                    className="px-4 py-2.5 text-sm hover:bg-green-50 cursor-pointer transition-colors text-gray-700"
+                    className="px-4 py-2.5 text-sm hover:bg-orange-50 cursor-pointer transition-colors text-[#353535]"
                   >
                     {option}
                   </div>
@@ -504,6 +527,22 @@ const CustomerManagement = () => {
                   <LoaderSpinner />
                 </td>
               </tr>
+            ) : error ? (
+              <tr>
+                <td colSpan={columns.length} className="h-64 text-center">
+                  <div className="flex flex-col items-center justify-center gap-3 text-red-600">
+                    <p role="alert">{error}</p>
+                    <button
+                      type="button"
+                      onClick={refetchCustomers}
+                      disabled={loading}
+                      className="rounded-lg bg-[#E8431A] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+                    >
+                      Retry
+                    </button>
+                  </div>
+                </td>
+              </tr>
             ) : filteredData.length > 0 ? (
               table.getRowModel().rows.map((row) => (
                 <tr
@@ -540,7 +579,7 @@ const CustomerManagement = () => {
       {/* Pagination Section */}
       {!showFullLoader && total > 0 && (
         <div className="flex justify-between items-center mt-8 text-sm">
-          <span className="text-[#16A34A] font-medium">
+          <span className="text-[#E8431A] font-medium">
             Showing {pagination.pageIndex * pagination.pageSize + 1} to{" "}
             {Math.min((pagination.pageIndex + 1) * pagination.pageSize, total)}{" "}
             of {total} Entries
@@ -577,7 +616,7 @@ const CustomerManagement = () => {
                 onClick={() => setPagination((p) => ({ ...p, pageIndex: i }))}
                 className={`w-10 h-10 rounded-full text-sm font-bold transition-all border ${
                   pagination.pageIndex === i
-                    ? "bg-[#1D2144] text-white border-[#1D2144] shadow-md"
+                    ? "bg-[#E8431A] text-white border-[#E8431A] shadow-md"
                     : "border-gray-300 hover:bg-gray-50 text-gray-500"
                 }`}
               >

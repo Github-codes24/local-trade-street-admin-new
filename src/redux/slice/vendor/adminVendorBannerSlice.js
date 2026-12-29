@@ -1,29 +1,34 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
 import { toast } from "react-toastify";
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
-
-const getAuthHeaders = () => {
-  const token = localStorage.getItem("token");
-  return {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  };
-};
+import {
+  getAdminVendorBannerCreditHistory,
+  getAdminVendorBanners,
+  updateAdminVendorBannerStatusRecord,
+} from "../../../services/vendorService";
 
 export const fetchAdminVendorBanners = createAsyncThunk(
   "adminVendorBanners/fetchAll",
-  async ({ page = 1, limit = 10, status = "all", search = "", vendorId = "" } = {}, { rejectWithValue }) => {
+  async (
+    { page = 1, limit = 10, status = "all", search = "", vendorId = "" } = {},
+    { rejectWithValue }
+  ) => {
     try {
-      const response = await axios.get(`${API_BASE_URL}/admin/vendor-banners`, {
-        ...getAuthHeaders(),
-        params: { page, limit, status, search, vendorId },
+      const response = await getAdminVendorBanners({
+        page,
+        limit,
+        status,
+        search,
+        vendorId,
       });
-      return response.data;
+      if (response?.success === false) {
+        throw new Error(response.message || "Failed to fetch vendor banners");
+      }
+      return response;
     } catch (error) {
-      const message = error.response?.data?.message || "Failed to fetch vendor banners";
+      const message =
+        error?.response?.data?.message ||
+        error?.message ||
+        "Failed to fetch vendor banners";
       return rejectWithValue(message);
     }
   }
@@ -33,15 +38,23 @@ export const updateAdminVendorBannerStatus = createAsyncThunk(
   "adminVendorBanners/updateStatus",
   async ({ id, status, adminNote = "" }, { rejectWithValue }) => {
     try {
-      const response = await axios.patch(
-        `${API_BASE_URL}/admin/vendor-banners/${id}/status`,
-        { status, adminNote },
-        getAuthHeaders()
+      const response = await updateAdminVendorBannerStatusRecord(
+        id,
+        status,
+        adminNote
       );
-      toast.success(response.data?.message || `Banner status updated to ${status}`);
-      return response.data?.data || { _id: id, status, adminNote };
+      if (response?.success === false) {
+        throw new Error(response.message || "Failed to update banner status");
+      }
+      toast.success(
+        response?.message || `Banner status updated to ${status}`
+      );
+      return response?.data || { _id: id, status, adminNote };
     } catch (error) {
-      const message = error.response?.data?.message || "Failed to update banner status";
+      const message =
+        error?.response?.data?.message ||
+        error?.message ||
+        "Failed to update banner status";
       toast.error(message);
       return rejectWithValue(message);
     }
@@ -50,18 +63,27 @@ export const updateAdminVendorBannerStatus = createAsyncThunk(
 
 export const fetchAdminVendorBannerCreditHistory = createAsyncThunk(
   "adminVendorBanners/fetchCreditHistory",
-  async ({ page = 1, limit = 10, search = "", action = "all", vendorId = "" } = {}, { rejectWithValue }) => {
+  async (
+    { page = 1, limit = 10, search = "", action = "all", vendorId = "" } = {},
+    { rejectWithValue }
+  ) => {
     try {
-      const response = await axios.get(
-        `${API_BASE_URL}/admin/vendor-banners/credits-history`,
-        {
-          ...getAuthHeaders(),
-          params: { page, limit, search, action, vendorId },
-        }
-      );
-      return response.data;
+      const response = await getAdminVendorBannerCreditHistory({
+        page,
+        limit,
+        search,
+        action,
+        vendorId,
+      });
+      if (response?.success === false) {
+        throw new Error(response.message || "Failed to fetch credit history");
+      }
+      return response;
     } catch (error) {
-      const message = error.response?.data?.message || "Failed to fetch credit history";
+      const message =
+        error?.response?.data?.message ||
+        error?.message ||
+        "Failed to fetch credit history";
       return rejectWithValue(message);
     }
   }
@@ -93,18 +115,20 @@ const adminVendorBannerSlice = createSlice({
       totalPages: 1,
     },
     creditHistoryLoading: false,
+    creditHistoryError: null,
   },
   reducers: {},
   extraReducers: (builder) => {
     builder
-      // Fetch Vendor Banners
       .addCase(fetchAdminVendorBanners.pending, (state) => {
         state.loading = true;
         state.error = null;
       })
       .addCase(fetchAdminVendorBanners.fulfilled, (state, action) => {
         state.loading = false;
-        state.vendorBanners = action.payload?.data || [];
+        state.vendorBanners = Array.isArray(action.payload?.data)
+          ? action.payload.data
+          : [];
         state.counts = action.payload?.counts || state.counts;
         state.pagination = action.payload?.pagination || state.pagination;
       })
@@ -112,7 +136,6 @@ const adminVendorBannerSlice = createSlice({
         state.loading = false;
         state.error = action.payload;
       })
-      // Update Banner Status
       .addCase(updateAdminVendorBannerStatus.fulfilled, (state, action) => {
         const updated = action.payload;
         if (updated && updated._id) {
@@ -121,18 +144,28 @@ const adminVendorBannerSlice = createSlice({
           );
         }
       })
-      // Credit History
       .addCase(fetchAdminVendorBannerCreditHistory.pending, (state) => {
         state.creditHistoryLoading = true;
+        state.creditHistoryError = null;
       })
-      .addCase(fetchAdminVendorBannerCreditHistory.fulfilled, (state, action) => {
-        state.creditHistoryLoading = false;
-        state.creditHistory = action.payload?.data || [];
-        state.creditHistoryPagination = action.payload?.pagination || state.creditHistoryPagination;
-      })
-      .addCase(fetchAdminVendorBannerCreditHistory.rejected, (state) => {
-        state.creditHistoryLoading = false;
-      });
+      .addCase(
+        fetchAdminVendorBannerCreditHistory.fulfilled,
+        (state, action) => {
+          state.creditHistoryLoading = false;
+          state.creditHistory = Array.isArray(action.payload?.data)
+            ? action.payload.data
+            : [];
+          state.creditHistoryPagination =
+            action.payload?.pagination || state.creditHistoryPagination;
+        }
+      )
+      .addCase(
+        fetchAdminVendorBannerCreditHistory.rejected,
+        (state, action) => {
+          state.creditHistoryLoading = false;
+          state.creditHistoryError = action.payload;
+        }
+      );
   },
 });
 

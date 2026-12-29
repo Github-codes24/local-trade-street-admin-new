@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import {
@@ -25,7 +25,7 @@ import {
 // Loader Spinner Component
 const LoaderSpinner = () => (
   <div className="flex justify-center items-center h-64 w-full">
-    <div className="inline-block animate-spin rounded-full h-12 w-12 border-t-4 border-b-4 border-green-600"></div>
+    <div className="inline-block animate-spin rounded-full h-12 w-12 border-t-4 border-b-4 border-[#E8431A]"></div>
   </div>
 );
 
@@ -34,7 +34,7 @@ function CustomerProfile() {
   const location = useLocation();
   const dispatch = useDispatch();
 
-  const { profileList, loading } = useSelector(
+  const { profileList, loading, error } = useSelector(
     (state) => state.customerprofile,
   );
 
@@ -68,14 +68,23 @@ function CustomerProfile() {
     }
   }, [location.state]);
 
-  // Profile photo state
+  // Profile photo state (browser-local only; sync when active phone changes)
   const [imagePreview, setImagePreview] = useState(() => {
-    return localStorage.getItem(`customer_photo_${phone}`) || null;
+    return phone ? localStorage.getItem(`customer_photo_${phone}`) || null : null;
   });
+
+  useEffect(() => {
+    setImagePreview(phone ? localStorage.getItem(`customer_photo_${phone}`) || null : null);
+  }, [phone]);
 
   const handlePhotoChange = (e) => {
     const file = e.target.files[0];
+    e.target.value = "";
     if (!file) return;
+    if (!phone) {
+      toast.error("Customer phone number is unavailable for saving a local photo.");
+      return;
+    }
     if (!file.type.startsWith("image/")) {
       toast.error("Please select a valid image file.");
       return;
@@ -88,15 +97,22 @@ function CustomerProfile() {
     const reader = new FileReader();
     reader.onloadend = () => {
       const base64String = reader.result;
-      localStorage.setItem(`customer_photo_${phone}`, base64String);
-      setImagePreview(base64String);
-      toast.success("Profile photo updated successfully!");
+      try {
+        localStorage.setItem(`customer_photo_${phone}`, base64String);
+        setImagePreview(base64String);
+        toast.success("Profile photo saved in this browser.");
+      } catch (storageError) {
+        toast.error(storageError.message || "Could not save the profile photo in this browser.");
+      }
     };
+    reader.onerror = () => toast.error("Could not read the selected profile photo.");
     reader.readAsDataURL(file);
   };
 
   const handleRemovePhoto = () => {
-    localStorage.removeItem(`customer_photo_${phone}`);
+    if (phone) {
+      localStorage.removeItem(`customer_photo_${phone}`);
+    }
     setImagePreview(null);
     toast.success("Profile photo removed successfully!");
   };
@@ -116,7 +132,7 @@ function CustomerProfile() {
     return () => dispatch(resetProfile());
   }, [dispatch, phone]);
 
-  const getCategoryName = (row) => {
+  const getCategoryName = useCallback((row) => {
     if (!row) return "N/A";
     if (row.categoryId && typeof row.categoryId === "object" && row.categoryId.name) return row.categoryId.name;
     if (row.category && typeof row.category === "object" && row.category.name) return row.category.name;
@@ -134,9 +150,9 @@ function CustomerProfile() {
       if (!catId.match(/^[0-9a-fA-F]{24}$/)) return catId;
     }
     return "N/A";
-  };
+  }, [categories]);
 
-  const getSubCategoryName = (row) => {
+  const getSubCategoryName = useCallback((row) => {
     if (!row) return "N/A";
     if (row.subcategoryId && typeof row.subcategoryId === "object" && row.subcategoryId.name) return row.subcategoryId.name;
     if (row.subCategory && typeof row.subCategory === "object" && row.subCategory.name) return row.subCategory.name;
@@ -156,13 +172,14 @@ function CustomerProfile() {
       if (!subId.match(/^[0-9a-fA-F]{24}$/)) return subId;
     }
     return "N/A";
-  };
+  }, [subCategories]);
 
   const columns = useMemo(
     () => [
       {
         header: "Sr.No.",
-        cell: (info) => info.row.index + 1,
+        cell: (info) =>
+          pagination.pageIndex * pagination.pageSize + info.row.index + 1,
       },
       {
         header: "Category",
@@ -189,9 +206,10 @@ function CustomerProfile() {
         header: "Action",
         cell: (info) => (
           <div className="flex justify-center">
-            <Eye
-              size={20}
-              className="text-blue-500 cursor-pointer"
+            <button
+              type="button"
+              aria-label="View customer enquiry"
+              title="View Enquiry"
               onClick={() =>
                 navigate("/customer/view-enquiry", {
                   state: {
@@ -200,12 +218,15 @@ function CustomerProfile() {
                   },
                 })
               }
-            />
+              className="p-1.5 rounded-full hover:bg-blue-50 text-blue-500 cursor-pointer"
+            >
+              <Eye size={20} />
+            </button>
           </div>
         ),
       },
     ],
-    [navigate, customerFromList],
+    [navigate, customerFromList, getCategoryName, getSubCategoryName, pagination],
   );
 
   const table = useReactTable({
@@ -222,8 +243,9 @@ function CustomerProfile() {
       <div className="flex items-center gap-3">
        <button
           type="button"
+          aria-label="Back"
           onClick={() => navigate(-1)}
-          className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#16A34A] hover:border-green-200 transition-all shadow-sm flex-shrink-0"
+          className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#E8431A] hover:border-orange-300 transition-all shadow-sm flex-shrink-0"
         >
           <ArrowLeft size={17} />
         </button>
@@ -236,7 +258,7 @@ function CustomerProfile() {
 
       <div className="relative overflow-hidden bg-gradient-to-r from-slate-50 to-green-50/30 border border-slate-100 rounded-2xl p-6 flex flex-col sm:flex-row items-center gap-6 shadow-sm">
         {/* Decorative background shape */}
-        <div className="absolute right-0 top-0 w-32 h-32 bg-green-100/30 rounded-full blur-2xl pointer-events-none" />
+        <div className="absolute right-0 top-0 w-32 h-32 bg-orange-100/30 rounded-full blur-2xl pointer-events-none" />
 
         {/* Photo Upload Section */}
         <div className="relative group flex-shrink-0">
@@ -248,7 +270,7 @@ function CustomerProfile() {
                 className="w-full h-full object-cover block"
               />
             ) : (
-              <div className="text-[#16A34A] font-bold text-3xl uppercase tracking-wider">
+              <div className="text-[#E8431A] font-bold text-3xl uppercase tracking-wider">
                 {(customerFromList?.name || "U").charAt(0)}
               </div>
             )}
@@ -260,7 +282,7 @@ function CustomerProfile() {
           </div>
 
           {/* Camera upload trigger button */}
-          <label className="absolute bottom-0 right-0 w-8 h-8 bg-[#16A34A] text-white rounded-full flex items-center justify-center cursor-pointer hover:bg-[#15803D] hover:scale-110 active:scale-95 transition-all shadow-lg border-2 border-white">
+          <label className="absolute bottom-0 right-0 w-8 h-8 bg-[#E8431A] text-white rounded-full flex items-center justify-center cursor-pointer hover:bg-[#D03B15] hover:scale-110 active:scale-95 transition-all shadow-lg border-2 border-white">
             <svg
               className="w-4.5 h-4.5"
               fill="none"
@@ -356,6 +378,21 @@ function CustomerProfile() {
                   <LoaderSpinner />
                 </td>
               </tr>
+            ) : error ? (
+              <tr>
+                <td colSpan={5} className="p-10 text-center">
+                  <div className="flex flex-col items-center justify-center gap-3 text-red-600">
+                    <p role="alert">{error}</p>
+                    <button
+                      type="button"
+                      onClick={() => phone && dispatch(fetchCustomerProfileData(phone))}
+                      className="rounded-lg bg-[#E8431A] px-4 py-2 text-sm font-semibold text-white"
+                    >
+                      Retry
+                    </button>
+                  </div>
+                </td>
+              </tr>
             ) : profileList.length > 0 ? (
               table.getRowModel().rows.map((row) => (
                 <tr
@@ -386,7 +423,7 @@ function CustomerProfile() {
       {/* Pagination UI Section */}
       {!loading && profileList.length > 0 && (
         <div className="flex justify-between items-center mt-4 text-sm">
-          <span className="text-[#16A34A] font-medium">
+          <span className="text-[#E8431A] font-medium">
             Showing {pagination.pageIndex * pagination.pageSize + 1} to{" "}
             {Math.min(
               (pagination.pageIndex + 1) * pagination.pageSize,
@@ -410,7 +447,7 @@ function CustomerProfile() {
                 onClick={() => table.setPageIndex(index)}
                 className={`w-10 h-10 rounded-full text-sm font-semibold transition-all ${
                   pagination.pageIndex === index
-                    ? "bg-[#1D2144] text-white"
+                    ? "bg-[#E8431A] text-white"
                     : "hover:bg-gray-100 border"
                 }`}
               >

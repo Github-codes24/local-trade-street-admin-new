@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -20,44 +20,50 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import LoaderSpinner from "../../components/common/LoaderSpinner";
-import axiosInstance from "../../redux/slice/auth/axiosInstance";
-import { toast } from "react-toastify";
+import { getBusinessListingRecord } from "../../services/businessUserService";
 
 const ViewBusinessEnquiry = () => {
   const navigate = useNavigate();
   const { id } = useParams();
 
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [listing, setListing] = useState(null);
   const [stats, setStats] = useState({});
   const [enquiries, setEnquiries] = useState([]);
 
-  useEffect(() => {
-    const fetchListingAndEnquiries = async () => {
-      setLoading(true);
-      try {
-        const res = await axiosInstance.get(`/business-user/listing/${id}`);
-        if (res.data?.success) {
-          setListing(res.data.data.listing || null);
-          setStats(res.data.data.stats || {});
-          setEnquiries(res.data.data.enquiries || []);
-        } else {
-          toast.error("Failed to load business enquiries");
-        }
-      } catch (err) {
-        console.error("Error fetching business enquiries:", err);
-        toast.error(
-          err.response?.data?.message || "Failed to load enquiries"
-        );
-      } finally {
-        setLoading(false);
-      }
-    };
+  const fetchListingAndEnquiries = useCallback(async () => {
+    if (!id) {
+      setError("Business listing ID is missing.");
+      setLoading(false);
+      return;
+    }
 
-    if (id) {
-      fetchListingAndEnquiries();
+    setLoading(true);
+    setError("");
+    try {
+      const response = await getBusinessListingRecord(id);
+      const data = response?.data;
+      if (
+        response?.success !== true ||
+        !data?.listing ||
+        !Array.isArray(data.enquiries)
+      ) {
+        throw new Error(response?.message || "Invalid business-listing response");
+      }
+      setListing(data.listing);
+      setStats(data.stats || {});
+      setEnquiries(data.enquiries);
+    } catch (err) {
+      setError(err.response?.data?.message || err.message || "Failed to load business enquiries");
+    } finally {
+      setLoading(false);
     }
   }, [id]);
+
+  useEffect(() => {
+    fetchListingAndEnquiries();
+  }, [fetchListingAndEnquiries]);
 
   const formatDate = (iso) => {
     if (!iso) return "—";
@@ -78,6 +84,30 @@ const ViewBusinessEnquiry = () => {
     );
   }
 
+  if (error) {
+    return (
+      <div className="p-6 bg-white min-h-screen flex flex-col items-center justify-center gap-4 text-center">
+        <p role="alert" className="text-sm font-semibold text-red-600">{error}</p>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={fetchListingAndEnquiries}
+            className="rounded-lg bg-[#E8431A] px-4 py-2 text-sm font-semibold text-white"
+          >
+            Retry
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700"
+          >
+            Back
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   const vendor = listing?.vendorId || {};
 
   return (
@@ -87,6 +117,8 @@ const ViewBusinessEnquiry = () => {
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div className="flex items-center gap-3">
             <button
+              type="button"
+              aria-label="Back"
               onClick={() => navigate(-1)}
               className="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-600 hover:text-emerald-600 transition shadow-xs cursor-pointer"
             >
@@ -203,7 +235,7 @@ const ViewBusinessEnquiry = () => {
               <PhoneCall size={16} className="text-blue-600" />
             </div>
             <p className="text-2xl font-bold text-slate-900">
-              {stats.callsCount || enquiries.filter((e) => e.type === "call").length}
+              {stats.callsCount ?? enquiries.filter((e) => e.type === "call").length}
             </p>
             <span className="text-[10px] text-blue-500 mt-1">Tap-to-call</span>
           </div>
@@ -214,7 +246,7 @@ const ViewBusinessEnquiry = () => {
               <TrendingUp size={16} className="text-emerald-600" />
             </div>
             <p className="text-2xl font-bold text-slate-900">
-              {stats.directCount || enquiries.filter((e) => e.type !== "call").length}
+              {stats.directCount ?? enquiries.filter((e) => e.type !== "call").length}
             </p>
             <span className="text-[10px] text-emerald-600 mt-1">Website leads</span>
           </div>
@@ -225,7 +257,7 @@ const ViewBusinessEnquiry = () => {
               <Eye size={16} className="text-amber-500" />
             </div>
             <p className="text-2xl font-bold text-slate-900">
-              {stats.viewsCount || listing?.viewsCount || 0}
+              {stats.viewsCount ?? listing?.viewsCount ?? 0}
             </p>
             <span className="text-[10px] text-slate-400 mt-1">Profile visits</span>
           </div>
@@ -236,7 +268,7 @@ const ViewBusinessEnquiry = () => {
               <Layers size={16} className="text-indigo-600" />
             </div>
             <p className="text-2xl font-bold text-slate-900">
-              {stats.servicesCount || listing?.services?.length || 0}
+              {stats.servicesCount ?? listing?.services?.length ?? 0}
             </p>
             <span className="text-[10px] text-indigo-500 mt-1">Offered</span>
           </div>
@@ -247,7 +279,7 @@ const ViewBusinessEnquiry = () => {
               <ImageIcon size={16} className="text-pink-500" />
             </div>
             <p className="text-2xl font-bold text-slate-900">
-              {stats.photosCount || listing?.photos?.length || 0}
+              {stats.photosCount ?? listing?.photos?.length ?? 0}
             </p>
             <span className="text-[10px] text-pink-500 mt-1">Gallery items</span>
           </div>

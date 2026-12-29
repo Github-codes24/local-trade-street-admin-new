@@ -1,24 +1,22 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
 import { toast } from "react-toastify";
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+import { deleteVendorBannerRecord } from "../../../services/vendorService";
 
 export const deleteVendorBanner = createAsyncThunk(
   "vendorBanner/delete",
   async (bannerId, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.delete(
-        `${API_BASE_URL}/admin/vendor/deleteVendorBanner/${bannerId}`,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
-      toast.success(response.data.message || "Banner Deleted Successfully");
-      return bannerId; // Success par hum ID return kar rahe hain list filter karne ke liye
+      const response = await deleteVendorBannerRecord(bannerId);
+      if (response?.success === false) {
+        throw new Error(response.message || "Failed to delete banner");
+      }
+      toast.success(response?.message || "Banner Deleted Successfully");
+      return bannerId;
     } catch (error) {
-      const message = error.response?.data?.message || "Failed to delete banner";
+      const message =
+        error?.response?.data?.message ||
+        error?.message ||
+        "Failed to delete banner";
       toast.error(message);
       return rejectWithValue(message);
     }
@@ -27,24 +25,27 @@ export const deleteVendorBanner = createAsyncThunk(
 
 const deleteBannerSlice = createSlice({
   name: "deleteBanner",
-  initialState: { loading: false, success: false },
+  initialState: { loading: false, success: false, error: null },
   reducers: {
     resetDeleteState: (state) => {
       state.loading = false;
       state.success = false;
+      state.error = null;
     },
   },
   extraReducers: (builder) => {
     builder
       .addCase(deleteVendorBanner.pending, (state) => {
         state.loading = true;
+        state.error = null;
       })
       .addCase(deleteVendorBanner.fulfilled, (state) => {
         state.loading = false;
         state.success = true;
       })
-      .addCase(deleteVendorBanner.rejected, (state) => {
+      .addCase(deleteVendorBanner.rejected, (state, action) => {
         state.loading = false;
+        state.error = action.payload;
       });
   },
 });

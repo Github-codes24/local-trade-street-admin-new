@@ -15,7 +15,7 @@ const VendorEditBanner = () => {
 
   // Redux States
   const { banners } = useSelector((state) => state.vendorBanners || { banners: [] });
-  const { loading, success } = useSelector((state) => state.editBanner || {});
+  const { loading, success, error } = useSelector((state) => state.editBanner || {});
 
   const [previewUrl, setPreviewUrl] = useState(null);
   const [fileName, setFileName] = useState("");
@@ -53,7 +53,18 @@ const VendorEditBanner = () => {
     processFile(file);
   };
 
+  useEffect(() => {
+    return () => {
+      if (previewUrl && previewUrl.startsWith("blob:")) {
+        URL.revokeObjectURL(previewUrl);
+      }
+    };
+  }, [previewUrl]);
+
   const processFile = (file) => {
+    if (!file.type.startsWith("image/")) {
+      return toast.error("Please select a valid image file (JPG, PNG, or WEBP).");
+    }
     if (file.size > 5 * 1024 * 1024) {
       return toast.error("File size must be less than 5MB");
     }
@@ -92,7 +103,7 @@ const VendorEditBanner = () => {
         <div className="flex items-center gap-3 mb-1">
           <button
             onClick={() => navigate(`/vendor/${id}/banners`)}
-            className="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#16A34A] hover:border-green-200 transition-all shadow-sm flex-shrink-0"
+            className="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#E8431A] hover:border-orange-300 transition-all shadow-sm flex-shrink-0"
           >
             <ArrowLeft size={17} />
           </button>
@@ -103,6 +114,12 @@ const VendorEditBanner = () => {
         </div>
 
         <hr className="border-t border-slate-200 mt-3 mb-5" />
+
+        {error && (
+          <div role="alert" className="mb-4 p-3 bg-red-50 border border-red-200 text-red-600 rounded-xl text-sm">
+            {error}
+          </div>
+        )}
 
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div className="p-6">
@@ -125,7 +142,7 @@ const VendorEditBanner = () => {
               onDrop={handleDrop}
               onDragOver={handleDragOver}
               className={`w-full rounded-xl border-2 border-dashed transition-colors cursor-pointer flex flex-col items-center justify-center py-12 px-6 ${
-                loading ? "opacity-50 border-slate-200 bg-slate-50" : "border-slate-300 bg-white hover:border-[#16A34A] hover:bg-green-50"
+                loading ? "opacity-50 border-slate-200 bg-slate-50" : "border-slate-300 bg-white hover:border-[#E8431A] hover:bg-orange-50"
               }`}
               style={{ minHeight: 180 }}
             >
@@ -139,7 +156,7 @@ const VendorEditBanner = () => {
                   <p className="text-xs text-slate-500 font-medium">
                     {fileName}
                   </p>
-                  <p className="text-xs text-[#16A34A] font-semibold">
+                  <p className="text-xs text-[#E8431A] font-semibold">
                     {loading ? "Updating..." : "Click to change image"}
                   </p>
                 </div>
@@ -184,7 +201,7 @@ const VendorEditBanner = () => {
               disabled={!selectedFile || loading}
               className={`px-5 py-2.5 rounded-xl text-sm font-bold text-white transition-colors flex items-center gap-2 ${
                 selectedFile && !loading
-                  ? "bg-[#16A34A] hover:bg-green-600 shadow-sm"
+                  ? "bg-[#E8431A] hover:bg-[#D03B15] shadow-sm"
                   : "bg-slate-300 cursor-not-allowed"
               }`}
             >

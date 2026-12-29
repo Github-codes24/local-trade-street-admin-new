@@ -1,21 +1,22 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
 import { toast } from "react-toastify";
-
-const API_BASE = `${import.meta.env.VITE_API_BASE_URL}/admin/vendor/deleteVendorService`;
+import { deleteVendorServiceRecord } from "../../../services/vendorService";
 
 export const deleteService = createAsyncThunk(
   "service/delete",
   async (id, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      await axios.delete(`${API_BASE}/${id}`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      toast.success("Service Deleted Successfully");
+      const response = await deleteVendorServiceRecord(id);
+      if (response?.success === false) {
+        throw new Error(response.message || "Failed to delete service");
+      }
+      toast.success(response?.message || "Service Deleted Successfully");
       return id;
     } catch (error) {
-      const msg = error.response?.data?.message || "Something went wrong";
+      const msg =
+        error?.response?.data?.message ||
+        error?.message ||
+        "Something went wrong";
       toast.error(msg);
       return rejectWithValue(msg);
     }
@@ -29,11 +30,14 @@ const deleteSlice = createSlice({
     resetDeleteState: (state) => {
       state.success = false;
       state.error = null;
-    }
+    },
   },
   extraReducers: (builder) => {
     builder
-      .addCase(deleteService.pending, (state) => { state.loading = true; })
+      .addCase(deleteService.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
       .addCase(deleteService.fulfilled, (state) => {
         state.loading = false;
         state.success = true;
@@ -42,7 +46,7 @@ const deleteSlice = createSlice({
         state.loading = false;
         state.error = action.payload;
       });
-  }
+  },
 });
 
 export const { resetDeleteState } = deleteSlice.actions;

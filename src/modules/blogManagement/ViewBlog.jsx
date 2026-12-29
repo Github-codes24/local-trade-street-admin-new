@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { Calendar, Tag, ArrowLeft, User, Clock, BookOpen } from "lucide-react";
@@ -16,6 +16,7 @@ const ViewBlog = () => {
   const { selectedBlog, loading, error } = useSelector(
     (state) => state.blogDetail,
   );
+  const [imgError, setImgError] = useState(false);
 
   useEffect(() => {
     if (id) {
@@ -24,13 +25,14 @@ const ViewBlog = () => {
     return () => dispatch(resetBlogDetail());
   }, [dispatch, id]);
 
-  const formattedDate = selectedBlog?.createdAt
-    ? new Date(selectedBlog.createdAt).toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      })
-    : "";
+  const formattedDate =
+    selectedBlog?.createdAt && !Number.isNaN(new Date(selectedBlog.createdAt).getTime())
+      ? new Date(selectedBlog.createdAt).toLocaleDateString("en-US", {
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        })
+      : "";
 
   const readTime = selectedBlog?.description
     ? `${Math.ceil(selectedBlog.description.split(" ").length / 200)} min read`
@@ -44,7 +46,7 @@ const ViewBlog = () => {
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#16A34A] hover:border-green-200 transition-all shadow-sm flex-shrink-0"
+            className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#E8431A] hover:border-orange-300 transition-all shadow-sm flex-shrink-0"
           >
             <ArrowLeft size={17} />
           </button>
@@ -70,12 +72,24 @@ const ViewBlog = () => {
               <p className="text-red-500 font-semibold text-[15px] mb-6">
                 {error}
               </p>
-              <button
-                onClick={() => navigate(-1)}
-                className="px-6 py-2.5 bg-[#16A34A] text-white rounded-full font-semibold text-sm hover:bg-[#15803D] transition-colors duration-200 shadow-md"
-              >
-                Go Back
-              </button>
+              <div className="flex items-center justify-center gap-3">
+                {id && (
+                  <button
+                    type="button"
+                    onClick={() => dispatch(fetchBlogById(id))}
+                    className="px-5 py-2.5 border border-gray-300 bg-white text-gray-700 rounded-full font-semibold text-sm hover:bg-gray-50 cursor-pointer"
+                  >
+                    Retry
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => navigate(-1)}
+                  className="px-6 py-2.5 bg-[#E8431A] text-white rounded-full font-semibold text-sm hover:bg-[#D03B15] transition-colors duration-200 shadow-md cursor-pointer"
+                >
+                  Go Back
+                </button>
+              </div>
             </div>
           </div>
         ) : !selectedBlog ? (
@@ -89,25 +103,25 @@ const ViewBlog = () => {
           <div className="w-ful mx-auto">
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
               {/* ── Hero Image: fixed 300px height, professional ── */}
-              <div className="relative w-full h-[300px] overflow-hidden bg-gray-100 group">
-                <img
-                  src={
-                    selectedBlog?.image ||
-                    "https://placehold.co/800x300/e2e8f0/94a3b8?text=No+Image"
-                  }
-                  alt={selectedBlog?.title || "Blog cover"}
-                  className="w-full h-full object-cover object-center block "
-                  onError={(e) => {
-                    e.target.src =
-                      "https://placehold.co/800x300/e2e8f0/94a3b8?text=No+Image";
-                  }}
-                />
+              <div className="relative w-full h-[300px] overflow-hidden bg-gray-100 group flex items-center justify-center">
+                {selectedBlog?.image && !imgError ? (
+                  <img
+                    src={selectedBlog.image}
+                    alt={selectedBlog?.title || "Blog cover"}
+                    className="w-full h-full object-cover object-center block"
+                    onError={() => setImgError(true)}
+                  />
+                ) : (
+                  <span className="text-sm font-medium text-gray-400">
+                    No Cover Image Available
+                  </span>
+                )}
                 {/* Gradient overlay */}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent pointer-events-none" />
 
                 {/* Floating badges */}
                 <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between gap-2">
-                  <span className="flex items-center gap-1.5 bg-white/95 backdrop-blur-sm text-[#16A34A] px-3 py-1.5 rounded-full text-xs font-bold shadow">
+                  <span className="flex items-center gap-1.5 bg-white/95 backdrop-blur-sm text-[#E8431A] px-3 py-1.5 rounded-full text-xs font-bold shadow">
                     <Tag size={12} />
                     {selectedBlog?.categoryId?.name || "Uncategorized"}
                   </span>
@@ -125,7 +139,7 @@ const ViewBlog = () => {
                 {/* Meta Row */}
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-5 pb-5 border-b border-gray-100">
                   <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-full bg-green-100 flex items-center justify-center text-[#16A34A] flex-shrink-0">
+                    <div className="w-7 h-7 rounded-full bg-green-100 flex items-center justify-center text-[#E8431A] flex-shrink-0">
                       <User size={13} />
                     </div>
                     <span className="text-sm font-semibold text-gray-700">
@@ -156,7 +170,7 @@ const ViewBlog = () => {
                 </h2>
 
                 {/* Orange accent */}
-                <div className="w-10 h-[3px] bg-gradient-to-r from-[#16A34A] to-green-500 rounded-full mb-5" />
+                <div className="w-10 h-[3px] bg-gradient-to-r from-[#E8431A] to-green-500 rounded-full mb-5" />
 
                 {/* Body */}
                 <div

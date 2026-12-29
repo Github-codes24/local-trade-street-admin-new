@@ -1,25 +1,23 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
 import { toast } from "react-toastify";
-
-const BASE_URL = `${import.meta.env.VITE_API_BASE_URL}/admin/telecaller`;
+import {
+  getTelecallerById,
+  deleteTelecaller as deleteTelecallerRequest,
+  updateTelecallerStatus as updateTelecallerStatusRequest,
+} from "../../../services/telecallerService";
 
 // ─── Fetch Single Telecaller by ID ───────────────────────────────────────────
 export const fetchTelecallerById = createAsyncThunk(
   "telecaller/fetchById",
   async (id, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.get(`${BASE_URL}/gettelecallerbyid/${id}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      return response.data;
+      return await getTelecallerById(id);
     } catch (error) {
       return rejectWithValue(
-        error.response?.data?.message || "Something went wrong",
+        error.response?.data?.message || error.message || "Something went wrong"
       );
     }
-  },
+  }
 );
 
 // ─── Delete Telecaller by ID ──────────────────────────────────────────────────
@@ -27,22 +25,18 @@ export const deleteTelecaller = createAsyncThunk(
   "telecaller/deleteById",
   async (id, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.delete(
-        `${BASE_URL}/delete-telecaller/${id}`,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        },
-      );
-      toast.success(response.data.message || "Telecaller deleted successfully");
-      return response.data;
+      const data = await deleteTelecallerRequest(id);
+      toast.success(data?.message || "Telecaller deleted successfully");
+      return data;
     } catch (error) {
       const message =
-        error.response?.data?.message || "Failed to delete telecaller";
+        error.response?.data?.message ||
+        error.message ||
+        "Failed to delete telecaller";
       toast.error(message);
       return rejectWithValue(message);
     }
-  },
+  }
 );
 
 // ─── Update Telecaller Status ─────────────────────────────────────────────────
@@ -50,26 +44,18 @@ export const updateTelecallerStatus = createAsyncThunk(
   "telecaller/updateStatus",
   async ({ id, newStatus }, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.patch(
-        `${BASE_URL}/telecaller-status/${id}`,
-        { status: newStatus },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-        },
-      );
-      toast.success(response.data.message || "Status updated successfully");
-      return response.data;
+      const data = await updateTelecallerStatusRequest(id, newStatus);
+      toast.success(data?.message || "Status updated successfully");
+      return data;
     } catch (error) {
       const message =
-        error.response?.data?.message || "Failed to update status";
+        error.response?.data?.message ||
+        error.message ||
+        "Failed to update status";
       toast.error(message);
       return rejectWithValue(message);
     }
-  },
+  }
 );
 
 // ─── Slice ────────────────────────────────────────────────────────────────────
@@ -88,6 +74,7 @@ const viewTelecallerSlice = createSlice({
   reducers: {
     clearDetails: (state) => {
       state.data = null;
+      state.error = null;
     },
     clearDeleteState: (state) => {
       state.deleteLoading = false;
@@ -104,11 +91,11 @@ const viewTelecallerSlice = createSlice({
       })
       .addCase(fetchTelecallerById.fulfilled, (state, action) => {
         state.loading = false;
-        state.data = action.payload.data;
+        state.data = action.payload?.data ?? null;
       })
       .addCase(fetchTelecallerById.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload;
+        state.error = action.payload || "Failed to load telecaller details";
       })
 
       // ── Delete ──
@@ -119,7 +106,8 @@ const viewTelecallerSlice = createSlice({
       })
       .addCase(deleteTelecaller.fulfilled, (state, action) => {
         state.deleteLoading = false;
-        state.deleteSuccess = action.payload.message;
+        state.deleteSuccess =
+          action.payload?.message || "Telecaller deleted successfully";
         state.data = null;
       })
       .addCase(deleteTelecaller.rejected, (state, action) => {

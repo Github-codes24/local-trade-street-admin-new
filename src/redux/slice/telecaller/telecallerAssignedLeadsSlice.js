@@ -1,9 +1,5 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
-
-const BASE_URL =
-  import.meta.env.VITE_API_BASE_URL ||
-  "https://e-talash-backend.onrender.com/api/admin";
+import { getAssignedLeadsByTelecallerId } from "../../../services/telecallerService";
 
 // ─── Fetch Assigned Business Leads by Telecaller ID ────────────────────────────
 export const fetchAssignedLeadsByTelecallerId = createAsyncThunk(
@@ -13,15 +9,7 @@ export const fetchAssignedLeadsByTelecallerId = createAsyncThunk(
       const cleanId = (telecallerId || "").toString().trim().replace(/\s+/g, "");
       if (!cleanId) return [];
 
-      const token = localStorage.getItem("token");
-      const response = await axios.get(
-        `${BASE_URL}/admin/telecaller/${cleanId}/assigned-leads`,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
-
-      const resData = response.data;
+      const resData = await getAssignedLeadsByTelecallerId(cleanId);
       if (Array.isArray(resData?.data?.leads)) {
         return resData.data.leads;
       }
@@ -36,11 +24,14 @@ export const fetchAssignedLeadsByTelecallerId = createAsyncThunk(
       }
       return [];
     } catch (error) {
+      // Preserve Local Trade Street source behavior: 404 returns empty list
       if (error.response?.status === 404) {
         return [];
       }
       return rejectWithValue(
-        error.response?.data?.message || "Failed to fetch assigned business leads."
+        error.response?.data?.message ||
+          error.message ||
+          "Failed to fetch assigned business leads."
       );
     }
   }

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -50,12 +50,31 @@ const ALL_STATUSES = ["Pending", "In Progress", "Resolved", "Closed", "Cancelled
 
 const StatusPicker = ({ currentStatus = "Pending", onSelect }) => {
   const [open, setOpen] = useState(false);
+  const pickerRef = useRef(null);
   const cfg = STATUS_CONFIG[currentStatus] || STATUS_CONFIG.Pending;
 
+  useEffect(() => {
+    if (!open) return;
+    const handleOutside = (e) => {
+      if (pickerRef.current && !pickerRef.current.contains(e.target)) setOpen(false);
+    };
+    const handleEscape = (e) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [open]);
+
   return (
-    <div className="relative inline-block text-left">
+    <div ref={pickerRef} className="relative inline-block text-left">
       <button
         type="button"
+        aria-label="Change enquiry status"
+        aria-expanded={open}
         onClick={() => setOpen(!open)}
         className={`cursor-pointer inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold border transition-all ${cfg.bg} ${cfg.text} ${cfg.border} hover:opacity-90 shadow-2xs`}
       >
@@ -100,7 +119,7 @@ const StatusPicker = ({ currentStatus = "Pending", onSelect }) => {
 
 const LoaderSpinner = () => (
   <div className="flex justify-center items-center h-[60vh] w-full">
-    <div className="inline-block animate-spin rounded-full h-12 w-12 border-t-4 border-b-4 border-green-600"></div>
+    <div className="inline-block animate-spin rounded-full h-12 w-12 border-t-4 border-b-4 border-[#E8431A]"></div>
   </div>
 );
 
@@ -140,8 +159,9 @@ const ViewEnquiry = () => {
       <div className="flex items-center gap-4 mb-4">
         <button
           type="button"
+          aria-label="Back"
           onClick={() => navigate(-1)}
-          className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#16A34A] hover:border-green-200 transition-all shadow-sm flex-shrink-0"
+          className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#E8431A] hover:border-orange-300 transition-all shadow-sm flex-shrink-0"
         >
           <ArrowLeft size={17} />
         </button>
@@ -209,15 +229,17 @@ const ViewEnquiry = () => {
                       )}
                     </div>
                     <div className="flex items-center gap-2">
-                      <a
-                        href={`tel:${enquiry.phone}`}
-                        className="px-4 py-2 bg-emerald-600 text-white text-xs font-bold rounded-lg hover:bg-emerald-700 transition"
-                      >
-                        Call Provider
-                      </a>
+                      {enquiry.phone && (
+                        <a
+                          href={`tel:${enquiry.phone}`}
+                          className="px-4 py-2 bg-[#E8431A] text-white text-xs font-bold rounded-lg hover:bg-[#D03B15] transition"
+                        >
+                          Call Provider
+                        </a>
+                      )}
                       {enquiry.email && (
                         <a
-                          href={`mailto:${enquiry.email}?subject=Re: ${encodeURIComponent(enquiry.subject || "eTalash Support Request")}`}
+                          href={`mailto:${enquiry.email}?subject=Re: ${encodeURIComponent(enquiry.subject || "Local Trade Street Support Request")}`}
                           className="px-4 py-2 bg-blue-600 text-white text-xs font-bold rounded-lg hover:bg-blue-700 transition"
                         >
                           Email Provider
@@ -282,7 +304,7 @@ const ViewEnquiry = () => {
             ) : (
               // ── CUSTOMER LEAD VIEW ──
               <>
-                <h2 className="text-2xl font-semibold text-[#16A34A]">
+                <h2 className="text-2xl font-semibold text-[#E8431A]">
                   Customer Details
                 </h2>
                 <div className="py-3 border border-[#D9D9D9] p-4 rounded-lg my-4 bg-white shadow-sm flex flex-wrap items-center justify-between gap-3">
@@ -300,15 +322,17 @@ const ViewEnquiry = () => {
                       <p className="text-xs text-gray-500 mt-0.5">Pincode: {enquiry.pincode}</p>
                     )}
                   </div>
-                  <a
-                    href={`tel:${enquiry.phone}`}
-                    className="px-4 py-2 bg-emerald-600 text-white text-xs font-bold rounded-lg hover:bg-emerald-700 transition"
-                  >
-                    Call Customer
-                  </a>
+                  {enquiry.phone && (
+                    <a
+                      href={`tel:${enquiry.phone}`}
+                      className="px-4 py-2 bg-[#E8431A] text-white text-xs font-bold rounded-lg hover:bg-[#D03B15] transition"
+                    >
+                      Call Customer
+                    </a>
+                  )}
                 </div>
 
-                <h2 className="text-2xl font-semibold text-[#16A34A]">
+                <h2 className="text-2xl font-semibold text-[#E8431A]">
                   Enquiry Details
                 </h2>
                 <div className="py-3 space-y-3 border border-[#D9D9D9] p-5 rounded-lg my-4 bg-gray-50/30">

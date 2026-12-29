@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -13,49 +13,123 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { toast } from "react-toastify";
-import { fetchTelecallerById, clearDetails } from "../../redux/slice/telecaller/viewCallerSlice";
-import { fetchAssignedLeadsByTelecallerId, clearAssignedLeads } from "../../redux/slice/telecaller/telecallerAssignedLeadsSlice";
+import {
+  fetchTelecallerById,
+  clearDetails,
+} from "../../redux/slice/telecaller/viewCallerSlice";
+import {
+  fetchAssignedLeadsByTelecallerId,
+  clearAssignedLeads,
+} from "../../redux/slice/telecaller/telecallerAssignedLeadsSlice";
 import LoaderSpinner from "../../components/common/LoaderSpinner";
+
+const STATUS_OPTIONS = [
+  "All Status",
+  "Sale done",
+  "Sale not connect",
+  "Sale wrong number",
+  "Sale not Interested",
+  "Sale business close",
+  "Sale call back",
+];
+
+const getFieldValue = (row, patterns) => {
+  if (!row || typeof row !== "object") return "";
+  const matchKey = Object.keys(row).find((k) =>
+    patterns.some((p) => k.toLowerCase().includes(p.toLowerCase()))
+  );
+  return matchKey ? row[matchKey] : "";
+};
+
+const getLeadCustomerName = (lead) =>
+  lead.customerName ||
+  lead.name ||
+  lead.clientName ||
+  getFieldValue(lead, ["customer", "client", "name"]) ||
+  "N/A";
+
+const getLeadBusinessName = (lead) =>
+  lead.businessName ||
+  lead.companyName ||
+  getFieldValue(lead, ["business", "company"]) ||
+  "N/A";
+
+const getLeadMobileNumber = (lead) =>
+  lead.mobileNumber ||
+  lead.phone ||
+  lead.contact ||
+  getFieldValue(lead, ["mobile", "phone", "number", "contact"]) ||
+  "N/A";
+
+const getLeadCreatedAt = (lead) => {
+  const rawDate =
+    lead.createdAt ||
+    lead.date ||
+    lead.createdDate ||
+    getFieldValue(lead, ["created", "date", "time"]);
+  if (!rawDate) return "N/A";
+  try {
+    const d = new Date(rawDate);
+    if (isNaN(d.getTime())) return String(rawDate);
+    return d.toLocaleString("en-GB", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    });
+  } catch {
+    return String(rawDate);
+  }
+};
+
+const getLeadStatus = (lead) =>
+  lead.status || getFieldValue(lead, ["status"]) || "Pending";
 
 const ViewTelecallerManagement = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { id } = useParams();
 
-  const { data: caller, loading, error } = useSelector((state) => state.viewTelecaller);
-  const { tableData } = useSelector((state) => state.telecallerDatabase);
+  const {
+    data: caller,
+    loading,
+    error,
+  } = useSelector((state) => state.viewTelecaller || {});
+  const { tableData } = useSelector((state) => state.telecallerDatabase || {});
   const {
     assignedLeads,
     loading: leadsLoading,
     error: leadsError,
-  } = useSelector((state) => state.telecallerAssignedLeads);
+  } = useSelector((state) => state.telecallerAssignedLeads || {});
 
-  // Filter States
   const [searchLeads, setSearchLeads] = useState("");
   const [selectedStatusFilter, setSelectedStatusFilter] = useState("All Status");
   const [startDateFilter, setStartDateFilter] = useState("");
   const [endDateFilter, setEndDateFilter] = useState("");
   const [openStatusDropdown, setOpenStatusDropdown] = useState(false);
-
   const [pageIndex, setPageIndex] = useState(0);
   const pageSize = 10;
-  
+
   const [showViewModal, setShowViewModal] = useState(false);
   const [viewingLead, setViewingLead] = useState(null);
+  const dropdownRef = useRef(null);
 
-  const statusOptions = [
-    "All Status",
-    "Sale done",
-    "Sale not connect",
-    "Sale wrong number",
-    "Sale not Interested",
-    "Sale business close",
-    "Sale call back",
-  ];
+  const cleanId = (id || "").toString().trim().replace(/\s+/g, "");
 
   useEffect(() => {
-    if (id) {
-      const cleanId = (id || "").toString().trim().replace(/\s+/g, "");
+    const handleOutsideClick = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setOpenStatusDropdown(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutsideClick);
+    return () => document.removeEventListener("mousedown", handleOutsideClick);
+  }, []);
+
+  useEffect(() => {
+    if (cleanId) {
       dispatch(fetchTelecallerById(cleanId));
       dispatch(fetchAssignedLeadsByTelecallerId(cleanId));
     }
@@ -63,7 +137,7 @@ const ViewTelecallerManagement = () => {
       dispatch(clearDetails());
       dispatch(clearAssignedLeads());
     };
-  }, [dispatch, id]);
+  }, [dispatch, cleanId]);
 
   useEffect(() => {
     if (leadsError) {
@@ -79,70 +153,34 @@ const ViewTelecallerManagement = () => {
     setPageIndex(0);
   };
 
-  // Helper extractors for assigned lead fields
-  const getFieldValue = (row, patterns) => {
-    if (!row || typeof row !== "object") return "";
-    const matchKey = Object.keys(row).find((k) =>
-      patterns.some((p) => k.toLowerCase().includes(p.toLowerCase()))
-    );
-    return matchKey ? row[matchKey] : "";
-  };
-
-  const getLeadCustomerName = (lead) =>
-    lead.customerName || lead.name || lead.clientName || getFieldValue(lead, ["customer", "client", "name"]) || "N/A";
-
-  const getLeadBusinessName = (lead) =>
-    lead.businessName || lead.companyName || getFieldValue(lead, ["business", "company"]) || "N/A";
-
-  const getLeadMobileNumber = (lead) =>
-    lead.mobileNumber || lead.phone || lead.contact || getFieldValue(lead, ["mobile", "phone", "number", "contact"]) || "N/A";
-
-  const getLeadCreatedAt = (lead) => {
-    const rawDate = lead.createdAt || lead.date || lead.createdDate || getFieldValue(lead, ["created", "date", "time"]);
-    if (!rawDate) return "N/A";
-    try {
-      const d = new Date(rawDate);
-      if (isNaN(d.getTime())) return String(rawDate);
-      return d.toLocaleString("en-GB", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: true,
-      });
-    } catch {
-      return String(rawDate);
-    }
-  };
-
-  const getLeadStatus = (lead) =>
-    lead.status || getFieldValue(lead, ["status"]) || "Pending";
-
   const effectiveAssignedLeads = useMemo(() => {
-    if (assignedLeads && Array.isArray(assignedLeads) && assignedLeads.length > 0) {
+    if (
+      assignedLeads &&
+      Array.isArray(assignedLeads) &&
+      assignedLeads.length > 0
+    ) {
       return assignedLeads;
     }
     if (caller && tableData && Array.isArray(tableData)) {
       const callerNameNormalized = (caller.name || "").toLowerCase().trim();
       return tableData.filter((row) => {
-        const assignedKey = Object.keys(row).find((k) =>
-          k.toLowerCase().includes("assigned") || k.toLowerCase().includes("assignee")
+        const assignedKey = Object.keys(row).find(
+          (k) =>
+            k.toLowerCase().includes("assigned") ||
+            k.toLowerCase().includes("assignee")
         );
         if (!assignedKey) return false;
         const val = String(row[assignedKey]).toLowerCase().trim();
-        return val === callerNameNormalized;
+        return callerNameNormalized && val === callerNameNormalized;
       });
     }
     return [];
   }, [assignedLeads, caller, tableData]);
 
-  // Combined Multi-Filter Logic
   const filteredLeads = useMemo(() => {
-    if (!effectiveAssignedLeads || !Array.isArray(effectiveAssignedLeads)) return [];
+    if (!Array.isArray(effectiveAssignedLeads)) return [];
 
     return effectiveAssignedLeads.filter((lead) => {
-      // 1. Search Query Filter
       if (searchLeads.trim()) {
         const query = searchLeads.toLowerCase().trim();
         const cName = getLeadCustomerName(lead).toLowerCase();
@@ -163,17 +201,18 @@ const ViewTelecallerManagement = () => {
         if (!matchSearch) return false;
       }
 
-      // 2. Status Dropdown Filter
       if (selectedStatusFilter !== "All Status") {
         const st = String(getLeadStatus(lead)).toLowerCase();
-        const filterSt = selectedStatusFilter.toLowerCase();
-        if (!st.includes(filterSt)) {
+        if (!st.includes(selectedStatusFilter.toLowerCase())) {
           return false;
         }
       }
 
-      // 3. Start & End Date Filters
-      const rawDate = lead.createdAt || lead.date || lead.createdDate || getFieldValue(lead, ["created", "date", "time"]);
+      const rawDate =
+        lead.createdAt ||
+        lead.date ||
+        lead.createdDate ||
+        getFieldValue(lead, ["created", "date", "time"]);
       if (rawDate && (startDateFilter || endDateFilter)) {
         const leadDate = new Date(rawDate);
         if (!isNaN(leadDate.getTime())) {
@@ -192,7 +231,13 @@ const ViewTelecallerManagement = () => {
 
       return true;
     });
-  }, [effectiveAssignedLeads, searchLeads, selectedStatusFilter, startDateFilter, endDateFilter]);
+  }, [
+    effectiveAssignedLeads,
+    searchLeads,
+    selectedStatusFilter,
+    startDateFilter,
+    endDateFilter,
+  ]);
 
   const totalPages = Math.max(Math.ceil(filteredLeads.length / pageSize), 1);
   const paginatedLeads = useMemo(() => {
@@ -209,90 +254,151 @@ const ViewTelecallerManagement = () => {
 
   return (
     <div className="bg-white p-6 rounded-lg min-h-screen">
-      {/* --- Fixed Header Section --- */}
       <div className="flex items-center gap-3 mb-4">
         <button
           type="button"
+          aria-label="Go back"
           onClick={() => navigate(-1)}
-          className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#16A34A] hover:border-green-200 transition-all shadow-sm flex-shrink-0"
+          className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#E8431A] hover:border-orange-300 transition-all shadow-sm flex-shrink-0"
         >
           <ArrowLeft size={17} />
         </button>
         <h1 className="text-2xl font-bold text-slate-900 leading-tight">
-          View TeleCaller
+          View Telecaller
         </h1>
       </div>
 
       <hr className="border-gray-200 mb-8" />
 
-      {/* --- Dynamic Content Section --- */}
       {loading && !caller ? (
         <div className="flex justify-center items-center py-40">
           <LoaderSpinner />
         </div>
       ) : error ? (
-        <div className="p-6 text-center text-red-600 font-bold bg-white">
-          Error: {error}
-          <button onClick={() => navigate(-1)} className="block mx-auto mt-4 text-blue-500 underline">
-            Go Back
-          </button>
+        <div
+          role="alert"
+          className="p-6 text-center text-red-700 bg-red-50 border border-red-200 rounded-xl"
+        >
+          <p className="font-semibold mb-4">Error: {error}</p>
+          <div className="flex justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                if (cleanId) {
+                  dispatch(fetchTelecallerById(cleanId));
+                  dispatch(fetchAssignedLeadsByTelecallerId(cleanId));
+                }
+              }}
+              className="px-4 py-2 rounded-lg bg-red-600 text-white text-sm font-semibold hover:bg-red-700 cursor-pointer"
+            >
+              Retry
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate("/telecaller")}
+              className="px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-700 text-sm font-semibold hover:bg-gray-50 cursor-pointer"
+            >
+              Back to List
+            </button>
+          </div>
         </div>
       ) : caller ? (
         <>
           {/* Basic Details Section */}
           <div className="mb-8">
-            <h2 className="text-[#16A34A] text-xl font-semibold mb-4">Telecaller Details</h2>
+            <h2 className="text-[#E8431A] text-xl font-semibold mb-4">
+              Telecaller Details
+            </h2>
             <div className="border border-gray-200 rounded-xl p-6 shadow-sm bg-white">
               <h3 className="text-xl font-bold text-gray-900">{caller.name}</h3>
               <p className="text-gray-500 mt-2 font-medium">
-                Contact Number: <span className="text-gray-900 ml-1 font-semibold">{caller.mobileNumber}</span>
+                Contact Number:{" "}
+                <span className="text-gray-900 ml-1 font-semibold">
+                  {caller.mobileNumber || "N/A"}
+                </span>
               </p>
             </div>
           </div>
 
           {/* Account Information Section */}
           <div className="mb-8">
-            <h2 className="text-[#16A34A] text-xl font-semibold mb-4">Account Information</h2>
+            <h2 className="text-[#E8431A] text-xl font-semibold mb-4">
+              Account Information
+            </h2>
             <div className="border border-gray-200 rounded-xl p-6 shadow-sm bg-white">
               <div className="grid grid-cols-1 gap-y-6">
-                
-                <div className="flex items-center border-b border-gray-50 pb-4">
-                  <span className="w-48 font-bold text-gray-700 text-base">Email Address:</span>
-                  <span className="text-gray-600 font-medium">{caller.email}</span>
-                </div>
-
-                <div className="flex items-center border-b border-gray-50 pb-4">
-                  <span className="w-48 font-bold text-gray-700 text-base">Status:</span>
-                  <span className={`px-4 py-1 rounded-md text-xs font-bold uppercase tracking-wider ${
-                    caller.status === "Active" 
-                    ? "bg-green-100 text-green-700 border border-green-200" 
-                    : "bg-red-100 text-red-700 border border-red-200"
-                  }`}>
-                    {caller.status}
+                <div className="flex flex-wrap items-center border-b border-gray-50 pb-4">
+                  <span className="w-48 font-bold text-gray-700 text-base">
+                    Email Address:
                   </span>
-                </div>
-
-                <div className="flex items-center border-b border-gray-50 pb-4">
-                  <span className="w-48 font-bold text-gray-700 text-base">Joined Date:</span>
                   <span className="text-gray-600 font-medium">
-                    {caller.createdAt ? new Date(caller.createdAt).toLocaleDateString('en-GB') : "N/A"}
+                    {caller.email || "N/A"}
                   </span>
                 </div>
 
-                <div className="flex items-center">
-                  <span className="w-48 font-bold text-gray-700 text-base">Target:</span>
-                  <span className="text-gray-600 font-medium">{caller.target || "N/A"}</span>
+                <div className="flex flex-wrap items-center border-b border-gray-50 pb-4">
+                  <span className="w-48 font-bold text-gray-700 text-base">
+                    Status:
+                  </span>
+                  <span
+                    className={`px-4 py-1 rounded-md text-xs font-bold uppercase tracking-wider ${
+                      caller.status === "Active"
+                        ? "bg-green-100 text-green-700 border border-green-200"
+                        : "bg-red-100 text-red-700 border border-red-200"
+                    }`}
+                  >
+                    {caller.status || "Unknown"}
+                  </span>
                 </div>
 
+                <div className="flex flex-wrap items-center border-b border-gray-50 pb-4">
+                  <span className="w-48 font-bold text-gray-700 text-base">
+                    Joined Date:
+                  </span>
+                  <span className="text-gray-600 font-medium">
+                    {caller.createdAt
+                      ? new Date(caller.createdAt).toLocaleDateString("en-GB")
+                      : "N/A"}
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center">
+                  <span className="w-48 font-bold text-gray-700 text-base">
+                    Target:
+                  </span>
+                  <span className="text-gray-600 font-medium">
+                    {caller.target || "N/A"}
+                  </span>
+                </div>
               </div>
             </div>
           </div>
 
-          {/* Business Leads Section */}
           <hr className="border-gray-200 my-8" />
-          
+
+          {/* Assigned Business Leads Section */}
           <div className="mt-8">
-            <h2 className="text-[#16A34A] text-xl font-semibold mb-4">Business Leads</h2>
+            <h2 className="text-[#E8431A] text-xl font-semibold mb-4">
+              Assigned Business Leads
+            </h2>
+
+            {leadsError && (
+              <div
+                role="alert"
+                className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+              >
+                <span>{leadsError}</span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    dispatch(fetchAssignedLeadsByTelecallerId(cleanId))
+                  }
+                  className="px-3 py-1 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700 cursor-pointer"
+                >
+                  Retry
+                </button>
+              </div>
+            )}
 
             {leadsLoading ? (
               <div className="flex justify-center items-center py-20 border border-gray-200 rounded-2xl bg-white">
@@ -300,13 +406,15 @@ const ViewTelecallerManagement = () => {
               </div>
             ) : (
               <>
-                {/* --- Complete Filter Bar --- */}
                 <div className="flex flex-wrap items-center gap-3 mb-5">
-                  {/* Search Input */}
                   <div className="flex items-center border border-[#D3D3D3] rounded-lg px-4 bg-[#F7F8F9] w-64 h-11">
-                    <Search size={18} className="text-[#16A34A] mr-2 flex-shrink-0" />
+                    <Search
+                      size={18}
+                      className="text-[#E8431A] mr-2 flex-shrink-0"
+                    />
                     <input
                       type="text"
+                      aria-label="Search assigned leads"
                       placeholder="Search Name, Business, Phone..."
                       className="bg-transparent outline-none text-sm text-gray-700 w-full placeholder-gray-400"
                       value={searchLeads}
@@ -317,11 +425,14 @@ const ViewTelecallerManagement = () => {
                     />
                   </div>
 
-                  {/* Start Date Picker */}
                   <div className="flex items-center border border-[#D3D3D3] rounded-lg px-3 bg-[#F7F8F9] h-11">
-                    <Calendar size={16} className="text-gray-500 mr-2 flex-shrink-0" />
+                    <Calendar
+                      size={16}
+                      className="text-gray-500 mr-2 flex-shrink-0"
+                    />
                     <input
                       type="date"
+                      aria-label="Start date"
                       value={startDateFilter}
                       onChange={(e) => {
                         setStartDateFilter(e.target.value);
@@ -332,11 +443,14 @@ const ViewTelecallerManagement = () => {
                     />
                   </div>
 
-                  {/* End Date Picker */}
                   <div className="flex items-center border border-[#D3D3D3] rounded-lg px-3 bg-[#F7F8F9] h-11">
-                    <Calendar size={16} className="text-gray-500 mr-2 flex-shrink-0" />
+                    <Calendar
+                      size={16}
+                      className="text-gray-500 mr-2 flex-shrink-0"
+                    />
                     <input
                       type="date"
+                      aria-label="End date"
                       value={endDateFilter}
                       onChange={(e) => {
                         setEndDateFilter(e.target.value);
@@ -347,20 +461,21 @@ const ViewTelecallerManagement = () => {
                     />
                   </div>
 
-                  {/* Reset Filters Button */}
                   <button
                     type="button"
+                    aria-label="Reset filters"
                     onClick={handleResetFilters}
                     title="Reset Filters"
-                    className="flex items-center justify-center w-11 h-11 border border-[#D3D3D3] rounded-lg bg-[#F7F8F9] hover:bg-gray-100 text-[#16A34A] transition-all cursor-pointer"
+                    className="flex items-center justify-center w-11 h-11 border border-[#D3D3D3] rounded-lg bg-[#F7F8F9] hover:bg-gray-100 text-[#E8431A] transition-all cursor-pointer"
                   >
                     <RotateCcw size={18} />
                   </button>
 
-                  {/* Status Dropdown */}
-                  <div className="relative ml-auto">
-                    <div
-                      onClick={() => setOpenStatusDropdown(!openStatusDropdown)}
+                  <div className="relative ml-auto" ref={dropdownRef}>
+                    <button
+                      type="button"
+                      aria-label="Filter leads by status"
+                      onClick={() => setOpenStatusDropdown((prev) => !prev)}
                       className="flex items-center justify-between border border-[#D3D3D3] rounded-lg px-4 h-11 w-52 bg-[#F7F8F9] cursor-pointer"
                     >
                       <span className="text-sm font-medium text-gray-700 truncate">
@@ -372,25 +487,26 @@ const ViewTelecallerManagement = () => {
                           openStatusDropdown ? "rotate-180" : ""
                         }`}
                       />
-                    </div>
+                    </button>
                     {openStatusDropdown && (
                       <div className="absolute right-0 mt-1 w-52 bg-white border border-[#D3D3D3] rounded-lg shadow-lg z-50 overflow-hidden py-1 max-h-60 overflow-y-auto">
-                        {statusOptions.map((opt) => (
-                          <div
+                        {STATUS_OPTIONS.map((opt) => (
+                          <button
+                            type="button"
                             key={opt}
                             onClick={() => {
                               setSelectedStatusFilter(opt);
                               setOpenStatusDropdown(false);
                               setPageIndex(0);
                             }}
-                            className={`px-4 py-2 text-sm cursor-pointer transition-colors ${
+                            className={`w-full text-left px-4 py-2 text-sm cursor-pointer transition-colors ${
                               selectedStatusFilter === opt
-                                ? "bg-green-50 text-[#16A34A] font-bold"
+                                ? "bg-green-50 text-[#E8431A] font-bold"
                                 : "text-gray-700 hover:bg-gray-100"
                             }`}
                           >
                             {opt}
-                          </div>
+                          </button>
                         ))}
                       </div>
                     )}
@@ -407,12 +523,27 @@ const ViewTelecallerManagement = () => {
                       <table className="w-full border-collapse">
                         <thead className="bg-[#F1F2F4]">
                           <tr>
-                            <th className="p-4 text-center text-sm font-semibold text-gray-900 whitespace-nowrap">Sr.No.</th>
-                            <th className="p-4 text-center text-sm font-semibold text-gray-900 whitespace-nowrap">Customer Name</th>
-                            <th className="p-4 text-center text-sm font-semibold text-gray-900 whitespace-nowrap">Business Name</th>
-                            <th className="p-4 text-center text-sm font-semibold text-gray-900 whitespace-nowrap">Mobile Number</th>
-                            <th className="p-4 text-center text-sm font-semibold text-gray-900 whitespace-nowrap">Created Date & Time</th>
-                            <th className="p-4 text-center text-sm font-semibold text-gray-900 whitespace-nowrap">Status</th>
+                            <th className="p-4 text-center text-sm font-semibold text-gray-900 whitespace-nowrap">
+                              Sr.No.
+                            </th>
+                            <th className="p-4 text-center text-sm font-semibold text-gray-900 whitespace-nowrap">
+                              Customer Name
+                            </th>
+                            <th className="p-4 text-center text-sm font-semibold text-gray-900 whitespace-nowrap">
+                              Business Name
+                            </th>
+                            <th className="p-4 text-center text-sm font-semibold text-gray-900 whitespace-nowrap">
+                              Mobile Number
+                            </th>
+                            <th className="p-4 text-center text-sm font-semibold text-gray-900 whitespace-nowrap">
+                              Created Date & Time
+                            </th>
+                            <th className="p-4 text-center text-sm font-semibold text-gray-900 whitespace-nowrap">
+                              Status
+                            </th>
+                            <th className="p-4 text-center text-sm font-semibold text-gray-900 whitespace-nowrap">
+                              Action
+                            </th>
                           </tr>
                         </thead>
                         <tbody>
@@ -422,43 +553,56 @@ const ViewTelecallerManagement = () => {
                             const mobileNumber = getLeadMobileNumber(row);
                             const createdDate = getLeadCreatedAt(row);
                             const status = getLeadStatus(row);
-                            
-                            // Determine status style
+                            const globalIdx = pageIndex * pageSize + idx;
+
                             const statusLower = String(status).toLowerCase();
-                            let statusStyle = "bg-blue-100 text-blue-700 border border-blue-200";
+                            let statusStyle =
+                              "bg-blue-100 text-blue-700 border border-blue-200";
                             if (
                               statusLower.includes("done") ||
                               statusLower.includes("success") ||
                               statusLower === "active"
                             ) {
-                              statusStyle = "bg-green-100 text-green-700 border border-green-200";
+                              statusStyle =
+                                "bg-green-100 text-green-700 border border-green-200";
                             } else if (
                               statusLower.includes("call back") ||
                               statusLower.includes("pending") ||
                               statusLower.includes("follow")
                             ) {
-                              statusStyle = "bg-green-100 text-green-700 border border-green-200";
+                              statusStyle =
+                                "bg-amber-100 text-amber-700 border border-amber-200";
                             } else if (
                               statusLower.includes("wrong") ||
                               statusLower.includes("interested") ||
                               statusLower.includes("close") ||
                               statusLower.includes("connect")
                             ) {
-                              statusStyle = "bg-red-100 text-red-700 border border-red-200";
+                              statusStyle =
+                                "bg-red-100 text-red-700 border border-red-200";
                             }
 
                             return (
-                              <tr key={idx} className="border-b border-gray-100 hover:bg-gray-50/50 transition-colors">
+                              <tr
+                                key={row._id || globalIdx}
+                                className="border-b border-gray-100 hover:bg-gray-50/50 transition-colors"
+                              >
                                 <td className="p-4 text-center text-sm text-gray-700 whitespace-nowrap">
-                                  {pageIndex * pageSize + idx + 1}
+                                  {globalIdx + 1}
                                 </td>
                                 <td className="p-4 text-sm text-gray-700 font-medium">
-                                  <div className="max-w-[160px] truncate mx-auto text-center" title={customerName}>
+                                  <div
+                                    className="max-w-[160px] truncate mx-auto text-center"
+                                    title={customerName}
+                                  >
                                     {customerName}
                                   </div>
                                 </td>
                                 <td className="p-4 text-sm text-gray-700">
-                                  <div className="max-w-[180px] truncate mx-auto text-center" title={businessName}>
+                                  <div
+                                    className="max-w-[180px] truncate mx-auto text-center"
+                                    title={businessName}
+                                  >
                                     {businessName}
                                   </div>
                                 </td>
@@ -469,9 +613,21 @@ const ViewTelecallerManagement = () => {
                                   {createdDate}
                                 </td>
                                 <td className="p-4 text-center whitespace-nowrap">
-                                  <span className={`px-3 py-1 rounded-full text-xs font-semibold ${statusStyle}`}>
+                                  <span
+                                    className={`px-3 py-1 rounded-full text-xs font-semibold ${statusStyle}`}
+                                  >
                                     {status}
                                   </span>
+                                </td>
+                                <td className="p-4 text-center whitespace-nowrap">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleViewLead(row, globalIdx)}
+                                    aria-label={`View lead ${customerName}`}
+                                    className="p-1.5 rounded-md text-blue-500 hover:bg-blue-50 cursor-pointer"
+                                  >
+                                    <Eye size={18} />
+                                  </button>
                                 </td>
                               </tr>
                             );
@@ -480,28 +636,37 @@ const ViewTelecallerManagement = () => {
                       </table>
                     </div>
 
-                    {/* Pagination */}
-                    <div className="flex justify-between items-center mt-6 text-sm">
-                      <p className="text-[#EA740C] font-semibold">
-                        Showing {filteredLeads.length > 0 ? pageIndex * pageSize + 1 : 0} to{" "}
-                        {Math.min((pageIndex + 1) * pageSize, filteredLeads.length)} of{" "}
-                        {filteredLeads.length} assigned records
+                    <div className="flex flex-wrap justify-between items-center gap-3 mt-6 text-sm">
+                      <p className="text-slate-600 font-semibold">
+                        Showing{" "}
+                        {filteredLeads.length > 0
+                          ? pageIndex * pageSize + 1
+                          : 0}{" "}
+                        to{" "}
+                        {Math.min(
+                          (pageIndex + 1) * pageSize,
+                          filteredLeads.length
+                        )}{" "}
+                        of {filteredLeads.length} assigned records
                       </p>
                       <div className="flex items-center gap-2">
                         <button
+                          type="button"
+                          aria-label="Previous page"
                           onClick={() => setPageIndex((p) => Math.max(p - 1, 0))}
                           disabled={pageIndex === 0}
-                          className="w-10 h-10 flex items-center justify-center border border-gray-200 rounded-full text-gray-700 hover:bg-gray-100 disabled:opacity-30 transition-colors cursor-pointer"
+                          className="w-10 h-10 flex items-center justify-center border border-gray-200 rounded-full text-gray-700 hover:bg-gray-100 disabled:opacity-30 transition-colors cursor-pointer disabled:cursor-not-allowed"
                         >
                           <ChevronLeft size={20} />
                         </button>
                         {Array.from({ length: totalPages }).map((_, i) => (
                           <button
+                            type="button"
                             key={i}
                             onClick={() => setPageIndex(i)}
                             className={`w-10 h-10 rounded-full text-sm font-semibold transition-all cursor-pointer ${
                               pageIndex === i
-                                ? "bg-[#1D2144] text-white shadow-lg shadow-blue-900/20"
+                                ? "bg-[#E8431A] text-white shadow-lg shadow-blue-900/20"
                                 : "text-gray-600 hover:bg-gray-100 border border-transparent"
                             }`}
                           >
@@ -509,9 +674,13 @@ const ViewTelecallerManagement = () => {
                           </button>
                         ))}
                         <button
-                          onClick={() => setPageIndex((p) => Math.min(p + 1, totalPages - 1))}
+                          type="button"
+                          aria-label="Next page"
+                          onClick={() =>
+                            setPageIndex((p) => Math.min(p + 1, totalPages - 1))
+                          }
                           disabled={pageIndex >= totalPages - 1}
-                          className="w-10 h-10 flex items-center justify-center border border-gray-200 rounded-full text-gray-700 hover:bg-gray-100 disabled:opacity-30 transition-colors cursor-pointer"
+                          className="w-10 h-10 flex items-center justify-center border border-gray-200 rounded-full text-gray-700 hover:bg-gray-100 disabled:opacity-30 transition-colors cursor-pointer disabled:cursor-not-allowed"
                         >
                           <ChevronRight size={20} />
                         </button>
@@ -530,11 +699,14 @@ const ViewTelecallerManagement = () => {
       {/* View Lead Modal */}
       {showViewModal && viewingLead && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-            {/* Header */}
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
             <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-              <h2 className="text-lg font-bold text-gray-800">View Lead Details</h2>
+              <h2 className="text-lg font-bold text-gray-800">
+                View Lead Details
+              </h2>
               <button
+                type="button"
+                aria-label="Close modal"
                 onClick={() => setShowViewModal(false)}
                 className="text-gray-400 hover:text-red-500 transition-colors cursor-pointer"
               >
@@ -542,21 +714,29 @@ const ViewTelecallerManagement = () => {
               </button>
             </div>
 
-            {/* Content */}
             <div className="overflow-y-auto flex-1 px-6 py-5">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {Object.entries(viewingLead.data).map(([key, val]) => (
-                  <div key={key} className="border border-gray-100 rounded-xl p-4 bg-gray-50/50">
-                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">{key}</p>
-                    <p className="text-sm font-semibold text-gray-700">{val || "—"}</p>
+                  <div
+                    key={key}
+                    className="border border-gray-100 rounded-xl p-4 bg-gray-50/50"
+                  >
+                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">
+                      {key}
+                    </p>
+                    <p className="text-sm font-semibold text-gray-700 break-words">
+                      {val !== null && val !== undefined && String(val) !== ""
+                        ? String(val)
+                        : "—"}
+                    </p>
                   </div>
                 ))}
               </div>
             </div>
 
-            {/* Footer */}
             <div className="p-6 border-t border-gray-100 flex justify-end">
               <button
+                type="button"
                 onClick={() => setShowViewModal(false)}
                 className="bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold px-5 py-2.5 rounded-xl transition-all cursor-pointer"
               >

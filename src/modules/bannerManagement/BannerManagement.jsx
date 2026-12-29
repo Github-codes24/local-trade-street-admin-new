@@ -34,7 +34,7 @@ const BannerManagement = () => {
 
   const [activeTab, setActiveTab] = useState("system"); // "system" | "vendor" | "credits"
 
-  const { banners, loading, pagination } = useSelector(
+  const { banners, loading, error, pagination } = useSelector(
     (state) => state.bannerList,
   );
   const { success: deleteSuccess, loading: isDeleting } = useSelector(
@@ -73,14 +73,17 @@ const BannerManagement = () => {
   };
 
   const closeDeleteModal = () => {
+    if (isDeleting) return;
     setIsDeleteModalOpen(false);
     setSelectedBannerId(null);
   };
 
-  const handleDeleteConfirm = () => {
-    if (selectedBannerId) {
-      dispatch(removeBanner(selectedBannerId));
-      closeDeleteModal();
+  const handleDeleteConfirm = async () => {
+    if (!selectedBannerId || isDeleting) return;
+    const result = await dispatch(removeBanner(selectedBannerId));
+    if (removeBanner.fulfilled.match(result)) {
+      setIsDeleteModalOpen(false);
+      setSelectedBannerId(null);
     }
   };
 
@@ -432,7 +435,7 @@ const BannerManagement = () => {
           onClick={() => setActiveTab("system")}
           className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2 ${
             activeTab === "system"
-              ? "bg-[#16A34A] text-white shadow-sm"
+              ? "bg-[#E8431A] text-white shadow-sm"
               : "bg-gray-100 text-gray-700 hover:bg-gray-200"
           }`}
         >
@@ -443,7 +446,7 @@ const BannerManagement = () => {
           onClick={() => setActiveTab("vendor")}
           className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2 ${
             activeTab === "vendor"
-              ? "bg-[#16A34A] text-white shadow-sm"
+              ? "bg-[#E8431A] text-white shadow-sm"
               : "bg-gray-100 text-gray-700 hover:bg-gray-200"
           }`}
         >
@@ -459,7 +462,7 @@ const BannerManagement = () => {
           onClick={() => setActiveTab("credits")}
           className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2 ${
             activeTab === "credits"
-              ? "bg-[#16A34A] text-white shadow-sm"
+              ? "bg-[#E8431A] text-white shadow-sm"
               : "bg-gray-100 text-gray-700 hover:bg-gray-200"
           }`}
         >
@@ -484,6 +487,7 @@ const BannerManagement = () => {
           />
           <input
             type="text"
+            aria-label="Search system banners"
             value={globalFilter ?? ""}
             onChange={(e) => setGlobalFilter(e.target.value)}
             placeholder="Search by title or location..."
@@ -492,7 +496,7 @@ const BannerManagement = () => {
         </div>
 
         <button
-          className="flex items-center cursor-pointer gap-2 bg-[#16A34A] hover:bg-green-600 text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition-all shadow-sm"
+          className="flex items-center cursor-pointer gap-2 bg-[#E8431A] hover:bg-[#D03B15] text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition-all shadow-sm"
           onClick={() => navigate("/banner/add-banner")}
         >
           <Plus size={20} />
@@ -550,7 +554,23 @@ const BannerManagement = () => {
                   ))}
                 </tr>
               ))}
-            {!loading && table.getRowModel().rows.length === 0 && (
+            {!loading && error && (banners || []).length === 0 && (
+              <tr>
+                <td colSpan={columns.length} className="py-20 text-center">
+                  <p className="text-sm font-semibold text-red-600">{error}</p>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      dispatch(fetchAllBanners({ page: currentPage, limit: pageSize }))
+                    }
+                    className="mt-3 px-4 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer"
+                  >
+                    Retry
+                  </button>
+                </td>
+              </tr>
+            )}
+            {!loading && !(error && (banners || []).length === 0) && table.getRowModel().rows.length === 0 && (
               <tr>
                 <td
                   colSpan={columns.length}
@@ -576,6 +596,8 @@ const BannerManagement = () => {
           <div className="flex items-center gap-2">
             {/* Prev */}
             <button
+              type="button"
+              aria-label="Previous page"
               onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
               disabled={currentPage === 1}
               className="w-10 h-10 flex items-center justify-center border border-gray-200 rounded-full disabled:opacity-30 hover:bg-gray-50 transition-all shadow-sm"
@@ -600,9 +622,9 @@ const BannerManagement = () => {
                   style={
                     currentPage === page
                       ? {
-                          backgroundColor: "#1D2144",
+                          backgroundColor: "#E8431A",
                           color: "#fff",
-                          borderColor: "#1D2144",
+                          borderColor: "#E8431A",
                           transform: "scale(1.1)",
                         }
                       : {
@@ -619,6 +641,8 @@ const BannerManagement = () => {
 
             {/* Next */}
             <button
+              type="button"
+              aria-label="Next page"
               onClick={() =>
                 setCurrentPage((prev) =>
                   Math.min(prev + 1, pagination.totalPages),
@@ -652,19 +676,18 @@ const BannerManagement = () => {
               </p>
               <div className="flex gap-4 px-2">
                 <button
+                  type="button"
                   onClick={closeDeleteModal}
-                  className="flex-1 py-3 border border-gray-200 rounded-xl font-bold text-gray-600 hover:bg-gray-50 transition-colors"
+                  disabled={isDeleting}
+                  className="flex-1 py-3 border border-gray-200 rounded-xl font-bold text-gray-600 hover:bg-gray-50 transition-colors disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
+                  type="button"
                   onClick={handleDeleteConfirm}
                   disabled={isDeleting}
-                  className="flex-1 py-3 text-white rounded-xl font-bold shadow-lg transition-transform active:scale-95 disabled:opacity-70"
-                  style={{
-                    background:
-                      "linear-gradient(180deg, #EA740C 79%, #844207 108%)",
-                  }}
+                  className="flex-1 py-3 text-white bg-red-600 hover:bg-red-700 rounded-xl font-bold shadow-lg transition-transform active:scale-95 disabled:opacity-70 cursor-pointer"
                 >
                   {isDeleting ? "Deleting..." : "Confirm"}
                 </button>

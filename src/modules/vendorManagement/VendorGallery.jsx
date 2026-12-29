@@ -26,7 +26,7 @@ import ImagePreviewModal from "../../components/common/ImagePreviewModal";
 
 const LoaderSpinner = () => (
   <div className="flex flex-col justify-center items-center py-20 w-full">
-    <div className="inline-block animate-spin rounded-full h-12 w-12 border-t-4 border-b-4 border-emerald-600"></div>
+    <div className="inline-block animate-spin rounded-full h-12 w-12 border-t-4 border-b-4 border-[#E8431A]"></div>
     <p className="text-slate-500 text-sm mt-4 font-medium">Loading Gallery Photos...</p>
   </div>
 );
@@ -37,7 +37,7 @@ const VendorGallery = () => {
   const { id } = useParams();
 
   // Redux States
-  const { gallery = [], loading } = useSelector((state) => state.viewGallery || {});
+  const { gallery = [], loading, error: fetchError } = useSelector((state) => state.viewGallery || {});
   const { loading: isDeleting, success: deleteSuccess } = useSelector(
     (state) => state.deleteGallery || {}
   );
@@ -161,7 +161,7 @@ const VendorGallery = () => {
           <div className="flex items-center gap-3">
             <button
               onClick={() => navigate(`/vendor/${id}`)}
-              className="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-600 hover:text-emerald-600 hover:bg-emerald-50/60 hover:border-emerald-200 transition-all shadow-xs"
+              className="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-600 hover:text-[#E8431A] hover:bg-orange-50 hover:border-orange-200 transition-all shadow-xs"
               title="Back to Vendor Profile"
             >
               <ArrowLeft size={18} />
@@ -196,7 +196,7 @@ const VendorGallery = () => {
 
             <button
               onClick={() => navigate(`/vendor/${id}/gallery/add`)}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-xs transition-all active:scale-95"
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-[#E8431A] hover:bg-[#D03B15] shadow-xs transition-all active:scale-95"
             >
               <Plus size={16} strokeWidth={2.5} />
               <span>Add Photo</span>
@@ -212,7 +212,7 @@ const VendorGallery = () => {
                 type="checkbox"
                 checked={isAllSelected}
                 onChange={handleSelectAll}
-                className="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer accent-emerald-600"
+                className="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-orange-200 cursor-pointer accent-emerald-600"
               />
               <span>Select All on this page</span>
               {selectedIds.length > 0 && (
@@ -233,6 +233,17 @@ const VendorGallery = () => {
           <div className="bg-white rounded-2xl border border-slate-200 p-12">
             <LoaderSpinner />
           </div>
+        ) : fetchError ? (
+          <div className="bg-white rounded-2xl border border-red-200 p-12 text-center flex flex-col items-center justify-center gap-3">
+            <p role="alert" className="text-sm font-semibold text-red-600">{fetchError}</p>
+            <button
+              type="button"
+              onClick={() => id && dispatch(fetchVendorGallery(id))}
+              className="rounded-xl bg-[#E8431A] px-4 py-2 text-xs font-bold text-white cursor-pointer"
+            >
+              Retry
+            </button>
+          </div>
         ) : visibleGallery.length === 0 ? (
           <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center flex flex-col items-center justify-center space-y-3 shadow-xs">
             <div className="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-1">
@@ -244,7 +255,7 @@ const VendorGallery = () => {
             </p>
             <button
               onClick={() => navigate(`/vendor/${id}/gallery/add`)}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-all shadow-xs mt-2"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-[#E8431A] hover:bg-[#D03B15] transition-all shadow-xs mt-2"
             >
               <Plus size={16} strokeWidth={2.5} /> Add First Photo
             </button>
@@ -284,7 +295,7 @@ const VendorGallery = () => {
                       <div
                         className={`w-6 h-6 rounded-lg flex items-center justify-center transition-all shadow-xs cursor-pointer ${
                           isSelected
-                            ? "bg-emerald-600 text-white"
+                            ? "bg-[#E8431A] text-white"
                             : "bg-black/40 hover:bg-black/60 text-white backdrop-blur-xs border border-white/20"
                         }`}
                       >

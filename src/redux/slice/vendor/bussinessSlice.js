@@ -1,25 +1,18 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
-
-const BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:8001/api"
-).replace(/\/$/, "");
+import { getVendorBusinessTypes } from "../../../services/vendorService";
 
 export const fetchBusinessTypes = createAsyncThunk(
   "businessType/fetchBusinessTypes",
   async (_, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.get(
-        `${BASE_URL}/admin/vendor/dropdownbusiness`,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
-      return response.data.data; // [{ label, value }, ...]
+      const response = await getVendorBusinessTypes();
+      if (response?.success === false || !Array.isArray(response?.data)) {
+        throw new Error(response?.message || "Invalid business-type response");
+      }
+      return response.data;
     } catch (error) {
       return rejectWithValue(
-        error.response?.data?.message || "Failed to fetch business types"
+        error.response?.data?.message || error.message || "Failed to load business types"
       );
     }
   }

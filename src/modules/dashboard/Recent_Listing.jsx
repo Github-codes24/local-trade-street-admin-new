@@ -1,6 +1,6 @@
 import React from "react";
 import { useReactTable, getCoreRowModel, flexRender } from "@tanstack/react-table";
-import { Eye } from "lucide-react";
+import { Eye, Image as ImageIcon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 const RecentListings = ({ data: apiData = [] }) => {
@@ -8,13 +8,14 @@ const RecentListings = ({ data: apiData = [] }) => {
   const [selectedListing, setSelectedListing] = React.useState(null);
 
   const data = React.useMemo(() => {
-    return apiData.map((item) => ({
-      name: item.serviceName || "—",
-      image: item.image || "https://images.unsplash.com/photo-1581578731548-c64695cc6952",
-      category: item.categoryType && item.categoryType.length > 50
-        ? item.categoryType.substring(0, 50).trim() + "..."
+    return apiData.map((item, index) => ({
+      id: item._id || `listing-${index}`,
+      name: item.serviceName || item.name || item.title || "—",
+      image: typeof item.image === "string" ? item.image : "",
+      category: typeof item.categoryType === "string" && item.categoryType.length > 50
+        ? `${item.categoryType.substring(0, 50).trim()}...`
         : item.categoryType || "—",
-      description: item.categoryType || "No description available.",
+      description: item.description || "No description available.",
     }));
   }, [apiData]);
 
@@ -27,12 +28,21 @@ const RecentListings = ({ data: apiData = [] }) => {
       accessorKey: "image",
       header: "Images",
       cell: info => (
-        <div className="flex justify-center">
-          <img
-            src={info.row.original.image}
-            alt=""
-            className="w-10 h-10 object-cover"
-          />
+        <div className="flex justify-center items-center">
+          {info.row.original.image ? (
+            <img
+              src={info.row.original.image}
+              alt={`${info.row.original.name} listing`}
+              className="w-10 h-10 object-cover"
+            />
+          ) : (
+            <div
+              className="flex w-10 h-10 items-center justify-center rounded bg-gray-100 text-gray-400"
+              aria-label="No listing image"
+            >
+              <ImageIcon size={18} />
+            </div>
+          )}
         </div>
       ),
     },
@@ -46,10 +56,9 @@ const RecentListings = ({ data: apiData = [] }) => {
       cell: info => (
         <div className="flex justify-center">
           <button
-            onClick={() => {
-              console.log("Eye button clicked. Row data:", info.row.original);
-              setSelectedListing(info.row.original);
-            }}
+            type="button"
+            onClick={() => setSelectedListing(info.row.original)}
+            aria-label={`View details for ${info.row.original.name}`}
             className="text-[#0088FF] cursor-pointer transition"
           >
             <Eye size={19} />
@@ -73,12 +82,13 @@ const RecentListings = ({ data: apiData = [] }) => {
         <h2 className="text-[#000000] font-semibold text-[20px]">
           Recent Listings
         </h2>
-        <span
+        <button
+          type="button"
           onClick={() => navigate("/service")}
-          className="text-[#02227B] text-[16px] font-semibold cursor-pointer"
+          className="text-[#E23E08] text-[16px] font-semibold cursor-pointer"
         >
           See All Listings
-        </span>
+        </button>
       </div>
 
       {/* Table Wrapper */}
@@ -114,30 +124,35 @@ const RecentListings = ({ data: apiData = [] }) => {
         <div className="max-h-[240px] overflow-y-auto scrollbar-hide">
           <table className="w-full text-[14px] table-fixed">
             <tbody className="bg-[#FFFFFF]">
-              {table.getRowModel().rows.map(row => (
-                <tr
-                  key={row.id}
-                  className="border-t border-[#AFAFAF]"
-                >
-                  {row.getVisibleCells().map(cell => (
-                    <td
-                      key={cell.id}
-                      className={`px-4 py-1 text-[#374151] ${
-                        cell.column.id === "image" ||
-                        cell.column.id === "action"
-                          ? "text-center"
-                          : "text-left"
-                      }`}
-                    >
-                      {flexRender(
-                        cell.column.columnDef.cell ??
-                          cell.column.columnDef.accessorKey,
-                        cell.getContext()
-                      )}
-                    </td>
-                  ))}
+              {table.getRowModel().rows.length > 0 ? (
+                table.getRowModel().rows.map((row) => (
+                  <tr key={row.id} className="border-t border-[#AFAFAF]">
+                    {row.getVisibleCells().map((cell) => (
+                      <td
+                        key={cell.id}
+                        className={`px-4 py-1 text-[#374151] ${
+                          cell.column.id === "image" ||
+                          cell.column.id === "action"
+                            ? "text-center"
+                            : "text-left"
+                        }`}
+                      >
+                        {flexRender(
+                          cell.column.columnDef.cell ??
+                            cell.column.columnDef.accessorKey,
+                          cell.getContext()
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={4} className="py-12 text-center text-gray-400">
+                    No recent listings found.
+                  </td>
                 </tr>
-              ))}
+              )}
             </tbody>
           </table>
         </div>
@@ -147,16 +162,29 @@ const RecentListings = ({ data: apiData = [] }) => {
       {/* Listing Details Modal */}
       {selectedListing && (
         <div className="fixed inset-0 bg-[#00000080] backdrop-blur-sm flex items-center justify-center z-50 p-4 transition-all animate-in fade-in duration-200">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="recent-listing-details-title"
+            className="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-200"
+          >
             {/* Image Banner */}
             <div className="relative h-48 w-full bg-slate-100">
-              <img
-                src={selectedListing.image}
-                alt={selectedListing.name}
-                className="w-full h-full object-cover"
-              />
+              {selectedListing.image ? (
+                <img
+                  src={selectedListing.image}
+                  alt={selectedListing.name}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="flex h-full items-center justify-center text-gray-400">
+                  <ImageIcon size={40} />
+                </div>
+              )}
               <button
+                type="button"
                 onClick={() => setSelectedListing(null)}
+                aria-label="Close listing details"
                 className="absolute top-3 right-3 bg-white text-gray-700 hover:text-black w-8 h-8 rounded-full flex items-center justify-center shadow-md transition-colors outline-none cursor-pointer border-none font-bold"
               >
                 ✕
@@ -165,10 +193,10 @@ const RecentListings = ({ data: apiData = [] }) => {
             
             {/* Info Block */}
             <div className="p-6">
-              <span className="bg-[#16A34A15] text-[#16A34A] text-xs font-semibold px-2.5 py-1 rounded-full uppercase tracking-wider">
+              <span className="bg-orange-50 text-[#E23E08] text-xs font-semibold px-2.5 py-1 rounded-full uppercase tracking-wider">
                 {selectedListing.category}
               </span>
-              <h3 className="text-xl font-bold text-gray-800 mt-3">
+              <h3 id="recent-listing-details-title" className="text-xl font-bold text-gray-800 mt-3">
                 {selectedListing.name}
               </h3>
               <p className="text-sm text-gray-600 mt-4 leading-relaxed font-normal normal-case">
@@ -178,6 +206,7 @@ const RecentListings = ({ data: apiData = [] }) => {
               {/* Footer Actions */}
               <div className="mt-6 flex justify-end">
                 <button
+                  type="button"
                   onClick={() => setSelectedListing(null)}
                   className="bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold px-5 py-2 rounded-xl transition-colors cursor-pointer text-sm border-none outline-none"
                 >

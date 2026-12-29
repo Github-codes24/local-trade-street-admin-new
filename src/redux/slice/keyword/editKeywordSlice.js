@@ -1,30 +1,24 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
 import { toast } from "react-toastify";
-
-const BASE_URL = `${import.meta.env.VITE_API_BASE_URL}/admin/keywordmanagement`;
+import { updateKeyword as updateKeywordRequest } from "../../../services/keywordService";
 
 // ── Update Keyword Thunk ───────────────────────────────────────────────────────
 export const updateKeyword = createAsyncThunk(
   "editKeyword/update",
   async ({ id, payload }, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.put(
-        `${BASE_URL}/update/${id}`,
-        payload,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
-      toast.success("Keyword updated successfully");
-      return response.data;
+      const response = await updateKeywordRequest(id, payload);
+      toast.success(response?.message || "Keyword updated successfully");
+      return response;
     } catch (error) {
-      const message = error.response?.data?.message || "Failed to update keyword";
+      const message =
+        error.response?.data?.message ||
+        error.message ||
+        "Failed to update keyword";
       toast.error(message);
       return rejectWithValue(message);
     }
-  }
+  },
 );
 
 // ── Slice ─────────────────────────────────────────────────────────────────────

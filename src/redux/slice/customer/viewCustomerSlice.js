@@ -1,22 +1,14 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
+import { getCustomerEnquiryRecords } from "../../../services/customerService";
 
 export const fetchCustomerProfileData = createAsyncThunk(
   "customerprofile/fetchData",
   async (phone, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const RAW_BASE = (import.meta.env.VITE_API_BASE_URL || "https://e-talash-backend.onrender.com/api").replace(/\/admin\/?$/, "");
-      const response = await axios.get(
-        `${RAW_BASE}/admin/customermanagement/getallcustomerenquiry?phone=${phone}`,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        },
-      );
-      return response.data;
+      return await getCustomerEnquiryRecords(phone);
     } catch (error) {
       return rejectWithValue(
-        error.response?.data?.message || "Error fetching profile",
+        error.response?.data?.message || error.message || "Error fetching profile",
       );
     }
   },

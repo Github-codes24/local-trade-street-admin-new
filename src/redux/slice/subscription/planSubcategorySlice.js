@@ -1,35 +1,20 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
-
-const getAdminApiUrl = (endpoint) => {
-  let base =
-    import.meta.env.VITE_API_BASE_URL ||
-    "https://e-talash-backend.onrender.com/api/admin";
-  base = base.replace(/\/+$/, "");
-  if (!base.endsWith("/admin")) {
-    base = `${base}/admin`;
-  }
-  const cleanEndpoint = endpoint.replace(/^\/+/, "");
-  return `${base}/${cleanEndpoint}`;
-};
+import { getPlanSubCategories } from "../../../services/subscriptionService";
 
 export const fetchPlanSubCategories = createAsyncThunk(
   "planSubCategory/fetch",
   async (_, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.get(getAdminApiUrl("plan/subcategory"), {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-      return response.data.data; // ["Prime", "Dynamic", "Gold", "Diamond"]
+      const response = await getPlanSubCategories();
+      return response?.data;
     } catch (error) {
       return rejectWithValue(
-        error.response?.data?.message || "Failed to fetch subcategories"
+        error.response?.data?.message ||
+          error.message ||
+          "Failed to fetch subcategories",
       );
     }
-  }
+  },
 );
 
 const planSubCategorySlice = createSlice({

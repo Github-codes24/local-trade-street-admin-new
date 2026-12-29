@@ -1,27 +1,17 @@
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import axios from 'axios';
-import { toast } from 'react-toastify';
-
-const BASE_URL = import.meta.env.VITE_API_BASE_URL;
+import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import { toast } from "react-toastify";
+import { createTelecaller as createTelecallerRequest } from "../../../services/telecallerService";
 
 export const createTelecaller = createAsyncThunk(
-  'telecaller/create',
+  "telecaller/create",
   async (telecallerData, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem('token');
-      const response = await axios.post(
-        `${BASE_URL}/admin/telecaller/create-telecaller`,
-        telecallerData,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-      toast.success(response.data.message || "Telecaller created successfully!");
-      return response.data;
+      const data = await createTelecallerRequest(telecallerData);
+      toast.success(data?.message || "Telecaller created successfully!");
+      return data;
     } catch (error) {
-      const errorMessage = error.response?.data?.message || 'Something went wrong';
+      const errorMessage =
+        error.response?.data?.message || error.message || "Something went wrong";
       toast.error(errorMessage);
       return rejectWithValue(errorMessage);
     }
@@ -29,7 +19,7 @@ export const createTelecaller = createAsyncThunk(
 );
 
 const telecallerSlice = createSlice({
-  name: 'telecaller',
+  name: "telecaller",
   initialState: {
     loading: false,
     success: false,

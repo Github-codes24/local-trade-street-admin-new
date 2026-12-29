@@ -1,37 +1,23 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
 import { toast } from "react-toastify";
+import { deleteSystemBanner } from "../../../services/bannerService";
 
-// Environment variable se Base URL lena
-const BASE_URL = import.meta.env.VITE_API_BASE_URL;
-
-// Async Thunk for deleting banner
 export const removeBanner = createAsyncThunk(
   "banner/removeBanner",
   async (id, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.delete(
-        `${BASE_URL}/admin/bannermanagement/delete/${id}`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      // Success Toast
-      toast.success(response.data.message || "Banner deleted successfully!");
-      return { id, data: response.data };
-
+      const response = await deleteSystemBanner(id);
+      toast.success(response?.message || "Banner deleted successfully!");
+      return { id, data: response };
     } catch (error) {
-      const errorMessage = error.response?.data?.message || "Something went wrong";
-
-      // Error Toast
+      const errorMessage =
+        error.response?.data?.message ||
+        error.message ||
+        "Something went wrong";
       toast.error(errorMessage);
       return rejectWithValue(errorMessage);
     }
-  }
+  },
 );
 
 const deleteBannerSlice = createSlice({
@@ -51,6 +37,7 @@ const deleteBannerSlice = createSlice({
     builder
       .addCase(removeBanner.pending, (state) => {
         state.loading = true;
+        state.error = null;
       })
       .addCase(removeBanner.fulfilled, (state) => {
         state.loading = false;

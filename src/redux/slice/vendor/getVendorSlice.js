@@ -1,42 +1,37 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
+import {
+  deleteVendorRecord,
+  getVendorPlanHistory,
+  getVendorRecords,
+  toggleVendorAccountStatus,
+  toggleVendorListingStatus as requestVendorListingStatus,
+  updateVendorVerification,
+} from "../../../services/vendorService";
 
-const getBaseUrl = () => {
-  let base =
-    import.meta.env.VITE_API_BASE_URL ||
-    "https://e-talash-backend.onrender.com/api";
-  base = base.replace(/\/+$/, "");
-  if (base.endsWith("/admin")) {
-    base = base.slice(0, -6);
-  }
-  return base;
-};
-
-const getVendorUrl = (endpoint) => {
-  const base = getBaseUrl();
-  const cleanEndpoint = endpoint.replace(/^\/+/, "");
-  return `${base}/admin/${cleanEndpoint}`;
-};
+const getErrorMessage = (error, fallback) =>
+  error?.response?.data?.message || error?.message || fallback;
 
 // ── Fetch Vendors ──
 export const fetchVendors = createAsyncThunk(
   "vendorList/fetchVendors",
   async ({ page = 1, limit = 10, search = "" } = {}, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const params = { page, limit };
-      if (search) params.search = search;
-      const response = await axios.get(getVendorUrl("vendor/view"), {
-        headers: { Authorization: `Bearer ${token}` },
-        params,
+      const response = await getVendorRecords({
+        page,
+        limit,
+        ...(search ? { search } : {}),
       });
-      return response.data;
+      const records =
+        response?.data?.vendors ||
+        response?.data ||
+        response?.vendors ||
+        response;
+      if (response?.success === false || !Array.isArray(records)) {
+        throw new Error(response?.message || "Invalid service-provider response");
+      }
+      return response;
     } catch (error) {
-      const message =
-        error?.response?.data?.message ||
-        error?.message ||
-        "Something went wrong";
-      return rejectWithValue(message);
+      return rejectWithValue(getErrorMessage(error, "Failed to load service providers"));
     }
   },
 );
@@ -47,19 +42,13 @@ export const toggleVendorStatus = createAsyncThunk(
   "vendorList/toggleVendorStatus",
   async ({ vendorId, status }, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.patch(
-        `${getVendorUrl("vendor/toggleverification")}/${vendorId}/${status}`,
-        {},
-        { headers: { Authorization: `Bearer ${token}` } },
-      );
-      return { vendorId, status, data: response.data };
+      const data = await updateVendorVerification(vendorId, status);
+      if (data?.success === false) {
+        throw new Error(data.message || "Failed to update verification status");
+      }
+      return { vendorId, status, data };
     } catch (error) {
-      const message =
-        error?.response?.data?.message ||
-        error?.message ||
-        "Failed to update status";
-      return rejectWithValue(message);
+      return rejectWithValue(getErrorMessage(error, "Failed to update verification status"));
     }
   },
 );
@@ -69,20 +58,17 @@ export const toggleVendorActiveStatus = createAsyncThunk(
   "vendorList/toggleVendorActiveStatus",
   async (vendorId, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.patch(
-        getVendorUrl(`vendor/togglestatus/${vendorId}`),
-        {},
-        { headers: { Authorization: `Bearer ${token}` } },
-      );
-      const newStatus = response.data?.status || (response.data?.data?.status);
-      return { vendorId, status: newStatus, data: response.data };
+      const data = await toggleVendorAccountStatus(vendorId);
+      if (data?.success === false) {
+        throw new Error(data.message || "Failed to update account status");
+      }
+      return {
+        vendorId,
+        status: data?.status || data?.data?.status,
+        data,
+      };
     } catch (error) {
-      const message =
-        error?.response?.data?.message ||
-        error?.message ||
-        "Failed to toggle vendor status";
-      return rejectWithValue(message);
+      return rejectWithValue(getErrorMessage(error, "Failed to update account status"));
     }
   },
 );
@@ -92,21 +78,17 @@ export const toggleVendorListingStatus = createAsyncThunk(
   "vendorList/toggleVendorListingStatus",
   async (vendorId, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.patch(
-        getVendorUrl(`vendor/toggle-listing-status/${vendorId}`),
-        {},
-        { headers: { Authorization: `Bearer ${token}` } },
-      );
-      const newStatus =
-        response.data?.data?.listingStatus || response.data?.listingStatus;
-      return { vendorId, listingStatus: newStatus, data: response.data };
+      const data = await requestVendorListingStatus(vendorId);
+      if (data?.success === false) {
+        throw new Error(data.message || "Failed to update listing status");
+      }
+      return {
+        vendorId,
+        listingStatus: data?.data?.listingStatus || data?.listingStatus,
+        data,
+      };
     } catch (error) {
-      const message =
-        error?.response?.data?.message ||
-        error?.message ||
-        "Failed to toggle listing status";
-      return rejectWithValue(message);
+      return rejectWithValue(getErrorMessage(error, "Failed to update listing status"));
     }
   },
 );
@@ -116,23 +98,17 @@ export const deleteVendor = createAsyncThunk(
   "vendorList/deleteVendor",
   async (id, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
       const cleanId = (id || "").toString().trim().replace(/\s+/g, "");
-
-      const response = await axios.delete(
-        getVendorUrl(`vendor/delete/${cleanId}`),
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
+      const data = await deleteVendorRecord(cleanId);
+      if (data?.success === false) {
+        throw new Error(data.message || "Failed to delete service provider");
+      }
       return {
         id: cleanId,
-        message: response.data?.message || "Vendor deleted successfully",
+        message: data?.message,
       };
     } catch (error) {
-      return rejectWithValue(
-        error?.response?.data?.message || "Failed to delete vendor"
-      );
+      return rejectWithValue(getErrorMessage(error, "Failed to delete service provider"));
     }
   }
 );
@@ -142,21 +118,18 @@ export const fetchVendorPlanHistory = createAsyncThunk(
   "vendorList/fetchVendorPlanHistory",
   async (vendorId, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
       const cleanId = (vendorId || "").toString().trim().replace(/\s+/g, "");
-      const response = await axios.get(
-        getVendorUrl(`vendor/plan-history/${cleanId}`),
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
-      return response.data?.data || response.data || [];
+      const response = await getVendorPlanHistory(cleanId);
+      if (response?.success === false) {
+        throw new Error(response.message || "Failed to load plan history");
+      }
+      const records = response?.data ?? response;
+      if (!Array.isArray(records)) {
+        throw new Error(response?.message || "Invalid plan-history response");
+      }
+      return records;
     } catch (error) {
-      const message =
-        error?.response?.data?.message ||
-        error?.message ||
-        "Failed to fetch plan history";
-      return rejectWithValue(message);
+      return rejectWithValue(getErrorMessage(error, "Failed to load plan history"));
     }
   }
 );
@@ -227,7 +200,6 @@ const vendorListSlice = createSlice({
       .addCase(fetchVendors.rejected, (state, action) => {
         if (state.currentRequestId !== action.meta.requestId) return;
         state.loading = false;
-        state.vendors = [];
         state.error = action.payload;
       })
 
@@ -265,9 +237,7 @@ const vendorListSlice = createSlice({
         }
         if (Array.isArray(state.vendors)) {
           const vendor = state.vendors.find((v) => v._id === vendorId);
-          if (vendor) {
-            vendor.status = status || (vendor.status === "active" ? "inactive" : "active");
-          }
+          if (vendor && (status === "active" || status === "inactive")) vendor.status = status;
         }
       })
       .addCase(toggleVendorActiveStatus.rejected, (state, action) => {
@@ -292,10 +262,8 @@ const vendorListSlice = createSlice({
         }
         if (Array.isArray(state.vendors)) {
           const vendor = state.vendors.find((v) => v._id === vendorId);
-          if (vendor) {
-            vendor.listingStatus =
-              listingStatus ||
-              (vendor.listingStatus === "inactive" ? "active" : "inactive");
+          if (vendor && (listingStatus === "active" || listingStatus === "inactive")) {
+            vendor.listingStatus = listingStatus;
           }
         }
       })

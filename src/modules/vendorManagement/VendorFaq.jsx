@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -13,19 +13,28 @@ import {
   Loader2,
   Send,
   Building2,
-  ExternalLink,
+  Search,
 } from "lucide-react";
 import { toast } from "react-toastify";
-import axiosInstance from "../../redux/slice/auth/axiosInstance";
+import { getVendorRecord } from "../../services/vendorService";
+import {
+  getVendorFaqs,
+  createVendorFaq,
+  updateVendorFaq,
+  toggleVendorFaqStatus,
+  deleteVendorFaq,
+} from "../../services/vendorFaqService";
 
 const VendorFaq = () => {
   const navigate = useNavigate();
   const { id } = useParams();
 
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [vendor, setVendor] = useState(null);
   const [faqs, setFaqs] = useState([]);
   const [filterTab, setFilterTab] = useState("all"); // 'all' | 'active' | 'pending'
+  const [search, setSearch] = useState("");
 
   // Modal states
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -36,40 +45,54 @@ const VendorFaq = () => {
     targetAudience: "general",
     order: 0,
   });
+  const [formErrors, setFormErrors] = useState({ title: "", answer: "" });
   const [submitting, setSubmitting] = useState(false);
 
   // Delete modal state
   const [deleteModal, setDeleteModal] = useState({ isOpen: false, id: null });
   const [deleting, setDeleting] = useState(false);
 
-  // Fetch Vendor & FAQs
-  const fetchData = async () => {
+  // Fetch Vendor & FAQs via centralized services
+  const fetchData = useCallback(async () => {
+    if (!id) {
+      setLoadError("Service provider ID is missing.");
+      setLoading(false);
+      return;
+    }
     try {
       setLoading(true);
+      setLoadError("");
       const [vendorRes, faqRes] = await Promise.all([
-        axiosInstance.get(`/vendor/${id}`),
-        axiosInstance.get(`/faqs/getall?vendor=${id}&limit=100`),
+        getVendorRecord(id),
+        getVendorFaqs(id),
       ]);
 
-      if (vendorRes.data?.data) {
-        setVendor(vendorRes.data.data);
+      if (vendorRes?.success === false) {
+        throw new Error(vendorRes.message || "Failed to load provider details");
       }
-      if (faqRes.data?.data) {
-        setFaqs(faqRes.data.data);
+      if (faqRes?.success === false) {
+        throw new Error(faqRes.message || "Failed to load provider FAQs");
       }
+
+      if (vendorRes?.data) {
+        setVendor(vendorRes.data);
+      }
+      setFaqs(Array.isArray(faqRes?.data) ? faqRes.data : []);
     } catch (err) {
-      console.error("Error fetching vendor FAQs:", err);
-      toast.error(err.response?.data?.message || "Failed to load vendor FAQs");
+      const msg =
+        err?.response?.data?.message ||
+        err?.message ||
+        "Failed to load vendor FAQs";
+      setLoadError(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
-  };
+  }, [id]);
 
   useEffect(() => {
-    if (id) {
-      fetchData();
-    }
-  }, [id]);
+    fetchData();
+  }, [fetchData]);
 
   // Open modal for new FAQ
   const handleOpenAdd = () => {
@@ -80,6 +103,7 @@ const VendorFaq = () => {
       targetAudience: "general",
       order: 0,
     });
+    setFormErrors({ title: "", answer: "" });
     setIsModalOpen(true);
   };
 
@@ -92,55 +116,63 @@ const VendorFaq = () => {
       targetAudience: faq.targetAudience || "general",
       order: faq.order || 0,
     });
+    setFormErrors({ title: "", answer: "" });
     setIsModalOpen(true);
   };
 
-  // Save (Create or Update)
+  // Save (Create or Update) with trimmed validation (PDF Row 124)
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.title.trim()) {
-      toast.error("Please enter a question");
-      return;
-    }
-    if (!formData.answer.trim() && !editingFaq) {
-      toast.error("Please enter an answer");
+    const trimmedTitle = formData.title.trim();
+    const trimmedAnswer = formData.answer.trim();
+    const nextErrors = {
+      title: trimmedTitle ? "" : "Question is required.",
+      answer: trimmedAnswer ? "" : "Answer is required.",
+    };
+    setFormErrors(nextErrors);
+    if (nextErrors.title || nextErrors.answer) {
       return;
     }
 
     try {
       setSubmitting(true);
       if (editingFaq) {
-        await axiosInstance.put(`/faqs/update/${editingFaq._id}`, {
-          question: formData.title,
-          title: formData.title,
-          answer: formData.answer,
+        const res = await updateVendorFaq(editingFaq._id, {
+          question: trimmedTitle,
+          title: trimmedTitle,
+          answer: trimmedAnswer,
           targetAudience: formData.targetAudience,
           order: formData.order,
           vendorId: id,
         });
+        if (res?.success === false) {
+          throw new Error(res.message || "Failed to update FAQ");
+        }
         toast.success(
-          editingFaq.status === "pending" && formData.answer.trim()
+          editingFaq.status === "pending"
             ? "Answer published! FAQ is now active."
             : "FAQ updated successfully"
         );
       } else {
-        await axiosInstance.post("/faqs/answer", {
-          question: formData.title,
-          title: formData.title,
-          description: formData.title,
-          answer: formData.answer,
+        const res = await createVendorFaq({
+          question: trimmedTitle,
+          title: trimmedTitle,
+          description: trimmedTitle,
+          answer: trimmedAnswer,
           targetAudience: formData.targetAudience,
           order: formData.order,
           vendorId: id,
           city: vendor?.addressInfo?.city || "",
         });
+        if (res?.success === false) {
+          throw new Error(res.message || "Failed to add FAQ");
+        }
         toast.success("Business FAQ added successfully");
       }
       setIsModalOpen(false);
       fetchData();
     } catch (err) {
-      console.error("Error saving FAQ:", err);
-      toast.error(err.response?.data?.message || "Failed to save FAQ");
+      toast.error(err?.response?.data?.message || err?.message || "Failed to save FAQ");
     } finally {
       setSubmitting(false);
     }
@@ -149,27 +181,31 @@ const VendorFaq = () => {
   // Status toggle
   const handleToggleStatus = async (faqId) => {
     try {
-      await axiosInstance.patch(`/faqs/status/${faqId}`);
+      const res = await toggleVendorFaqStatus(faqId);
+      if (res?.success === false) {
+        throw new Error(res.message || "Failed to update status");
+      }
       toast.success("FAQ status updated");
       fetchData();
     } catch (err) {
-      console.error("Error toggling status:", err);
-      toast.error(err.response?.data?.message || "Failed to update status");
+      toast.error(err?.response?.data?.message || err?.message || "Failed to update status");
     }
   };
 
   // Confirm delete
   const handleConfirmDelete = async () => {
-    if (!deleteModal.id) return;
+    if (!deleteModal.id || deleting) return;
     try {
       setDeleting(true);
-      await axiosInstance.delete(`/faqs/delete/${deleteModal.id}`);
+      const res = await deleteVendorFaq(deleteModal.id);
+      if (res?.success === false) {
+        throw new Error(res.message || "Failed to delete FAQ");
+      }
       toast.success("FAQ deleted successfully");
       setDeleteModal({ isOpen: false, id: null });
       fetchData();
     } catch (err) {
-      console.error("Error deleting FAQ:", err);
-      toast.error(err.response?.data?.message || "Failed to delete FAQ");
+      toast.error(err?.response?.data?.message || err?.message || "Failed to delete FAQ");
     } finally {
       setDeleting(false);
     }
@@ -178,11 +214,20 @@ const VendorFaq = () => {
   const pendingQuestions = faqs.filter((f) => f.status === "pending");
   const activeFaqs = faqs.filter((f) => f.status === "active");
 
-  const filteredFaqs = faqs.filter((f) => {
-    if (filterTab === "active") return f.status === "active";
-    if (filterTab === "pending") return f.status === "pending";
-    return true;
-  });
+  const filteredFaqs = useMemo(() => {
+    const q = search.toLowerCase().trim();
+    return faqs.filter((f) => {
+      if (filterTab === "active" && f.status !== "active") return false;
+      if (filterTab === "pending" && f.status !== "pending") return false;
+      if (!q) return true;
+      return (
+        (f.title || "").toLowerCase().includes(q) ||
+        (f.description || "").toLowerCase().includes(q) ||
+        (f.answer || "").toLowerCase().includes(q) ||
+        (f.targetAudience || "").toLowerCase().includes(q)
+      );
+    });
+  }, [faqs, filterTab, search]);
 
   const businessName =
     vendor?.businessInfo?.companyName ||
@@ -230,7 +275,7 @@ const VendorFaq = () => {
             <div className="flex items-center gap-2">
               <button
                 onClick={handleOpenAdd}
-                className="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition-all"
+                className="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#E8431A] hover:bg-[#D03B15] shadow-sm transition-all"
               >
                 <Plus size={16} />
                 <span>Add Business FAQ</span>
@@ -274,7 +319,7 @@ const VendorFaq = () => {
               onClick={() => setFilterTab("all")}
               className={`cursor-pointer px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
                 filterTab === "all"
-                  ? "bg-emerald-600 text-white shadow-xs"
+                  ? "bg-[#E8431A] text-white shadow-xs"
                   : "text-slate-600 hover:bg-slate-100"
               }`}
             >
@@ -284,7 +329,7 @@ const VendorFaq = () => {
               onClick={() => setFilterTab("active")}
               className={`cursor-pointer px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
                 filterTab === "active"
-                  ? "bg-emerald-600 text-white shadow-xs"
+                  ? "bg-[#E8431A] text-white shadow-xs"
                   : "text-slate-600 hover:bg-slate-100"
               }`}
             >
@@ -305,18 +350,42 @@ const VendorFaq = () => {
             </button>
           </div>
 
-          <p className="text-xs text-slate-500 font-medium">
-            Showing {filteredFaqs.length} of {faqs.length} FAQs
-          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="relative">
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                aria-label="Search provider FAQs"
+                placeholder="Search question or answer..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="pl-8 pr-3 h-9 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 outline-none focus:border-[#E8431A] w-56"
+              />
+            </div>
+            <p className="text-xs text-slate-500 font-medium">
+              Showing {filteredFaqs.length} of {faqs.length} FAQs
+            </p>
+          </div>
         </div>
 
         {/* Content Section */}
         {loading ? (
           <div className="flex flex-col items-center justify-center py-20 bg-white rounded-2xl border border-slate-200 shadow-xs">
-            <Loader2 size={32} className="animate-spin text-emerald-600 mb-3" />
+            <Loader2 size={32} className="animate-spin text-[#E8431A] mb-3" />
             <p className="text-sm font-medium text-slate-500">
               Loading FAQs for {businessName}...
             </p>
+          </div>
+        ) : loadError ? (
+          <div className="bg-white rounded-2xl border border-red-200 p-12 text-center shadow-xs flex flex-col items-center gap-3">
+            <p role="alert" className="text-sm font-semibold text-red-600">{loadError}</p>
+            <button
+              type="button"
+              onClick={fetchData}
+              className="rounded-xl bg-[#E8431A] px-4 py-2 text-xs font-bold text-white cursor-pointer"
+            >
+              Retry
+            </button>
           </div>
         ) : filteredFaqs.length === 0 ? (
           <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center shadow-xs">
@@ -334,7 +403,7 @@ const VendorFaq = () => {
             {filterTab !== "pending" && (
               <button
                 onClick={handleOpenAdd}
-                className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors shadow-xs"
+                className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#E8431A] hover:bg-[#D03B15] transition-colors shadow-xs"
               >
                 <Plus size={14} />
                 <span>Add First FAQ</span>
@@ -500,21 +569,27 @@ const VendorFaq = () => {
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+            <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">
                   Question <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="text"
-                  required
                   value={formData.title}
-                  onChange={(e) =>
-                    setFormData({ ...formData, title: e.target.value })
-                  }
+                  onChange={(e) => {
+                    setFormData({ ...formData, title: e.target.value });
+                    if (formErrors.title) setFormErrors((prev) => ({ ...prev, title: "" }));
+                  }}
+                  aria-invalid={Boolean(formErrors.title)}
                   placeholder="e.g. Do you offer on-site consultation?"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600"
+                  className={`w-full px-3.5 py-2.5 rounded-xl border text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-200 ${
+                    formErrors.title ? "border-red-400" : "border-slate-200 focus:border-[#E8431A]"
+                  }`}
                 />
+                {formErrors.title && (
+                  <p role="alert" className="mt-1 text-xs text-red-600">{formErrors.title}</p>
+                )}
               </div>
 
               <div>
@@ -522,15 +597,21 @@ const VendorFaq = () => {
                   Answer <span className="text-red-500">*</span>
                 </label>
                 <textarea
-                  required
                   rows={4}
                   value={formData.answer}
-                  onChange={(e) =>
-                    setFormData({ ...formData, answer: e.target.value })
-                  }
+                  onChange={(e) => {
+                    setFormData({ ...formData, answer: e.target.value });
+                    if (formErrors.answer) setFormErrors((prev) => ({ ...prev, answer: "" }));
+                  }}
+                  aria-invalid={Boolean(formErrors.answer)}
                   placeholder="Write clear and helpful information for customers..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 resize-none"
+                  className={`w-full px-3.5 py-2.5 rounded-xl border text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-200 resize-none ${
+                    formErrors.answer ? "border-red-400" : "border-slate-200 focus:border-[#E8431A]"
+                  }`}
                 />
+                {formErrors.answer && (
+                  <p role="alert" className="mt-1 text-xs text-red-600">{formErrors.answer}</p>
+                )}
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -543,7 +624,7 @@ const VendorFaq = () => {
                     onChange={(e) =>
                       setFormData({ ...formData, targetAudience: e.target.value })
                     }
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-200 focus:border-[#E8431A]"
                   >
                     <option value="general">General (Everyone)</option>
                     <option value="customer">Customers Only</option>
@@ -563,7 +644,7 @@ const VendorFaq = () => {
                         order: parseInt(e.target.value) || 0,
                       })
                     }
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-200 focus:border-[#E8431A]"
                   />
                 </div>
               </div>
@@ -579,7 +660,7 @@ const VendorFaq = () => {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 transition-all shadow-xs disabled:opacity-50"
+                  className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#E8431A] hover:bg-[#D03B15] transition-all shadow-xs disabled:opacity-50"
                 >
                   {submitting ? (
                     <>

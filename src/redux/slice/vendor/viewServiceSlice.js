@@ -1,25 +1,21 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
+import { getVendorServices } from "../../../services/vendorService";
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
-
-// Async Thunk to fetch services
 export const fetchVendorServices = createAsyncThunk(
   "vendorServices/fetch",
   async (vendorId, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.get(
-        `${API_BASE_URL}/admin/vendor/getVendorServices/${vendorId}`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-      return response.data.data; // API returns data array here
+      const response = await getVendorServices(vendorId);
+      if (response?.success === false) {
+        throw new Error(response.message || "Failed to load services");
+      }
+      return Array.isArray(response?.data) ? response.data : [];
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || "Something went wrong");
+      return rejectWithValue(
+        error?.response?.data?.message ||
+          error?.message ||
+          "Something went wrong"
+      );
     }
   }
 );

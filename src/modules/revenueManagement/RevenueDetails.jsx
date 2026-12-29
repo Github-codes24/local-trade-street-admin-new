@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { ArrowLeft, Download } from "lucide-react";
 import { toast } from "react-toastify";
 import { jsPDF } from "jspdf";
-import logoImg from "../../assets/LOGO (jpg) (1).png";
+import logoImg from "../../assets/ltsicon.png";
 import {
   fetchRevenueById,
   clearDetails,
@@ -178,14 +178,13 @@ const RevenueDetails = () => {
       // Left Side Info
       doc.setFontSize(16);
       doc.setFont("helvetica", "bold");
-      doc.setTextColor(22, 163, 74); // #16A34A (Brand Green)
-      doc.text("eTalash", 18, 21);
+      doc.setTextColor(232, 67, 26);
+      doc.text("Local Trade Street", 18, 21);
 
       doc.setFontSize(8.5);
       doc.setFont("helvetica", "normal");
       doc.setTextColor(80, 80, 80);
-      doc.text("Nagpur, Maharashtra", 18, 27);
-      doc.text("Email: support@e-talash.com", 18, 32.5);
+      doc.text("Admin Panel", 18, 27);
 
       // Right Side Logo (aspect-ratio preserved)
       try {
@@ -375,7 +374,7 @@ const RevenueDetails = () => {
 
       doc.setFontSize(9.5);
       doc.setFont("helvetica", "bold");
-      doc.setTextColor(22, 163, 74); // #16A34A
+      doc.setTextColor(232, 67, 26);
       doc.text("Net Total Amount Paid:", totX + 4, secY + 28);
       doc.text(`INR ${Number(totalAmountPaid).toFixed(2)}`, totX + totW - 4, secY + 28, { align: "right" });
 
@@ -386,7 +385,7 @@ const RevenueDetails = () => {
       doc.setFontSize(8.5);
       doc.setFont("helvetica", "normal");
       doc.setTextColor(130, 130, 130);
-      doc.text("Thank you for your business with eTalash.", 105, 274, { align: "center" });
+      doc.text("Thank you for your business with Local Trade Street.", 105, 274, { align: "center" });
       doc.text("This is an electronically generated tax invoice and does not require a signature.", 105, 279, { align: "center" });
 
       // Download trigger
@@ -423,11 +422,11 @@ const RevenueDetails = () => {
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#16A34A] transition-all flex-shrink-0"
+            className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#E8431A] transition-all flex-shrink-0"
           >
             <ArrowLeft size={17} />
           </button>
-          <h1 className="text-2xl font-bold text-[#1D2144]">Payment Details</h1>
+          <h1 className="text-2xl font-bold text-[#353535]">Payment Details</h1>
         </div>
 
         {/* Download Invoice Button - Only rendered for Paid / Successful payments */}
@@ -463,8 +462,17 @@ const RevenueDetails = () => {
             <LoaderSpinner />
           </div>
         ) : error ? (
-          <div className="p-10 text-center text-red-500 font-bold bg-red-50 rounded-2xl border border-red-100">
-            Error: {error}
+          <div className="p-10 text-center bg-red-50 rounded-2xl border border-red-100 space-y-3">
+            <p className="text-red-600 font-semibold text-sm">{error}</p>
+            {id && (
+              <button
+                type="button"
+                onClick={() => dispatch(fetchRevenueById(id))}
+                className="px-4 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer"
+              >
+                Retry
+              </button>
+            )}
           </div>
         ) : details ? (
           /* Main Details Card */
@@ -483,7 +491,7 @@ const RevenueDetails = () => {
 
             {/* General Info */}
             <div className="space-y-3 mb-8 pt-4">
-              <h2 className="text-lg font-semibold text-[#1D2144] mb-4">
+              <h2 className="text-lg font-semibold text-[#353535] mb-4">
                 General Info
               </h2>
 
@@ -519,7 +527,7 @@ const RevenueDetails = () => {
 
             {/* General Billing Details */}
             <div className="space-y-3 mb-8 pt-6 border-t border-gray-100">
-              <h2 className="text-lg font-semibold text-[#1D2144] mb-3">
+              <h2 className="text-lg font-semibold text-[#353535] mb-3">
                 General Billing Details
               </h2>
 
@@ -542,7 +550,7 @@ const RevenueDetails = () => {
 
             {/* Total Amount Paid */}
             <div className="flex justify-between items-center pt-6 border-t border-gray-100">
-              <span className="text-base font-bold text-[#1D2144]">
+              <span className="text-base font-bold text-[#353535]">
                 Total Amount Paid
               </span>
               <span className={`text-xl font-bold ${statusColor}`}>
@@ -564,7 +572,7 @@ const RevenueDetails = () => {
 const DetailRow = ({ label, value }) => (
   <div className="flex justify-between items-center">
     <span className="text-sm text-gray-500 font-medium">{label}</span>
-    <span className="text-sm text-[#1D2144] font-semibold">
+    <span className="text-sm text-[#353535] font-semibold">
       {value || "N/A"}
     </span>
   </div>

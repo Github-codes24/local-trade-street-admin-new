@@ -1,28 +1,24 @@
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import axios from 'axios';
+import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import {
+  getBannerStates,
+  getBannerCities,
+  getBannerSubdistricts,
+  getBannerVillages,
+} from "../../../services/bannerService";
 import {
   getLgdStates,
   getLgdDistricts,
   getLgdSubdistricts,
   getLgdVillages,
-} from '../../../services/lgdLocationService';
-
-const BASE_URL = `${import.meta.env.VITE_API_BASE_URL}/admin/bannermanagement`;
-
-const getToken = () => localStorage.getItem('token');
-
-// ---- THUNKS ----
+} from "../../../services/lgdLocationService";
 
 export const fetchStates = createAsyncThunk(
-  'stateandcity/fetchStates',
+  "stateandcity/fetchStates",
   async (_, { rejectWithValue }) => {
     try {
-      const response = await axios.get(`${BASE_URL}/getallstate`, {
-        headers: { Authorization: `Bearer ${getToken()}` },
-        timeout: 4000,
-      });
-      if (response.data?.success && Array.isArray(response.data.data) && response.data.data.length > 0) {
-        return response.data.data;
+      const data = await getBannerStates();
+      if (data?.success && Array.isArray(data.data) && data.data.length > 0) {
+        return data.data;
       }
     } catch (err) {
       console.warn("fetchStates API fallback to LGD service:", err.message);
@@ -35,23 +31,19 @@ export const fetchStates = createAsyncThunk(
         isoCode: st.stateCode || st.code,
       }));
     } catch (err2) {
-      return rejectWithValue(err2.message || 'Failed to fetch states');
+      return rejectWithValue(err2.message || "Failed to fetch states");
     }
-  }
+  },
 );
 
 export const fetchCities = createAsyncThunk(
-  'stateandcity/fetchCities',
+  "stateandcity/fetchCities",
   async (stateParam, { rejectWithValue }) => {
     if (!stateParam) return [];
     try {
-      const response = await axios.get(`${BASE_URL}/getallcity`, {
-        params: { state: stateParam },
-        headers: { Authorization: `Bearer ${getToken()}` },
-        timeout: 4000,
-      });
-      if (response.data?.success && Array.isArray(response.data.data)) {
-        return response.data.data;
+      const data = await getBannerCities(stateParam);
+      if (data?.success && Array.isArray(data.data)) {
+        return data.data;
       }
     } catch (err) {
       console.warn("fetchCities API fallback to LGD service:", err.message);
@@ -64,26 +56,27 @@ export const fetchCities = createAsyncThunk(
         districtCode: d.districtCode || d.code,
       }));
     } catch (err2) {
-      return rejectWithValue(err2.message || 'Failed to fetch cities/districts');
+      return rejectWithValue(
+        err2.message || "Failed to fetch cities/districts",
+      );
     }
-  }
+  },
 );
 
 export const fetchSubdistricts = createAsyncThunk(
-  'stateandcity/fetchSubdistricts',
+  "stateandcity/fetchSubdistricts",
   async (districtParam, { rejectWithValue }) => {
     if (!districtParam) return [];
     try {
-      const response = await axios.get(`${BASE_URL}/getallsubdistrict`, {
-        params: { district: districtParam },
-        headers: { Authorization: `Bearer ${getToken()}` },
-        timeout: 4000,
-      });
-      if (response.data?.success && Array.isArray(response.data.data)) {
-        return response.data.data;
+      const data = await getBannerSubdistricts(districtParam);
+      if (data?.success && Array.isArray(data.data)) {
+        return data.data;
       }
     } catch (err) {
-      console.warn("fetchSubdistricts API fallback to LGD service:", err.message);
+      console.warn(
+        "fetchSubdistricts API fallback to LGD service:",
+        err.message,
+      );
     }
     try {
       const subs = await getLgdSubdistricts(districtParam);
@@ -93,48 +86,49 @@ export const fetchSubdistricts = createAsyncThunk(
         subdistrictCode: sd.subdistrictCode || sd.code,
       }));
     } catch (err2) {
-      return rejectWithValue(err2.message || 'Failed to fetch subdistricts/talukas');
+      return rejectWithValue(
+        err2.message || "Failed to fetch subdistricts/talukas",
+      );
     }
-  }
+  },
 );
 
 export const fetchVillages = createAsyncThunk(
-  'stateandcity/fetchVillages',
+  "stateandcity/fetchVillages",
   async (arg, { rejectWithValue }) => {
-    const subdistrict = typeof arg === "object" && arg !== null ? arg.subdistrict : arg;
-    const search = typeof arg === "object" && arg !== null ? (arg.search || "") : "";
-    const limit = typeof arg === "object" && arg !== null ? (arg.limit || 1000) : 1000;
+    const subdistrict =
+      typeof arg === "object" && arg !== null ? arg.subdistrict : arg;
+    const search =
+      typeof arg === "object" && arg !== null ? arg.search || "" : "";
+    const limit =
+      typeof arg === "object" && arg !== null ? arg.limit || 1000 : 1000;
     if (!subdistrict) return [];
     try {
-      const response = await axios.get(`${BASE_URL}/getallvillage`, {
-        params: { subdistrict, search, limit },
-        headers: { Authorization: `Bearer ${getToken()}` },
-        timeout: 4000,
-      });
-      if (response.data?.success && Array.isArray(response.data.data)) {
-        return response.data.data;
+      const data = await getBannerVillages({ subdistrict, search, limit });
+      if (data?.success && Array.isArray(data.data)) {
+        return data.data;
       }
     } catch (err) {
       console.warn("fetchVillages API fallback to LGD service:", err.message);
     }
     try {
       const vRes = await getLgdVillages(subdistrict, { search, limit });
-      const list = Array.isArray(vRes) ? vRes : (vRes.villages || vRes.data || []);
+      const list = Array.isArray(vRes)
+        ? vRes
+        : vRes.villages || vRes.data || [];
       return list.map((v) => ({
         name: v.name,
         code: v.villageCode || v.code,
         villageCode: v.villageCode || v.code,
       }));
     } catch (err2) {
-      return rejectWithValue(err2.message || 'Failed to fetch villages');
+      return rejectWithValue(err2.message || "Failed to fetch villages");
     }
-  }
+  },
 );
 
-// ---- SLICE ----
-
 const stateAndCitySlice = createSlice({
-  name: 'stateandcity',
+  name: "stateandcity",
   initialState: {
     states: [],
     statesLoading: false,
@@ -167,7 +161,6 @@ const stateAndCitySlice = createSlice({
     },
   },
   extraReducers: (builder) => {
-    // fetchStates
     builder
       .addCase(fetchStates.pending, (state) => {
         state.statesLoading = true;
@@ -180,10 +173,7 @@ const stateAndCitySlice = createSlice({
       .addCase(fetchStates.rejected, (state, action) => {
         state.statesLoading = false;
         state.statesError = action.payload;
-      });
-
-    // fetchCities
-    builder
+      })
       .addCase(fetchCities.pending, (state) => {
         state.citiesLoading = true;
         state.citiesError = null;
@@ -196,10 +186,7 @@ const stateAndCitySlice = createSlice({
       .addCase(fetchCities.rejected, (state, action) => {
         state.citiesLoading = false;
         state.citiesError = action.payload;
-      });
-
-    // fetchSubdistricts
-    builder
+      })
       .addCase(fetchSubdistricts.pending, (state) => {
         state.subdistrictsLoading = true;
         state.subdistrictsError = null;
@@ -212,10 +199,7 @@ const stateAndCitySlice = createSlice({
       .addCase(fetchSubdistricts.rejected, (state, action) => {
         state.subdistrictsLoading = false;
         state.subdistrictsError = action.payload;
-      });
-
-    // fetchVillages
-    builder
+      })
       .addCase(fetchVillages.pending, (state) => {
         state.villagesLoading = true;
         state.villagesError = null;
@@ -232,5 +216,6 @@ const stateAndCitySlice = createSlice({
   },
 });
 
-export const { clearCities, clearSubdistricts, clearVillages } = stateAndCitySlice.actions;
+export const { clearCities, clearSubdistricts, clearVillages } =
+  stateAndCitySlice.actions;
 export default stateAndCitySlice.reducer;

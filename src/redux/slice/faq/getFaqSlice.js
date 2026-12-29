@@ -3,20 +3,17 @@ import {
   createReducer,
   createAsyncThunk,
 } from "@reduxjs/toolkit";
-import axios from "axios";
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
-const API_URL = `${API_BASE_URL}/admin/faq`;
-
-const getAuthConfig = () => ({
-  headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-});
+import {
+  getFaqs,
+  deleteFaq as deleteFaqRequest,
+  toggleFaqStatus as toggleFaqStatusRequest,
+} from "../../../services/faqService";
 
 export const fetchAllFaqs = createAsyncThunk(
   "faq/fetchAll",
   async (params = 1, { rejectWithValue }) => {
     try {
-      let queryParams = "";
+      let query = { page: 1, limit: 10 };
       if (typeof params === "object" && params !== null) {
         const {
           page = 1,
@@ -26,25 +23,22 @@ export const fetchAllFaqs = createAsyncThunk(
           category = "",
           search = "",
         } = params;
-        const q = new URLSearchParams();
-        q.append("page", page);
-        q.append("limit", limit);
-        if (status && status !== "all") q.append("status", status);
-        if (audience && audience !== "all") q.append("audience", audience);
-        if (category && category !== "all" && category !== "All Categories") q.append("category", category);
-        if (search && search.trim()) q.append("search", search.trim());
-        queryParams = q.toString();
+        query = { page, limit };
+        if (status && status !== "all") query.status = status;
+        if (audience && audience !== "all") query.audience = audience;
+        if (category && category !== "all" && category !== "All Categories") {
+          query.category = category;
+        }
+        if (search && search.trim()) query.search = search.trim();
       } else {
-        queryParams = `page=${params}&limit=10`;
+        query = { page: params, limit: 10 };
       }
 
-      const response = await axios.get(
-        `${API_URL}/getall?${queryParams}`,
-        getAuthConfig(),
-      );
-      return response.data;
+      return await getFaqs(query);
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || "Fetch failed");
+      return rejectWithValue(
+        error.response?.data?.message || error.message || "Fetch failed",
+      );
     }
   },
 );
@@ -53,10 +47,12 @@ export const deleteFaq = createAsyncThunk(
   "faq/delete",
   async (id, { rejectWithValue }) => {
     try {
-      await axios.delete(`${API_URL}/delete/${id}`, getAuthConfig());
+      await deleteFaqRequest(id);
       return id;
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || "Delete failed");
+      return rejectWithValue(
+        error.response?.data?.message || error.message || "Delete failed",
+      );
     }
   },
 );
@@ -65,17 +61,15 @@ export const toggleFaqStatus = createAsyncThunk(
   "faq/toggleStatus",
   async (id, { rejectWithValue }) => {
     try {
-      const response = await axios.patch(
-        `${API_URL}/status/${id}`,
-        {},
-        getAuthConfig(),
-      );
-      // Backend se "active"/"inactive" status aa raha hai
-      return { id, status: response.data.data.status };
+      const response = await toggleFaqStatusRequest(id);
+      return { id, status: response?.data?.status };
     } catch (error) {
       return rejectWithValue({
         id,
-        error: error.response?.data?.message || "Status update failed",
+        error:
+          error.response?.data?.message ||
+          error.message ||
+          "Status update failed",
       });
     }
   },
@@ -93,21 +87,22 @@ const initialState = {
 
 const getFaqReducer = createReducer(initialState, (builder) => {
   builder
-    // Fetch All
     .addCase(fetchAllFaqs.pending, (state) => {
       state.loading = true;
+      state.error = null;
     })
     .addCase(fetchAllFaqs.fulfilled, (state, action) => {
       state.loading = false;
-      state.data = action.payload.data;
-      state.pagination = action.payload.pagination;
+      state.data = Array.isArray(action.payload?.data)
+        ? action.payload.data
+        : [];
+      state.pagination = action.payload?.pagination || state.pagination;
     })
     .addCase(fetchAllFaqs.rejected, (state, action) => {
       state.loading = false;
+      state.data = [];
       state.error = action.payload;
     })
-
-    // Delete
     .addCase(deleteFaq.pending, (state) => {
       state.deleteLoading = true;
     })
@@ -118,16 +113,9 @@ const getFaqReducer = createReducer(initialState, (builder) => {
     .addCase(deleteFaq.rejected, (state) => {
       state.deleteLoading = false;
     })
-
-    // ✅ Toggle Status - Optimistic UI Update (Pehle hi change kar dena)
-    .addCase(toggleFaqStatus.pending, (state, action) => {
-      const index = state.data.findIndex((faq) => faq._id === action.meta.arg);
-      if (index !== -1) {
-        state.data[index].status =
-          state.data[index].status === "active" ? "inactive" : "active";
-      }
-    })
+    // Confirmed status update only (preserves previous status on failure)
     .addCase(toggleFaqStatus.fulfilled, (state, action) => {
+      if (!action.payload?.status) return;
       const index = state.data.findIndex(
         (faq) => faq._id === action.payload.id,
       );
@@ -135,18 +123,6 @@ const getFaqReducer = createReducer(initialState, (builder) => {
         state.data[index].status = action.payload.status;
       }
     })
-    .addCase(toggleFaqStatus.rejected, (state, action) => {
-      // Agar error aaye toh wapas purane state par le jao
-      const index = state.data.findIndex(
-        (faq) => faq._id === action.payload?.id,
-      );
-      if (index !== -1) {
-        state.data[index].status =
-          state.data[index].status === "active" ? "inactive" : "active";
-      }
-    })
-
-    // Reset
     .addCase(resetFaqState, () => initialState);
 });
 

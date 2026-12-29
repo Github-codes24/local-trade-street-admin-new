@@ -14,7 +14,6 @@ import {
   Maximize2,
 } from "lucide-react";
 import CategoryReorderModal from "./CategoryReorderModal";
-import axios from "axios";
 import { useState, useMemo, useEffect, useCallback } from "react";
 import {
   useReactTable,
@@ -31,18 +30,11 @@ import {
 } from "../../redux/slice/category/getCategorySlice";
 import LoaderSpinner from "../../components/common/LoaderSpinner";
 import { toggleCategoryStatus } from "../../redux/slice/category/updateStatusSlice";
-
-const resolveMediaUrl = (url) => {
-  if (!url || typeof url !== "string") return "";
-  const cleanUrl = url.trim().replace(/\\/g, "/");
-  if (!cleanUrl) return "";
-  if (cleanUrl.startsWith("http://") || cleanUrl.startsWith("https://") || cleanUrl.startsWith("data:")) return cleanUrl;
-  const base = (import.meta.env.VITE_API_BASE_URL || "https://e-talash-backend.onrender.com/api")
-    .replace(/\/api\/admin\/?$/, "")
-    .replace(/\/api\/?$/, "")
-    .replace(/\/admin\/?$/, "");
-  return `${base}${cleanUrl.startsWith("/") ? "" : "/"}${cleanUrl}`;
-};
+import {
+  getCategoryRequests,
+  updateCategoryRequestStatus,
+  resolveMediaUrl,
+} from "../../services/categoryService";
 
 const CategoryImageCell = ({ row, onPreview }) => {
   const [imageError, setImageError] = useState(false);
@@ -52,7 +44,7 @@ const CategoryImageCell = ({ row, onPreview }) => {
   if (!resolved || imageError) {
     return (
       <div className="flex justify-center">
-        <div className="w-12 h-12 rounded-md bg-emerald-50 border border-emerald-100 flex items-center justify-center text-[#16A34A] font-bold text-sm uppercase shadow-sm">
+        <div className="w-12 h-12 rounded-md bg-emerald-50 border border-emerald-100 flex items-center justify-center text-[#E8431A] font-bold text-sm uppercase shadow-sm">
           {(row.original.name?.slice(0, 1) || "C").toUpperCase()}
         </div>
       </div>
@@ -72,7 +64,7 @@ const CategoryImageCell = ({ row, onPreview }) => {
           onError={() => setImageError(true)}
           className="w-12 h-12 object-cover rounded-md shadow-sm group-hover:scale-105 transition-transform"
         />
-        <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-white border border-gray-200 shadow-sm flex items-center justify-center text-gray-600 group-hover:text-[#16A34A] group-hover:border-[#16A34A] transition-colors">
+        <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-white border border-gray-200 shadow-sm flex items-center justify-center text-gray-600 group-hover:text-[#E8431A] group-hover:border-[#E8431A] transition-colors">
           <Maximize2 size={10} />
         </span>
       </div>
@@ -157,8 +149,8 @@ const StatusToggle = ({ initialStatus, categoryId, onToggle }) => {
           type="checkbox"
           className="sr-only peer"
           checked={enabled}
+          disabled={isUpdating}
           onChange={handleToggle}
-          readOnly
         />
         <div className="w-11 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all duration-500 peer-checked:bg-green-500"></div>
       </label>
@@ -173,39 +165,36 @@ const CategoryManagement = () => {
   const {
     categories = [],
     loading = false,
+    error = null,
     pagination: apiPagination = { totalPages: 1, totalItems: 0 },
   } = useSelector((state) => state.categoryList) || {};
 
   const [search, setSearch] = useState("");
   const [deleteRow, setDeleteRow] = useState(null);
+  const [deleting, setDeleting] = useState(false);
   const [requestsModalOpen, setRequestsModalOpen] = useState(false);
   const [categoryRequests, setCategoryRequests] = useState([]);
   const [requestsLoading, setRequestsLoading] = useState(false);
-
-  const RAW_BASE = useMemo(() => {
-    return (
-      import.meta.env.VITE_API_BASE_URL ||
-      "https://e-talash-backend.onrender.com/api"
-    ).replace(/\/admin\/?$/, "");
-  }, []);
+  const [requestsError, setRequestsError] = useState("");
 
   const fetchCategoryRequests = useCallback(async () => {
     try {
       setRequestsLoading(true);
-      const token = localStorage.getItem("token");
-      const res = await axios.get(
-        `${RAW_BASE}/admin/category-request?status=pending&limit=50`,
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      if (res.data?.success && Array.isArray(res.data?.data)) {
-        setCategoryRequests(res.data.data);
+      setRequestsError("");
+      const res = await getCategoryRequests({ status: "pending", limit: 50 });
+      if (res?.success && Array.isArray(res?.data)) {
+        setCategoryRequests(res.data);
+      } else if (Array.isArray(res?.data)) {
+        setCategoryRequests(res.data);
       }
     } catch (e) {
-      console.error("Failed to load category requests", e);
+      setRequestsError(
+        e.response?.data?.message || e.message || "Failed to load category requests",
+      );
     } finally {
       setRequestsLoading(false);
     }
-  }, [RAW_BASE]);
+  }, []);
 
   useEffect(() => {
     fetchCategoryRequests();
@@ -213,16 +202,11 @@ const CategoryManagement = () => {
 
   const handleUpdateStatus = async (id, status) => {
     try {
-      const token = localStorage.getItem("token");
-      await axios.patch(
-        `${RAW_BASE}/admin/category-request/${id}/status`,
-        { status },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
+      await updateCategoryRequestStatus(id, status);
       toast.success(`Request marked as ${status}`);
       setCategoryRequests((prev) => prev.filter((r) => r._id !== id));
     } catch (e) {
-      toast.error("Failed to update status");
+      toast.error(e.response?.data?.message || e.message || "Failed to update status");
     }
   };
 
@@ -328,7 +312,7 @@ const CategoryManagement = () => {
             >
               <Trash2
                 size={20}
-                className="text-[#16A34A]"
+                className="text-[#E8431A]"
               />
             </button>
           </div>
@@ -358,14 +342,14 @@ const CategoryManagement = () => {
           <div className="relative w-72">
             <Search
               size={20}
-              className="text-[#16A34A] absolute left-3 top-1/2 -translate-y-1/2"
+              className="text-[#E8431A] absolute left-3 top-1/2 -translate-y-1/2"
             />
             <input
               type="text"
               placeholder="Search"
               value={search}
               onChange={handleSearchChange}
-              className="w-full border border-gray-300 bg-[#F8F9FA] text-[15px] rounded-lg pl-10 pr-4 py-2.5 outline-none focus:border-[#16A34A] transition-colors"
+              className="w-full border border-gray-300 bg-[#F8F9FA] text-[15px] rounded-lg pl-10 pr-4 py-2.5 outline-none focus:border-[#E8431A] transition-colors"
             />
           </div>
 
@@ -386,14 +370,14 @@ const CategoryManagement = () => {
             <button
               type="button"
               onClick={() => setReorderModalOpen(true)}
-              className="flex items-center cursor-pointer gap-2 bg-white hover:bg-emerald-50 text-[#16A34A] border border-emerald-200 text-sm font-semibold px-4 py-2.5 rounded-lg transition-all shadow-sm"
+              className="flex items-center cursor-pointer gap-2 bg-white hover:bg-orange-50 text-[#E8431A] border border-emerald-200 text-sm font-semibold px-4 py-2.5 rounded-lg transition-all shadow-sm"
             >
               <ListOrdered size={18} /> Reorder
             </button>
 
             <Link
               to="/category/add-category"
-              className="flex items-center cursor-pointer gap-2 bg-[#16A34A] hover:bg-green-600 text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition-all shadow-sm"
+              className="flex items-center cursor-pointer gap-2 bg-[#E8431A] hover:bg-[#D03B15] text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition-all shadow-sm"
             >
               <Plus size={20} /> Add Category
             </Link>
@@ -429,6 +413,19 @@ const CategoryManagement = () => {
                   {/* ✅ Fixed: py-20 text-center */}
                   <td colSpan={columns.length} className="py-20 text-center">
                     <LoaderSpinner />
+                  </td>
+                </tr>
+              ) : error && categories.length === 0 ? (
+                <tr>
+                  <td colSpan={columns.length} className="py-20 text-center">
+                    <p className="text-sm font-semibold text-red-600">{error}</p>
+                    <button
+                      type="button"
+                      onClick={fetchCategories}
+                      className="mt-3 px-4 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer"
+                    >
+                      Retry
+                    </button>
                   </td>
                 </tr>
               ) : categories.length > 0 ? (
@@ -479,7 +476,7 @@ const CategoryManagement = () => {
             <button
               onClick={() => table.previousPage()}
               disabled={!table.getCanPreviousPage() || loading}
-              className="w-9 h-9 flex items-center justify-center rounded-full border border-[#1E2A5A] text-[#1E2A5A] hover:bg-[#1E2A5A] hover:text-white transition disabled:opacity-30"
+              className="w-9 h-9 flex items-center justify-center rounded-full border border-[#D3D3D3] text-[#353535] hover:border-[#E8431A] hover:bg-orange-50 hover:text-[#E23E08] transition disabled:opacity-30"
             >
               <ChevronLeft size={18} />
             </button>
@@ -491,8 +488,8 @@ const CategoryManagement = () => {
                 disabled={loading}
                 className={`w-9 h-9 flex items-center justify-center rounded-full transition ${
                   pageIndex === index
-                    ? "bg-[#1E2A5A] text-white"
-                    : "border border-[#1E2A5A] text-[#1E2A5A] hover:bg-[#1E2A5A] hover:text-white"
+                    ? "bg-[#E8431A] text-white"
+                    : "border border-[#D3D3D3] text-[#353535] hover:border-[#E8431A] hover:bg-orange-50 hover:text-[#E23E08]"
                 }`}
               >
                 {index + 1}
@@ -502,7 +499,7 @@ const CategoryManagement = () => {
             <button
               onClick={() => table.nextPage()}
               disabled={!table.getCanNextPage() || loading}
-              className="w-9 h-9 flex items-center justify-center rounded-full border border-[#1E2A5A] text-[#1E2A5A] hover:bg-[#1E2A5A] hover:text-white transition disabled:opacity-30"
+              className="w-9 h-9 flex items-center justify-center rounded-full border border-[#D3D3D3] text-[#353535] hover:border-[#E8431A] hover:bg-orange-50 hover:text-[#E23E08] transition disabled:opacity-30"
             >
               <ChevronRight size={18} />
             </button>
@@ -539,6 +536,17 @@ const CategoryManagement = () => {
                 {requestsLoading ? (
                   <div className="py-16 flex justify-center">
                     <LoaderSpinner />
+                  </div>
+                ) : requestsError ? (
+                  <div className="py-16 text-center space-y-3">
+                    <p className="text-sm text-red-600 font-medium">{requestsError}</p>
+                    <button
+                      type="button"
+                      onClick={fetchCategoryRequests}
+                      className="px-4 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer"
+                    >
+                      Retry
+                    </button>
                   </div>
                 ) : categoryRequests.length === 0 ? (
                   <div className="py-16 text-center text-gray-500 text-sm">
@@ -584,14 +592,14 @@ const CategoryManagement = () => {
                           {req.requestedCategoryName && (
                             <p className="text-sm text-gray-700">
                               <span className="font-semibold text-gray-900">Category: </span>
-                              <span className="font-bold text-[#16A34A]">{req.requestedCategoryName}</span>
+                              <span className="font-bold text-[#E8431A]">{req.requestedCategoryName}</span>
                             </p>
                           )}
 
                           {!req.requestedCategoryName && req.parentCategoryName && (
                             <p className="text-sm text-gray-700">
                               <span className="font-semibold text-gray-900">Parent Category: </span>
-                              <span className="font-bold text-[#16A34A]">{req.parentCategoryName}</span>
+                              <span className="font-bold text-[#E8431A]">{req.parentCategoryName}</span>
                             </p>
                           )}
 
@@ -635,7 +643,7 @@ const CategoryManagement = () => {
                               to={`/category/add-category?name=${encodeURIComponent(req.requestedCategoryName)}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-[#16A34A] hover:bg-green-700 text-white rounded-lg transition-colors shadow-xs"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-[#E8431A] hover:bg-[#D03B15] text-white rounded-lg transition-colors shadow-xs"
                               title="Add category in new tab"
                             >
                               <Plus size={14} /> Add Cat
@@ -688,18 +696,21 @@ const CategoryManagement = () => {
           }
           confirmText="Delete"
           cancelText="Cancel"
-          onCancel={() => setDeleteRow(null)}
+          loading={deleting}
+          onCancel={() => {
+            if (!deleting) setDeleteRow(null);
+          }}
           onConfirm={async () => {
-            if (!deleteRow?._id) return;
+            if (!deleteRow?._id || deleting) return;
+            setDeleting(true);
             try {
-              const res = await dispatch(deleteCategory(deleteRow._id)).unwrap();
+              await dispatch(deleteCategory(deleteRow._id)).unwrap();
               toast.success(`"${deleteRow.name}" deleted successfully!`);
-              if (res && !res.isFallback) {
-                fetchCategories();
-              }
+              fetchCategories();
             } catch (err) {
               toast.error(err || "Failed to delete category");
             } finally {
+              setDeleting(false);
               setDeleteRow(null);
             }
           }}
@@ -709,7 +720,7 @@ const CategoryManagement = () => {
         isOpen={reorderModalOpen}
         onClose={() => setReorderModalOpen(false)}
         categories={categories}
-        onSaved={() => dispatch(fetchAllCategories({ page: currentPage, limit: pageSize }))}
+        onSaved={fetchCategories}
       />
 
       {previewImage && (

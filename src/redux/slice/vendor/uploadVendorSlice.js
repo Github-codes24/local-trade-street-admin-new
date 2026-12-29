@@ -1,15 +1,15 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
 import { toast } from "react-toastify";
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://e-talash-backend.onrender.com/api/admin";
+import {
+  confirmVendorImport as submitVendorImport,
+  previewVendorImport,
+} from "../../../services/vendorService";
 
 // 1. Preview Excel Thunk
 export const previewVendorExcel = createAsyncThunk(
   "uploadVendor/preview",
   async ({ file, serviceCategory, serviceSubcategories, state, city }, thunkAPI) => {
     try {
-      const token = localStorage.getItem("token");
       const formData = new FormData();
       formData.append("file", file);
       formData.append("serviceCategory", serviceCategory);
@@ -23,19 +23,13 @@ export const previewVendorExcel = createAsyncThunk(
       if (state) formData.append("state", state);
       if (city) formData.append("city", city);
 
-      const response = await axios.post(
-        `${API_BASE_URL}/admin/vendor/import/preview`,
-        formData,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "multipart/form-data",
-          },
-        }
-      );
-      return response.data;
+      const response = await previewVendorImport(formData);
+      if (response?.success === false || !Array.isArray(response?.records)) {
+        throw new Error(response?.message || "Invalid service-provider import preview");
+      }
+      return response;
     } catch (err) {
-      const msg = err?.response?.data?.message || "Failed to generate preview. Please try again.";
+      const msg = err?.response?.data?.message || err.message || "Failed to generate preview.";
       toast.error(msg);
       return thunkAPI.rejectWithValue(msg);
     }
@@ -44,9 +38,20 @@ export const previewVendorExcel = createAsyncThunk(
 
 export const confirmVendorImport = createAsyncThunk(
   "uploadVendor/confirm",
-  async ({ category, serviceSubcategories, state, city, records }, thunkAPI) => {
+  async ({ category, serviceSubcategories, state, city, records, emailRequirementSource }, thunkAPI) => {
     try {
-      const token = localStorage.getItem("token");
+      if (!Array.isArray(records)) {
+        throw new Error("The import preview did not contain valid records.");
+      }
+      if (!["e-talash", "local-trade-street"].includes(emailRequirementSource)) {
+        throw new Error("Select a source system before confirming the import.");
+      }
+      if (
+        emailRequirementSource === "local-trade-street" &&
+        records.some((record) => !String(record.email || record.Email || "").trim())
+      ) {
+        throw new Error("Email is required for Local Trade Street service providers.");
+      }
 
       // Guarantee proper key mapping for nested addressInfo, serviceSubcategories and serviceRadius
       const mappedRecords = records.map((r) => {
@@ -105,28 +110,22 @@ export const confirmVendorImport = createAsyncThunk(
         };
       });
 
-      const response = await axios.post(
-        `${API_BASE_URL}/admin/vendor/import/confirm`,
-        {
-          category,
-          serviceCategory: category,
-          subCategory: serviceSubcategories,
-          serviceSubcategories: Array.isArray(serviceSubcategories) ? serviceSubcategories : [serviceSubcategories],
-          state,
-          city,
-          records: mappedRecords,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-        }
-      );
-      toast.success(response.data?.message || "Import completed successfully!");
-      return response.data;
+      const response = await submitVendorImport({
+        category,
+        serviceCategory: category,
+        subCategory: serviceSubcategories,
+        serviceSubcategories: Array.isArray(serviceSubcategories) ? serviceSubcategories : [serviceSubcategories],
+        state,
+        city,
+        records: mappedRecords,
+      });
+      if (response?.success === false) {
+        throw new Error(response.message || "Service-provider import failed");
+      }
+      toast.success(response?.message || "Service-provider import completed");
+      return response;
     } catch (err) {
-      const msg = err?.response?.data?.message || "Confirm import failed. Please try again.";
+      const msg = err?.response?.data?.message || err.message || "Confirm import failed.";
       toast.error(msg);
       return thunkAPI.rejectWithValue(msg);
     }

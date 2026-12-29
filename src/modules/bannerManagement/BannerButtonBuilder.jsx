@@ -2,7 +2,7 @@ import React, { useEffect } from "react";
 import { Plus, Trash2, Link as LinkIcon, Palette, AlertCircle, ExternalLink } from "lucide-react";
 
 const PRESET_BG_COLORS = [
-  { name: "Brand Green", value: "#0e9a64" },
+  { name: "Brand Green", value: "#E8431A" },
   { name: "Pure White", value: "#ffffff" },
   { name: "Dark Slate", value: "#1e293b" },
   { name: "Vibrant Orange", value: "#f97316" },
@@ -13,11 +13,11 @@ const PRESET_BG_COLORS = [
 const PRESET_TEXT_COLORS = [
   { name: "Pure White", value: "#ffffff" },
   { name: "Dark Charcoal", value: "#1e293b" },
-  { name: "Brand Green", value: "#0e9a64" },
+  { name: "Brand Green", value: "#E8431A" },
 ];
 
 const DEFAULT_BUTTON_CONFIGS = [
-  { text: "", link: "", bgColor: "#0e9a64", textColor: "#ffffff" },
+  { text: "", link: "", bgColor: "#E8431A", textColor: "#ffffff" },
   { text: "", link: "", bgColor: "#ffffff", textColor: "#1e293b" },
   { text: "", link: "", bgColor: "#1e293b", textColor: "#ffffff" },
 ];
@@ -45,7 +45,7 @@ const BannerButtonBuilder = ({ buttons = [], setButtons, buttonErrors = [] }) =>
     const defaultTemplate = DEFAULT_BUTTON_CONFIGS[buttons.length] || {
       text: "",
       link: "",
-      bgColor: "#0e9a64",
+      bgColor: "#E8431A",
       textColor: "#ffffff",
     };
     setButtons([...buttons, { ...defaultTemplate }]);
@@ -86,7 +86,7 @@ const BannerButtonBuilder = ({ buttons = [], setButtons, buttonErrors = [] }) =>
           type="button"
           onClick={handleAddButton}
           disabled={buttons.length >= 3}
-          className="flex items-center gap-1.5 px-3.5 py-2 bg-[#16A34A] text-white rounded-xl text-xs font-bold hover:bg-green-700 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer shadow-xs"
+          className="flex items-center gap-1.5 px-3.5 py-2 bg-[#E8431A] text-white rounded-xl text-xs font-bold hover:bg-[#D03B15] disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer shadow-xs"
         >
           <Plus size={15} />
           <span>Add Button</span>
@@ -146,7 +146,7 @@ const BannerButtonBuilder = ({ buttons = [], setButtons, buttonErrors = [] }) =>
                       maxLength={30}
                       onChange={(e) => handleButtonChange(idx, "text", e.target.value)}
                       className={`w-full h-10 px-3 border rounded-lg text-xs outline-none bg-slate-50 focus:bg-white transition-colors ${
-                        err.textError ? "border-red-500 focus:border-red-500" : "border-slate-300 focus:border-[#16A34A]"
+                        err.textError ? "border-red-500 focus:border-red-500" : "border-slate-300 focus:border-[#E8431A]"
                       }`}
                     />
                     {err.textError ? (
@@ -181,8 +181,8 @@ const BannerButtonBuilder = ({ buttons = [], setButtons, buttonErrors = [] }) =>
                               onClick={() => handleButtonChange(idx, "link", preset.prefix)}
                               className={`px-2 py-0.5 rounded text-[10px] font-semibold transition-colors cursor-pointer ${
                                 isActive
-                                  ? "bg-[#0e9a64] text-white shadow-2xs"
-                                  : "bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-[#0e9a64]"
+                                  ? "bg-[#E8431A] text-white shadow-2xs"
+                                  : "bg-slate-100 hover:bg-orange-50 text-slate-600 hover:text-[#E8431A]"
                               }`}
                             >
                               {preset.label}
@@ -201,7 +201,7 @@ const BannerButtonBuilder = ({ buttons = [], setButtons, buttonErrors = [] }) =>
                         value={btn.link}
                         onChange={(e) => handleButtonChange(idx, "link", e.target.value)}
                         className={`w-full h-10 pl-8 pr-20 border rounded-lg text-xs outline-none bg-slate-50 focus:bg-white transition-colors ${
-                          err.linkError ? "border-red-500 focus:border-red-500" : "border-slate-300 focus:border-[#16A34A]"
+                          err.linkError ? "border-red-500 focus:border-red-500" : "border-slate-300 focus:border-[#E8431A]"
                         }`}
                       />
                       {btn.link && btn.link.trim() && (
@@ -213,7 +213,7 @@ const BannerButtonBuilder = ({ buttons = [], setButtons, buttonErrors = [] }) =>
                             window.open(url, "_blank", "noopener,noreferrer");
                           }}
                           title="Preview / Test Link"
-                          className="absolute inset-y-1 right-1 px-2 flex items-center gap-1 rounded-md bg-emerald-50 text-[#0e9a64] hover:bg-emerald-100 text-[10px] font-bold transition-colors cursor-pointer"
+                          className="absolute inset-y-1 right-1 px-2 flex items-center gap-1 rounded-md bg-orange-50 text-[#E8431A] hover:bg-orange-100 text-[10px] font-bold transition-colors cursor-pointer"
                         >
                           <ExternalLink size={11} />
                           <span>Test</span>
@@ -248,7 +248,7 @@ const BannerButtonBuilder = ({ buttons = [], setButtons, buttonErrors = [] }) =>
                       <div className="relative flex items-center">
                         <input
                           type="color"
-                          value={btn.bgColor || "#0e9a64"}
+                          value={btn.bgColor || "#E8431A"}
                           onChange={(e) => handleButtonChange(idx, "bgColor", e.target.value)}
                           className="w-9 h-9 p-0.5 rounded-lg border border-slate-300 cursor-pointer bg-white"
                           title="Choose custom background color"
@@ -256,10 +256,10 @@ const BannerButtonBuilder = ({ buttons = [], setButtons, buttonErrors = [] }) =>
                       </div>
                       <input
                         type="text"
-                        value={btn.bgColor || "#0e9a64"}
+                        value={btn.bgColor || "#E8431A"}
                         maxLength={7}
                         onChange={(e) => handleButtonChange(idx, "bgColor", e.target.value)}
-                        className="w-24 h-9 px-2.5 border border-slate-300 rounded-lg text-xs font-mono font-medium outline-none uppercase focus:border-[#16A34A]"
+                        className="w-24 h-9 px-2.5 border border-slate-300 rounded-lg text-xs font-mono font-medium outline-none uppercase focus:border-[#E8431A]"
                       />
                       {/* Presets */}
                       <div className="flex items-center gap-1">
@@ -298,7 +298,7 @@ const BannerButtonBuilder = ({ buttons = [], setButtons, buttonErrors = [] }) =>
                         value={btn.textColor || "#ffffff"}
                         maxLength={7}
                         onChange={(e) => handleButtonChange(idx, "textColor", e.target.value)}
-                        className="w-24 h-9 px-2.5 border border-slate-300 rounded-lg text-xs font-mono font-medium outline-none uppercase focus:border-[#16A34A]"
+                        className="w-24 h-9 px-2.5 border border-slate-300 rounded-lg text-xs font-mono font-medium outline-none uppercase focus:border-[#E8431A]"
                       />
                       {/* Presets */}
                       <div className="flex items-center gap-1">

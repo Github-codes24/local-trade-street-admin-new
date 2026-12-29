@@ -1,28 +1,19 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
 import { toast } from "react-toastify";
-
-const BASE_URL = `${import.meta.env.VITE_API_BASE_URL}/admin/telecaller`;
+import { updateTelecaller as updateTelecallerRequest } from "../../../services/telecallerService";
 
 export const updateTelecaller = createAsyncThunk(
   "telecaller/updateTelecaller",
   async ({ id, payload }, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.put(
-        `${BASE_URL}/update-telecaller/${id}`,
-        payload,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-        }
-      );
-      toast.success(response.data.message || "Telecaller updated successfully");
-      return response.data;
+      const data = await updateTelecallerRequest(id, payload);
+      toast.success(data?.message || "Telecaller updated successfully");
+      return data;
     } catch (error) {
-      const message = error.response?.data?.message || "Failed to update telecaller";
+      const message =
+        error.response?.data?.message ||
+        error.message ||
+        "Failed to update telecaller";
       toast.error(message);
       return rejectWithValue(message);
     }
@@ -53,8 +44,9 @@ const telecallerSlice = createSlice({
       })
       .addCase(updateTelecaller.fulfilled, (state, action) => {
         state.loading = false;
-        state.telecaller = action.payload.data;
-        state.successMessage = action.payload.message;
+        state.telecaller = action.payload?.data ?? null;
+        state.successMessage =
+          action.payload?.message || "Telecaller updated successfully";
       })
       .addCase(updateTelecaller.rejected, (state, action) => {
         state.loading = false;

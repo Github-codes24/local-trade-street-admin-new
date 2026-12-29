@@ -1,23 +1,22 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
-
-const RAW_BASE = (import.meta.env.VITE_API_BASE_URL || "https://e-talash-backend.onrender.com/api").replace(/\/admin\/?$/, "");
-const BASE_URL = `${RAW_BASE}/admin/customermanagement`;
+import {
+  deleteCustomerRecord,
+  getCustomerRecords,
+} from "../../../services/customerService";
 
 // Fetch All Customers
 export const fetchCustomers = createAsyncThunk(
   "customer/fetchAll",
   async ({ page, limit, search = "" }, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.get(`${BASE_URL}/getallcustomer`, {
-        params: { page, limit, search },
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      return response.data;
+      const response = await getCustomerRecords({ page, limit, search });
+      if (response?.success === false || !Array.isArray(response?.data)) {
+        return rejectWithValue(response?.message || "Invalid customer response");
+      }
+      return response;
     } catch (error) {
       return rejectWithValue(
-        error.response?.data?.message || "Failed to fetch customers",
+        error.response?.data?.message || error.message || "Failed to fetch customers",
       );
     }
   },
@@ -27,18 +26,14 @@ export const deleteCustomer = createAsyncThunk(
   "customer/delete",
   async (id, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.delete(`${BASE_URL}/deletecustomer/${id}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      return { id, message: response.data?.message || "Customer deleted successfully", isFallback: false };
-    } catch (error) {
-      if (error.response?.status === 404) {
-        console.warn("Delete customer endpoint not found on backend. Falling back to local state deletion.");
-        return { id, message: "Customer deleted successfully", isFallback: true };
+      const response = await deleteCustomerRecord(id);
+      if (response?.success === false) {
+        return rejectWithValue(response.message || "Failed to delete customer");
       }
+      return { id, message: response?.message || "Customer deleted successfully" };
+    } catch (error) {
       return rejectWithValue(
-        error.response?.data?.message || "Failed to delete customer",
+        error.response?.data?.message || error.message || "Failed to delete customer",
       );
     }
   },
@@ -79,9 +74,8 @@ const customerSlice = createSlice({
         state.customers = state.customers.filter((c) => c._id !== deletedId);
         state.total = Math.max(0, state.total - 1);
       })
-      .addCase(deleteCustomer.rejected, (state, action) => {
+      .addCase(deleteCustomer.rejected, (state) => {
         state.loading = false;
-        state.error = action.payload;
       });
   },
 });

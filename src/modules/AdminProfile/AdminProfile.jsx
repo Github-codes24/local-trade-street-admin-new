@@ -1,9 +1,9 @@
-import React, { useState, useRef } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import profile from "../../assets/profile.svg";
 import { useDispatch, useSelector } from "react-redux";
 import { updateAdminProfile } from "../../redux/slice/auth/loginSlice";
 import { toast } from "react-toastify";
-import axios from "axios";
+import { changeAdminPasswordRequest } from "../../services/adminProfileService";
 import {
   Mail,
   Phone,
@@ -19,7 +19,7 @@ import {
 
 const AdminProfile = () => {
   const dispatch = useDispatch();
-  const { user, token } = useSelector((state) => state.auth);
+  const { user } = useSelector((state) => state.auth);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -49,6 +49,15 @@ const AdminProfile = () => {
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState("");
 
+  useEffect(
+    () => () => {
+      if (previewUrl.startsWith("blob:")) {
+        URL.revokeObjectURL(previewUrl);
+      }
+    },
+    [previewUrl]
+  );
+
   const validateName = (name) => {
     if (!name || !name.trim()) return "Full Name is required";
     const trimmed = name.trim();
@@ -75,11 +84,31 @@ const AdminProfile = () => {
   };
 
   const handleFileChange = (e) => {
-    const file = e.target.files[0];
+    const file = e.target.files?.[0];
     if (file) {
       setSelectedFile(file);
       setPreviewUrl(URL.createObjectURL(file));
     }
+  };
+
+  const openEditModal = () => {
+    setFormData({
+      name: user?.name || "",
+      email: user?.email || "",
+      mobile: String(user?.mobile || user?.phone || ""),
+    });
+    setNameError("");
+    setEmailError("");
+    setMobileError("");
+    setPreviewUrl(user?.picture || user?.profile_image || profile);
+    setSelectedFile(null);
+    setShowEditModal(true);
+  };
+
+  const closeEditModal = () => {
+    setShowEditModal(false);
+    setSelectedFile(null);
+    setPreviewUrl(user?.picture || user?.profile_image || profile);
   };
 
   // reset password modal states
@@ -131,10 +160,9 @@ const AdminProfile = () => {
       }
 
       await dispatch(updateAdminProfile(payload)).unwrap();
-      setShowEditModal(false);
+      closeEditModal();
     } catch (err) {
       const errMsg = err?.message || (typeof err === "string" ? err : "Profile update failed");
-      console.error("Profile update error:", err);
       toast.error(errMsg, { toastId: "profile-update-error" });
     } finally {
       isSavingProfileRef.current = false;
@@ -144,11 +172,6 @@ const AdminProfile = () => {
 
   const handleChangePassword = async () => {
     if (passwordLoading || isChangingPasswordRef.current) return;
-
-    isChangingPasswordRef.current = true;
-    let lockTimeout = setTimeout(() => {
-      isChangingPasswordRef.current = false;
-    }, 1000);
 
     if (!oldPassword) {
       toast.error("Old password is required", { toastId: "old-password-required" });
@@ -171,41 +194,22 @@ const AdminProfile = () => {
       return;
     }
 
-    clearTimeout(lockTimeout);
+    isChangingPasswordRef.current = true;
     setPasswordLoading(true);
     try {
-      const activeToken = token || localStorage.getItem("token");
-      let base =
-        import.meta.env.VITE_API_BASE_URL ||
-        "https://e-talash-backend.onrender.com/api";
-      base = base.replace(/\/+$/, "");
-      if (!base.endsWith("/admin")) {
-        base = `${base}/admin`;
-      }
-      
-      const response = await axios.put(
-        `${base}/auth/change-password`,
-        {
-          oldPassword,
-          newPassword,
-          confirmPassword
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${activeToken}`
-          }
-        }
-      );
-
-      if (response.data && response.data.success === true) {
-        toast.success(response.data.message || "Password changed successfully", { toastId: "change-password-success" });
-        closePasswordModal();
-      } else {
-        toast.error(response.data?.message || "Failed to change password", { toastId: "change-password-fail" });
-      }
+      const response = await changeAdminPasswordRequest({
+        oldPassword,
+        newPassword,
+        confirmPassword,
+      });
+      toast.success(response.message || "Password changed successfully", {
+        toastId: "change-password-success",
+      });
+      closePasswordModal();
     } catch (err) {
-      const msg = err.response?.data?.message || "Failed to change password";
-      toast.error(msg, { toastId: "change-password-error" });
+      const message =
+        err.response?.data?.message || err.message || "Failed to change password";
+      toast.error(message, { toastId: "change-password-error" });
     } finally {
       isChangingPasswordRef.current = false;
       setPasswordLoading(false);
@@ -213,8 +217,7 @@ const AdminProfile = () => {
   };
 
   return (
-    <div className="bg-[#F3F4F6] -m-6 min-h-screen p-6 flex flex-col">
-      <div className="bg-white rounded shadow min-h-[calc(100vh-80px)] p-6 flex flex-col">
+    <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-sm min-h-[calc(100vh-112px)] p-4 sm:p-6 flex flex-col">
 
         {/* Page Title */}
         <h2 className="text-xl font-semibold mb-3">Admin Profile</h2>
@@ -252,27 +255,15 @@ const AdminProfile = () => {
             <div className="flex flex-wrap gap-3">
               <button
                 onClick={openPasswordModal}
-                className="flex items-center gap-2 px-3 py-2 border border-green-600 text-[#15803D] hover:bg-green-50 rounded-lg bg-white text-sm font-medium cursor-pointer transition-colors"
+                className="flex items-center gap-2 px-3 py-2 border border-[#E8431A] text-[#E23E08] hover:bg-orange-50 rounded-lg bg-white text-sm font-medium cursor-pointer transition-colors"
               >
                 <KeyRound size={16} />
                 Change Password
               </button>
 
               <button
-                onClick={() => {
-                  setFormData({
-                    name: user?.name || "",
-                    email: user?.email || "",
-                    mobile: String(user?.mobile || user?.phone || ""),
-                  });
-                  setNameError("");
-                  setEmailError("");
-                  setMobileError("");
-                  setPreviewUrl(user?.picture || user?.profile_image || profile);
-                  setSelectedFile(null);
-                  setShowEditModal(true);
-                }}
-                className="flex items-center gap-2 px-3 py-2 text-white rounded-lg text-sm font-medium bg-[#16A34A] hover:bg-[#15803D] shadow-sm cursor-pointer transition-colors"
+                onClick={openEditModal}
+                className="flex items-center gap-2 px-3 py-2 text-white rounded-lg text-sm font-medium bg-[#E8431A] hover:bg-[#D03B15] shadow-sm cursor-pointer transition-colors"
               >
                 <SquarePen size={16} />
                 Edit Profile
@@ -284,8 +275,8 @@ const AdminProfile = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
 
             <div className="bg-gray-50 border border-gray-200/80 rounded-xl p-6 flex items-center gap-5">
-              <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center flex-shrink-0">
-                <Phone className="text-[#15803D] w-6 h-6" />
+              <div className="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center flex-shrink-0">
+                <Phone className="text-[#E8431A] w-6 h-6" />
               </div>
               <div className="min-w-0">
                 <p className="text-xs text-gray-500 font-bold uppercase tracking-wider">
@@ -298,8 +289,8 @@ const AdminProfile = () => {
             </div>
 
             <div className="bg-gray-50 border border-gray-200/80 rounded-xl p-6 flex items-center gap-5">
-              <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center flex-shrink-0">
-                <Mail className="text-[#15803D] w-6 h-6" />
+              <div className="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center flex-shrink-0">
+                <Mail className="text-[#E8431A] w-6 h-6" />
               </div>
               <div className="min-w-0">
                 <p className="text-xs text-gray-500 font-bold uppercase tracking-wider">
@@ -312,8 +303,8 @@ const AdminProfile = () => {
             </div>
 
             <div className="bg-gray-50 border border-gray-200/80 rounded-xl p-6 flex items-center gap-5 col-span-1">
-              <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center flex-shrink-0">
-                <Lock className="text-[#15803D] w-6 h-6" />
+              <div className="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center flex-shrink-0">
+                <Lock className="text-[#E8431A] w-6 h-6" />
               </div>
               <div>
                 <p className="text-xs text-gray-500 font-bold uppercase tracking-wider">
@@ -327,7 +318,6 @@ const AdminProfile = () => {
 
           </div>
         </div>
-      </div>
 
       {/* Change Password Popup */}
       {showPasswordModal && (
@@ -345,7 +335,7 @@ const AdminProfile = () => {
                   placeholder="Enter old password"
                   value={oldPassword}
                   onChange={(e) => setOldPassword(e.target.value)}
-                  className="w-full bg-[#F9FAFB] border border-gray-300 rounded-lg px-3.5 py-2.5 pr-10 text-sm focus:outline-none focus:border-[#15803D] focus:ring-2 focus:ring-green-100"
+                  className="w-full bg-[#F9FAFB] border border-gray-300 rounded-lg px-3.5 py-2.5 pr-10 text-sm focus:outline-none focus:border-[#E8431A] focus:ring-2 focus:ring-orange-100"
                 />
                 <button
                   type="button"
@@ -366,7 +356,7 @@ const AdminProfile = () => {
                   placeholder="Enter new password (min 6 chars)"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  className="w-full bg-[#F9FAFB] border border-gray-300 rounded-lg px-3.5 py-2.5 pr-10 text-sm focus:outline-none focus:border-[#15803D] focus:ring-2 focus:ring-green-100"
+                  className="w-full bg-[#F9FAFB] border border-gray-300 rounded-lg px-3.5 py-2.5 pr-10 text-sm focus:outline-none focus:border-[#E8431A] focus:ring-2 focus:ring-orange-100"
                 />
                 <button
                   type="button"
@@ -387,7 +377,7 @@ const AdminProfile = () => {
                   placeholder="Confirm new password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full bg-[#F9FAFB] border border-gray-300 rounded-lg px-3.5 py-2.5 pr-10 text-sm focus:outline-none focus:border-[#15803D] focus:ring-2 focus:ring-green-100"
+                  className="w-full bg-[#F9FAFB] border border-gray-300 rounded-lg px-3.5 py-2.5 pr-10 text-sm focus:outline-none focus:border-[#E8431A] focus:ring-2 focus:ring-orange-100"
                 />
                 <button
                   type="button"
@@ -413,7 +403,7 @@ const AdminProfile = () => {
                 type="button"
                 onClick={handleChangePassword}
                 disabled={passwordLoading}
-                className="px-6 py-2.5 text-white font-semibold text-sm rounded-lg bg-[#16A34A] hover:bg-[#15803D] shadow-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="px-6 py-2.5 text-white font-semibold text-sm rounded-lg bg-[#E8431A] hover:bg-[#E23E08] shadow-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 {passwordLoading ? "Changing..." : "Change Password"}
               </button>
@@ -434,12 +424,12 @@ const AdminProfile = () => {
               <img
                 src={previewUrl || user?.picture || user?.profile_image || profile}
                 alt="profile"
-                className="w-24 h-24 rounded-full object-cover border-2 border-green-500/20"
+                className="w-24 h-24 rounded-full object-cover border-2 border-[#E8431A]/20"
               />
 
               <label
                 htmlFor="profile-upload"
-                className="absolute bottom-0 right-[35%] bg-green-600 p-2 rounded-full cursor-pointer hover:bg-green-700 transition-colors shadow-md"
+                className="absolute bottom-0 right-[35%] bg-[#E8431A] p-2 rounded-full cursor-pointer hover:bg-[#E23E08] transition-colors shadow-md"
               >
                 <Pencil className="text-white w-4 h-4" />
               </label>
@@ -475,7 +465,7 @@ const AdminProfile = () => {
                 className={`w-full bg-[#F9FAFB] border rounded-lg px-3.5 py-2.5 text-sm focus:outline-none transition-colors ${
                   nameError
                     ? "border-red-500 bg-red-50/30 focus:ring-2 focus:ring-red-100"
-                    : "border-gray-300 focus:border-[#15803D] focus:ring-2 focus:ring-green-100"
+                    : "border-gray-300 focus:border-[#E8431A] focus:ring-2 focus:ring-orange-100"
                 }`}
               />
               {nameError && (
@@ -504,7 +494,7 @@ const AdminProfile = () => {
                 className={`w-full bg-[#F9FAFB] border rounded-lg px-3.5 py-2.5 text-sm focus:outline-none transition-colors ${
                   emailError
                     ? "border-red-500 bg-red-50/30 focus:ring-2 focus:ring-red-100"
-                    : "border-gray-300 focus:border-[#15803D] focus:ring-2 focus:ring-green-100"
+                    : "border-gray-300 focus:border-[#E8431A] focus:ring-2 focus:ring-orange-100"
                 }`}
               />
               {emailError && (
@@ -567,7 +557,7 @@ const AdminProfile = () => {
             <div className="flex justify-end gap-3 mt-6">
               <button
                 type="button"
-                onClick={() => setShowEditModal(false)}
+                onClick={closeEditModal}
                 className="px-5 py-2.5 border border-gray-300 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-50 cursor-pointer"
               >
                 Cancel
@@ -577,7 +567,7 @@ const AdminProfile = () => {
                 type="button"
                 onClick={handleSaveProfile}
                 disabled={isSaving}
-                className="px-6 py-2.5 text-white font-semibold text-sm rounded-lg bg-[#16A34A] hover:bg-[#15803D] shadow-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="px-6 py-2.5 text-white font-semibold text-sm rounded-lg bg-[#E8431A] hover:bg-[#E23E08] shadow-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 {isSaving ? "Saving..." : "Save Changes"}
               </button>

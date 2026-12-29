@@ -1,23 +1,15 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
-const RAW_BASE = (import.meta.env.VITE_API_BASE_URL || "https://e-talash-backend.onrender.com/api").replace(/\/admin\/?$/, "");
-const BASE_URL = `${RAW_BASE}/admin/customermanagement`;
+import { getCustomerEnquiryRecord } from "../../../services/customerService";
 
 export const fetchCustomerEnquiryById = createAsyncThunk(
   "customerEnquiry/fetchById",
   async (id, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.get(
-        `${BASE_URL}/getbyidcustomerenquiry/${id}`,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
-      return response.data?.data || response.data?.enquiry || response.data;
+      const response = await getCustomerEnquiryRecord(id);
+      return response?.data || response?.enquiry || response;
     } catch (error) {
       return rejectWithValue(
-        error.response?.data?.message || "Failed to fetch enquiry"
+        error.response?.data?.message || error.message || "Failed to fetch enquiry"
       );
     }
   }

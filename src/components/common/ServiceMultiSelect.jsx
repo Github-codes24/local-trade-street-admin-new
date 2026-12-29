@@ -4,7 +4,7 @@ import { ChevronDown, Check, X, Search } from "lucide-react";
 
 const BASE_URL = (
   import.meta.env.VITE_API_BASE_URL ||
-  "https://e-talash-backend.onrender.com/api"
+  "/api"
 ).replace(/\/admin$/, "");
 
 const ServiceMultiSelect = ({
@@ -92,7 +92,7 @@ const ServiceMultiSelect = ({
         className={`w-full flex items-center justify-between px-3.5 py-2.5 text-sm border rounded-lg bg-white text-left transition-all ${
           disabled || !categoryId
             ? "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed"
-            : "border-gray-300 text-gray-700 hover:border-green-500 cursor-pointer"
+            : "border-gray-300 text-[#353535] hover:border-[#E8431A] cursor-pointer"
         }`}
       >
         <span className="truncate">
@@ -117,7 +117,7 @@ const ServiceMultiSelect = ({
           {selected.map((svc) => (
             <span
               key={svc}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-orange-50 text-[#E23E08] border border-orange-200"
             >
               {svc}
               {!disabled && (
@@ -161,12 +161,12 @@ const ServiceMultiSelect = ({
                     onClick={() => toggleService(opt)}
                     className={`w-full flex items-center justify-between px-3 py-2 text-xs rounded-md text-left transition-colors cursor-pointer ${
                       isSelected
-                        ? "bg-emerald-50 text-emerald-700 font-semibold"
+                        ? "bg-orange-50 text-[#E23E08] font-semibold"
                         : "text-gray-700 hover:bg-gray-50"
                     }`}
                   >
                     <span className="truncate">{opt}</span>
-                    {isSelected && <Check size={14} className="text-emerald-600 flex-shrink-0" />}
+                    {isSelected && <Check size={14} className="text-[#E8431A] flex-shrink-0" />}
                   </button>
                 );
               })

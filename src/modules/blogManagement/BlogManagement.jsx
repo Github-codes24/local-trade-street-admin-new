@@ -97,6 +97,7 @@ const BlogManagement = () => {
         author: b.author,
         image: b.image,
         category: b.categoryId?.name || "N/A",
+        createdAt: b.createdAt,
       })),
     [filteredBlogs, page, limit],
   );
@@ -154,6 +155,26 @@ const BlogManagement = () => {
         ),
       },
       {
+        header: "Date",
+        accessorKey: "createdAt",
+        cell: ({ getValue }) => {
+          const val = getValue();
+          if (!val) return <span className="text-gray-400 text-xs">—</span>;
+          const d = new Date(val);
+          return (
+            <span className="text-gray-600 text-xs whitespace-nowrap">
+              {Number.isNaN(d.getTime())
+                ? "—"
+                : d.toLocaleDateString("en-IN", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                  })}
+            </span>
+          );
+        },
+      },
+      {
         header: "Actions",
         cell: ({ row }) => (
           <div className="flex justify-center items-center gap-3">
@@ -192,6 +213,7 @@ const BlogManagement = () => {
   const endEntry = Math.min(page * limit, total);
 
   const handleDelete = async () => {
+    if (!deleteRow?._id || deleteLoading) return;
     try {
       await dispatch(deleteBlog(deleteRow._id)).unwrap();
       toast.success("Blog deleted successfully!", { toastId: "blog-delete-toast" });
@@ -212,10 +234,11 @@ const BlogManagement = () => {
 
       {/* Filter Header */}
       <div className="flex justify-between items-center gap-4 mb-5">
-        <div className="flex items-center border border-[#D3D3D3] rounded-lg px-3 bg-white w-72 h-11 focus-within:border-[#16A34A] transition-all shadow-sm">
-          <Search size={16} className="text-[#16A34A] mr-2 shrink-0" />
+        <div className="flex items-center border border-[#D3D3D3] rounded-lg px-3 bg-white w-72 h-11 focus-within:border-[#E8431A] transition-all shadow-sm">
+          <Search size={16} className="text-[#E8431A] mr-2 shrink-0" />
           <input
             type="text"
+            aria-label="Search blogs by title or author"
             placeholder="Blog Title, Author"
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
@@ -227,7 +250,7 @@ const BlogManagement = () => {
           <select
   value={categoryFilter}
   onChange={(e) => setCategoryFilter(e.target.value)}
-  className="h-11 px-3 border border-[#D3D3D3] rounded-lg text-sm text-gray-600 bg-white outline-none focus:border-[#16A34A] shadow-sm transition-all cursor-pointer pr-8 appearance-none"
+  className="h-11 px-3 border border-[#D3D3D3] rounded-lg text-sm text-gray-600 bg-white outline-none focus:border-[#E8431A] shadow-sm transition-all cursor-pointer pr-8 appearance-none"
   style={{
     backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%231F2937' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`,
     backgroundRepeat: "no-repeat",
@@ -244,7 +267,7 @@ const BlogManagement = () => {
 
           <button
             onClick={() => navigate("/blog/add-blog")}
-            className="bg-[#16A34A] cursor-pointer text-white px-5 h-11 rounded-lg flex items-center gap-2 hover:bg-[#15803D] transition-all font-semibold shadow-md whitespace-nowrap"
+            className="bg-[#E8431A] cursor-pointer text-white px-5 h-11 rounded-lg flex items-center gap-2 hover:bg-[#D03B15] transition-all font-semibold shadow-md whitespace-nowrap"
           >
             <Plus size={18} />
             <span>Add Blog</span>
@@ -286,6 +309,19 @@ const BlogManagement = () => {
                   </div>
                 </td>
               </tr>
+            ) : error && blogs.length === 0 ? (
+              <tr>
+                <td colSpan={columns.length} className="p-16 text-center">
+                  <p className="text-sm font-semibold text-red-600">{error}</p>
+                  <button
+                    type="button"
+                    onClick={() => dispatch(fetchBlogs({ page, limit }))}
+                    className="mt-3 px-4 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer"
+                  >
+                    Retry
+                  </button>
+                </td>
+              </tr>
             ) : table.getRowModel().rows.length === 0 ? (
               <tr>
                 <td
@@ -325,7 +361,7 @@ const BlogManagement = () => {
 
       {/* Pagination */}
       <div className="flex justify-between items-center mt-5">
-        <p className="text-sm text-[#16A34A] font-medium">
+        <p className="text-sm text-[#E8431A] font-medium">
           {total === 0
             ? "No Entries found"
             : `Showing ${startEntry} to ${endEntry} of ${total} Entries`}
@@ -333,6 +369,8 @@ const BlogManagement = () => {
 
         <div className="flex items-center gap-2">
           <button
+            type="button"
+            aria-label="Previous page"
             onClick={() => handlePageChange(page - 1)}
             disabled={page === 1}
             className="w-8 h-8 flex items-center justify-center rounded-full border border-gray-200 text-gray-400 hover:bg-gray-50 disabled:opacity-30 transition-all shadow-sm"
@@ -387,6 +425,8 @@ const BlogManagement = () => {
           )}
 
           <button
+            type="button"
+            aria-label="Next page"
             onClick={() => handlePageChange(page + 1)}
             disabled={page === totalPages || totalPages === 0}
             className="w-8 cursor-pointer h-8 flex items-center justify-center rounded-full border border-gray-200 text-gray-400 hover:bg-gray-50 disabled:opacity-30 transition-all shadow-sm"
@@ -398,7 +438,9 @@ const BlogManagement = () => {
 
       <ConfirmModal
         isOpen={!!deleteRow}
-        onCancel={() => setDeleteRow(null)}
+        onCancel={() => {
+          if (!deleteLoading) setDeleteRow(null);
+        }}
         onConfirm={handleDelete}
         title="Delete Blog"
         message={`Are you sure you want to delete "${deleteRow?.name}"?`}

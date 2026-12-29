@@ -1,26 +1,17 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
 import { toast } from "react-toastify";
-
-const BASE_URL =
-  import.meta.env.VITE_API_BASE_URL ||
-  "https://e-talash-backend.onrender.com/api";
-
-const getApiUrl = () => `${BASE_URL.replace(/\/admin$/, "")}/admin/vendor/create`;
+import { createVendorRecord } from "../../../services/vendorService";
 // ── Async Thunk ──
 export const createVendor = createAsyncThunk(
   "vendor/createVendor",
   async (formData, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.post(getApiUrl(), formData, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          // Don't set Content-Type manually — axios sets multipart/form-data boundary automatically
-        },
-      });
-      toast.success(response.data?.message || "Vendor created successfully!");
-      return response.data;
+      const response = await createVendorRecord(formData);
+      if (response?.success === false) {
+        throw new Error(response.message || "Failed to create service provider");
+      }
+      toast.success(response?.message || "Service provider created successfully");
+      return response;
     } catch (error) {
       const message =
         error?.response?.data?.message ||

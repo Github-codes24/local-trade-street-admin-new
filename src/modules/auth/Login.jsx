@@ -9,13 +9,13 @@ import {
   Copy,
   Check,
 } from "lucide-react";
-import loginIllustration from "../../assets/auth/login.svg";
-import logo from "../../assets/LOGO (jpg) (1).png";
+import logo from "../../assets/CompanyLogo.svg";
 import {
   sendOtp,
   verifyOtp,
   resetOtpSent,
 } from "../../redux/slice/auth/loginSlice";
+import { isTokenExpired } from "../../utils/token";
 
 const OTP_LENGTH = 6;
 
@@ -23,9 +23,15 @@ const Login = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  const { loading, otpSent, isAuthenticated, receivedOtp, error: authError } = useSelector(
-    (state) => state.auth
-  );
+  const {
+    loading,
+    otpSent,
+    isAuthenticated,
+    receivedOtp,
+    token,
+    tokenExpired,
+    error: authError,
+  } = useSelector((state) => state.auth);
 
   // Mobile & OTP States
   const [mobile, setMobileLocal] = useState("");
@@ -42,11 +48,17 @@ const Login = () => {
   // Redirect to dashboard ONLY if user is already authenticated with a valid token
   // and is not in the middle of sending/verifying an OTP
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (token && isAuthenticated && !otpSent) {
+    const activeToken = token || localStorage.getItem("token");
+    if (
+      activeToken &&
+      isAuthenticated &&
+      !tokenExpired &&
+      !isTokenExpired(activeToken) &&
+      !otpSent
+    ) {
       navigate("/", { replace: true });
     }
-  }, [isAuthenticated, navigate, otpSent]);
+  }, [isAuthenticated, navigate, otpSent, token, tokenExpired]);
 
   // Reset OTP state on initial mount
   useEffect(() => {
@@ -294,31 +306,23 @@ const Login = () => {
   const displayOtp = serverOtp || receivedOtp;
 
   return (
-    <div className="min-h-screen bg-white flex items-center justify-center p-4">
+    <div className="min-h-screen bg-[#F3F4F6] flex items-center justify-center p-4">
       <div className="flex flex-1 items-center justify-center gap-8 max-w-7xl w-full">
         
         {/* Left Column: Logo + Login Card */}
         <div className="flex flex-col items-center w-full max-w-md">
-          <div className="flex items-center gap-3 mb-6 justify-center">
+          <div className="flex items-center justify-center mb-6">
             <img
               src={logo}
-              alt="eTalash Logo"
-              className="h-12 w-12 object-contain flex-shrink-0"
+              alt="Local Trade Street"
+              className="h-auto w-52 object-contain mix-blend-multiply"
             />
-            <div className="flex flex-col text-left">
-              <span className="text-2xl font-bold text-gray-900 leading-tight tracking-tight">
-                eTalash
-              </span>
-              <span className="text-xs font-semibold text-[#166534] leading-none tracking-wide">
-                Admin Panel
-              </span>
-            </div>
           </div>
 
-          <div className="bg-white rounded-2xl shadow-xl shadow-[#16A34A]/10 border border-green-200/80 p-8 w-full flex-shrink-0 relative overflow-hidden">
+          <div className="bg-white rounded-2xl shadow-xl shadow-orange-900/10 border border-gray-200 p-8 w-full flex-shrink-0 relative overflow-hidden">
             
             {/* Header Text */}
-            <h1 className="text-3xl sm:text-4xl font-bold text-[#166534] text-center mb-2">
+            <h1 className="text-3xl sm:text-4xl font-bold text-[#E23E08] text-center mb-2">
               Log In
             </h1>
             <p className="text-sm text-gray-500 text-center mb-6 leading-relaxed">
@@ -347,7 +351,7 @@ const Login = () => {
                         maxLength={10}
                         disabled={loading}
                         required
-                        className={`w-full pl-11 pr-3 py-2.5 border rounded-lg text-sm placeholder-gray-400 focus:outline-none focus:border-[#166534] focus:ring-[#166534]/30 transition-colors disabled:opacity-60 font-medium ${
+                        className={`w-full pl-11 pr-3 py-2.5 border rounded-lg text-sm placeholder-gray-400 focus:outline-none focus:border-[#E23E08] focus:ring-[#E23E08]/30 transition-colors disabled:opacity-60 font-medium ${
                           mobileError ? "border-red-500 bg-red-50/30" : "border-gray-300"
                         }`}
                       />
@@ -363,7 +367,7 @@ const Login = () => {
                   <button
                     type="submit"
                     disabled={loading || mobile.length !== 10}
-                    className="w-full bg-[#16A34A] hover:bg-[#15803D] active:scale-[0.98] text-white font-semibold py-3 rounded-lg transition-all text-sm flex justify-center items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-md shadow-green-600/10"
+                    className="w-full bg-[#E8431A] hover:bg-[#D03B15] active:scale-[0.98] text-white font-semibold py-3 rounded-lg transition-all text-sm flex justify-center items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-md shadow-orange-600/10"
                   >
                     {loading ? (
                       <>
@@ -378,14 +382,14 @@ const Login = () => {
               ) : (
                 /* ══ STEP 2: Enter & Verify OTP ══ */
                 <div>
-                  <div className="bg-green-50 border border-green-200 rounded-xl p-3 mb-4 flex justify-between items-center">
+                  <div className="bg-orange-50 border border-orange-200 rounded-xl p-3 mb-4 flex justify-between items-center">
                     <div className="text-xs text-gray-700 font-medium text-left">
                       OTP sent to <span className="font-bold text-gray-900">{maskedMobile}</span>
                     </div>
                     <button
                       type="button"
                       onClick={handleEditInput}
-                      className="text-xs text-[#166534] hover:underline font-semibold cursor-pointer"
+                      className="text-xs text-[#E23E08] hover:underline font-semibold cursor-pointer"
                     >
                       Change
                     </button>
@@ -393,17 +397,17 @@ const Login = () => {
 
                   {/* ── ON-SCREEN OTP DISPLAY BANNER ── */}
                   {displayOtp && (
-                    <div className="bg-gradient-to-r from-emerald-50 via-green-50 to-emerald-50 border border-emerald-300/80 rounded-xl p-3 mb-5 shadow-xs">
+                    <div className="bg-gradient-to-r from-orange-50 via-orange-50/70 to-orange-50 border border-orange-200 rounded-xl p-3 mb-5 shadow-xs">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-8 h-8 rounded-lg bg-emerald-100 flex items-center justify-center text-[#166534] flex-shrink-0">
+                          <div className="w-8 h-8 rounded-lg bg-orange-100 flex items-center justify-center text-[#E23E08] flex-shrink-0">
                             <KeyRound className="w-4 h-4" />
                           </div>
                           <div className="min-w-0">
-                            <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-800 block">
+                            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#E23E08] block">
                               Your OTP Code
                             </span>
-                            <span className="text-xl font-mono font-extrabold text-[#166534] tracking-widest block truncate">
+                            <span className="text-xl font-mono font-extrabold text-[#C43507] tracking-widest block truncate">
                               {displayOtp}
                             </span>
                           </div>
@@ -412,13 +416,13 @@ const Login = () => {
                           <button
                             type="button"
                             onClick={() => handleCopyOtp(displayOtp)}
-                            className="px-2.5 py-1.5 text-xs bg-white hover:bg-emerald-50/60 border border-emerald-200 text-gray-700 rounded-lg font-medium transition cursor-pointer flex items-center gap-1 shadow-2xs"
+                            className="px-2.5 py-1.5 text-xs bg-white hover:bg-orange-50 border border-orange-200 text-gray-700 rounded-lg font-medium transition cursor-pointer flex items-center gap-1 shadow-2xs"
                             title="Copy OTP"
                           >
                             {copied ? (
                               <>
-                                <Check className="w-3.5 h-3.5 text-emerald-600" />
-                                <span className="text-emerald-600 font-semibold">Copied</span>
+                                <Check className="w-3.5 h-3.5 text-[#E8431A]" />
+                                <span className="text-[#E23E08] font-semibold">Copied</span>
                               </>
                             ) : (
                               <>
@@ -430,7 +434,7 @@ const Login = () => {
                           <button
                             type="button"
                             onClick={() => handleAutoFillOtp(displayOtp)}
-                            className="px-3 py-1.5 text-xs bg-[#16A34A] hover:bg-[#15803D] active:scale-95 text-white rounded-lg font-semibold transition cursor-pointer shadow-xs"
+                            className="px-3 py-1.5 text-xs bg-[#E8431A] hover:bg-[#D03B15] active:scale-95 text-white rounded-lg font-semibold transition cursor-pointer shadow-xs"
                             title="Fill OTP into input fields"
                           >
                             Auto Fill
@@ -467,7 +471,7 @@ const Login = () => {
                             onChange={(e) => handleOtpChange(e.target.value, idx)}
                             onKeyDown={(e) => handleOtpKeyDown(e, idx)}
                             disabled={loading}
-                            className={`w-10 h-11 text-center text-lg font-bold text-gray-900 border rounded-lg focus:outline-none focus:border-[#166534] focus:ring-[#166534]/30 transition-all disabled:opacity-60 ${
+                            className={`w-10 h-11 text-center text-lg font-bold text-gray-900 border rounded-lg focus:outline-none focus:border-[#E23E08] focus:ring-[#E23E08]/30 transition-all disabled:opacity-60 ${
                               otpError
                                 ? "border-red-500 bg-red-50/50"
                                 : "border-gray-300 bg-gray-50"
@@ -488,7 +492,7 @@ const Login = () => {
                     <button
                       type="submit"
                       disabled={loading || otp.join("").length !== OTP_LENGTH}
-                      className="w-full bg-[#16A34A] hover:bg-[#15803D] active:scale-[0.98] text-white font-semibold py-3 rounded-lg transition-all text-sm flex justify-center items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="w-full bg-[#E8431A] hover:bg-[#D03B15] active:scale-[0.98] text-white font-semibold py-3 rounded-lg transition-all text-sm flex justify-center items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       {loading ? (
                         <>
@@ -510,7 +514,7 @@ const Login = () => {
                       type="button"
                       onClick={handleResendOtp}
                       disabled={loading || countdown > 0}
-                      className="text-[#166534] hover:underline font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="text-[#E23E08] hover:underline font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       <RefreshCw size={13} className={loading ? "animate-spin" : ""} />
                       <span>
@@ -523,15 +527,6 @@ const Login = () => {
             </div>
 
           </div>
-        </div>
-
-        {/* Right Column: Illustration Image */}
-        <div className="hidden lg:flex items-center justify-center">
-          <img
-            src={loginIllustration}
-            alt="Login Illustration"
-            className="max-w-lg object-contain"
-          />
         </div>
 
       </div>

@@ -1,32 +1,23 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
 import { toast } from "react-toastify";
-
-const BASE_URL = import.meta.env.VITE_API_BASE_URL;
+import { updateCategory as updateCategoryRequest } from "../../../services/categoryService";
 
 export const updateCategory = createAsyncThunk(
   "category/update",
   async ({ id, formData }, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.put(
-        `${BASE_URL}/admin/category/updateCategorybyId/${id}`,
-        formData,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "multipart/form-data",
-          },
-        }
-      );
-      toast.success(response.data.message || "Category updated successfully!");
-      return response.data;
+      const response = await updateCategoryRequest(id, formData);
+      toast.success(response?.message || "Category updated successfully!");
+      return response;
     } catch (error) {
-      const message = error.response?.data?.message || "Failed to update category";
+      const message =
+        error.response?.data?.message ||
+        error.message ||
+        "Failed to update category";
       toast.error(message);
       return rejectWithValue(message);
     }
-  }
+  },
 );
 
 const updateCategorySlice = createSlice({
@@ -48,6 +39,7 @@ const updateCategorySlice = createSlice({
       .addCase(updateCategory.pending, (state) => {
         state.loading = true;
         state.success = false;
+        state.error = null;
       })
       .addCase(updateCategory.fulfilled, (state) => {
         state.loading = false;

@@ -1,23 +1,16 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
-
-const BASE_URL = import.meta.env.VITE_API_BASE_URL;
+import { getSystemBanners } from "../../../services/bannerService";
 
 export const fetchAllBanners = createAsyncThunk(
   "banners/fetchAll",
-  async ({ page = 1, limit = 10 }, { rejectWithValue }) => {
+  async ({ page = 1, limit = 10 } = {}, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.get(
-        `${BASE_URL}/admin/bannermanagement/getallview?page=${page}&limit=${limit}`,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        },
-      );
-      return response.data;
+      return await getSystemBanners({ page, limit });
     } catch (error) {
       return rejectWithValue(
-        error.response?.data?.message || "Failed to fetch",
+        error.response?.data?.message ||
+          error.message ||
+          "Failed to fetch banners",
       );
     }
   },
@@ -40,17 +33,21 @@ const bannerListSlice = createSlice({
     builder
       .addCase(fetchAllBanners.pending, (state) => {
         state.loading = true;
+        state.error = null;
       })
       .addCase(fetchAllBanners.fulfilled, (state, action) => {
         state.loading = false;
-        state.banners = action.payload.data;
-        state.pagination.total =
-          action.payload.total || action.payload.data.length;
-        state.pagination.totalPages = action.payload.totalPages || 1;
-        state.pagination.currentPage = action.payload.page || 1;
+        const list = Array.isArray(action.payload?.data)
+          ? action.payload.data
+          : [];
+        state.banners = list;
+        state.pagination.total = action.payload?.total ?? list.length;
+        state.pagination.totalPages = action.payload?.totalPages || 1;
+        state.pagination.currentPage = action.payload?.page || 1;
       })
       .addCase(fetchAllBanners.rejected, (state, action) => {
         state.loading = false;
+        state.banners = [];
         state.error = action.payload;
       });
   },

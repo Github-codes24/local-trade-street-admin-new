@@ -1,39 +1,19 @@
 // updateVendorSlice.js — Redux Toolkit slice for updating a vendor
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
 import { toast } from "react-toastify";
-
-const getBaseUrl = () => {
-  let base =
-    import.meta.env.VITE_API_BASE_URL ||
-    "https://e-talash-backend.onrender.com/api";
-  base = base.replace(/\/+$/, "");
-  if (base.endsWith("/admin")) {
-    base = base.slice(0, -6);
-  }
-  return base;
-};
-
-const getVendorUrl = (endpoint) => {
-  const base = getBaseUrl();
-  const cleanEndpoint = endpoint.replace(/^\/+/, "");
-  return `${base}/admin/${cleanEndpoint}`;
-};
+import { updateVendorRecord } from "../../../services/vendorService";
 
 // ── Async Thunk ──
 export const updateVendor = createAsyncThunk(
   "updateVendor/updateVendor",
   async ({ id, formData }, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.put(getVendorUrl(`vendor/update/${id}`), formData, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          // Don't set Content-Type manually — axios sets multipart/form-data boundary automatically
-        },
-      });
-      toast.success(response.data?.message || "Vendor updated successfully!");
-      return response.data;
+      const response = await updateVendorRecord(id, formData);
+      if (response?.success === false) {
+        throw new Error(response.message || "Failed to update service provider");
+      }
+      toast.success(response?.message || "Service provider updated successfully");
+      return response;
     } catch (error) {
       const message =
         error?.response?.data?.message ||

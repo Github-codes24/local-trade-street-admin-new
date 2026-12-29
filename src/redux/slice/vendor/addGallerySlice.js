@@ -1,24 +1,22 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
 import { toast } from "react-toastify";
-
-const API_URL = `${import.meta.env.VITE_API_BASE_URL}/admin/vendor/addVendorGallery`;
+import { createVendorGalleryImage } from "../../../services/vendorService";
 
 export const addGalleryImage = createAsyncThunk(
   "gallery/addImage",
   async ({ vendorId, formData }, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.post(`${API_URL}/${vendorId}`, formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-          Authorization: `Bearer ${token}`,
-        },
-      });
-      toast.success("Gallery image added successfully");
-      return response.data;
+      const response = await createVendorGalleryImage(vendorId, formData);
+      if (response?.success === false) {
+        throw new Error(response.message || "Failed to add gallery image");
+      }
+      toast.success(response?.message || "Gallery image added successfully");
+      return response;
     } catch (error) {
-      const message = error.response?.data?.message || "Something went wrong";
+      const message =
+        error?.response?.data?.message ||
+        error?.message ||
+        "Something went wrong";
       toast.error(message);
       return rejectWithValue(message);
     }

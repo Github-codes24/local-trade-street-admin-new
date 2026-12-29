@@ -15,9 +15,6 @@ import {
 import LoaderSpinner from "../../components/common/LoaderSpinner";
 
 const AddKeyword = () => {
-  // 1. Forceful Local Loader State
-  const [isInitialLoading, setIsInitialLoading] = useState(true);
-
   const [keywordInput, setKeywordInput] = useState("");
   const [keywords, setKeywords] = useState([]);
   const [keywordError, setKeywordError] = useState("");
@@ -44,7 +41,7 @@ const AddKeyword = () => {
   const dispatch = useDispatch();
 
   const categoryboth = useSelector((state) => state.categoryboth);
-  const { loading: apiLoading, success } = useSelector(
+  const { loading: apiLoading, success, error: apiError } = useSelector(
     (state) => state.keywords,
   );
 
@@ -54,8 +51,9 @@ const AddKeyword = () => {
   const subCategories = Array.isArray(categoryboth?.subCategories)
     ? categoryboth.subCategories
     : [];
-  const catLoading = categoryboth?.loading ?? false;
+  const catLoading = categoryboth?.catLoading ?? false;
   const subLoading = categoryboth?.subLoading ?? false;
+  const catError = categoryboth?.error ?? null;
 
   useEffect(() => {
     if (success) {
@@ -64,19 +62,8 @@ const AddKeyword = () => {
     }
   }, [success, dispatch, navigate]);
 
-  // 2. Updated useEffect with forced delay for Loader visibility
   useEffect(() => {
-    const initPage = async () => {
-      setIsInitialLoading(true); // Loader Start
-      await dispatch(fetchCategories());
-
-      // Kam se kam 800ms tak loader dikhao taaki user ko "Feel" ho
-      setTimeout(() => {
-        setIsInitialLoading(false); // Loader Stop
-      }, 800);
-    };
-
-    initPage();
+    dispatch(fetchCategories());
     return () => dispatch(resetStatus());
   }, [dispatch]);
 
@@ -150,7 +137,7 @@ const AddKeyword = () => {
           <button
           type="button"
           onClick={() => navigate(-1)}
-          className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#16A34A] hover:border-green-200 transition-all shadow-sm flex-shrink-0"
+          className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#E8431A] hover:border-orange-300 transition-all shadow-sm flex-shrink-0"
         >
           <ArrowLeft size={17} />
         </button>
@@ -163,17 +150,22 @@ const AddKeyword = () => {
 
         <hr className="mb-8 border-gray-100" />
 
-        {/* 3. FINAL LOADER CONDITION (Checking both Redux and Local state) */}
-        {catLoading || isInitialLoading ? (
+        {catLoading ? (
           <div className="flex-1 flex items-center justify-center">
             <LoaderSpinner />
           </div>
         ) : (
           <>
             <div className="flex-1">
-              <h2 className="text-[#16A34A] text-[18px] font-semibold mb-8">
+              <h2 className="text-[#E8431A] text-[18px] font-semibold mb-8">
                 Service Configuration
               </h2>
+
+              {(apiError || catError) && (
+                <div role="alert" className="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                  {apiError || catError}
+                </div>
+              )}
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8">
                 <div>
@@ -189,7 +181,7 @@ const AddKeyword = () => {
                         dispatch(fetchSubCategories(e.target.value));
                       else dispatch(clearSubCategories());
                     }}
-                    className="w-full h-[45px] bg-white border border-gray-300 rounded-[6px] px-4 outline-none focus:border-[#16A34A] text-gray-600 cursor-pointer"
+                    className="w-full h-[45px] bg-white border border-gray-300 rounded-[6px] px-4 outline-none focus:border-[#E8431A] text-gray-600 cursor-pointer"
                   >
                     <option value="">Select Category</option>
                     {categories.map((cat) => (
@@ -207,7 +199,7 @@ const AddKeyword = () => {
                   <select
                     value={subCategory}
                     onChange={(e) => setSubCategory(e.target.value)}
-                    className="w-full h-[45px] bg-white border border-gray-300 rounded-[6px] px-4 outline-none focus:border-[#16A34A] text-gray-600 cursor-pointer"
+                    className="w-full h-[45px] bg-white border border-gray-300 rounded-[6px] px-4 outline-none focus:border-[#E8431A] text-gray-600 cursor-pointer"
                     disabled={!category || subLoading}
                   >
                     <option value="">
@@ -238,7 +230,7 @@ const AddKeyword = () => {
                     className={`w-full h-[45px] bg-[#F7F8F9] border rounded-[6px] px-4 outline-none text-gray-700 transition-colors ${
                       keywordError
                         ? "border-red-500 focus:border-red-500"
-                        : "border-gray-300 focus:border-[#16A34A]"
+                        : "border-gray-300 focus:border-[#E8431A]"
                     }`}
                   />
                   {keywordError && (
@@ -284,7 +276,7 @@ const AddKeyword = () => {
               <button
                 onClick={handleSubmit}
                 disabled={apiLoading}
-                className="px-12 py-2.5 bg-[#16A34A] text-white rounded-lg font-semibold hover:bg-green-600 flex items-center justify-center transition shadow-md disabled:opacity-70 cursor-pointer"
+                className="px-12 py-2.5 bg-[#E8431A] text-white rounded-lg font-semibold hover:bg-[#D03B15] flex items-center justify-center transition shadow-md disabled:opacity-70 cursor-pointer"
               >
                 {apiLoading ? (
                   <Loader2 className="animate-spin mr-2" size={20} />

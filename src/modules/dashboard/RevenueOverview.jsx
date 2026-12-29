@@ -8,8 +8,9 @@ const RevenueOverview = ({ data: apiData }) => {
     "Jan","Feb","Mar","Apr","May","Jun",
     "Jul","Aug","Sep","Oct","Nov","Dec"
   ];
-  const thisYearData = apiData?.thisYearData || [];
-  const lastYearData = apiData?.lastYearData || [];
+  const thisYearData = Array.isArray(apiData?.thisYearData) ? apiData.thisYearData : [];
+  const lastYearData = Array.isArray(apiData?.lastYearData) ? apiData.lastYearData : [];
+  const hasRevenueData = thisYearData.length > 0 || lastYearData.length > 0;
 
   const allValues = [...thisYearData, ...lastYearData];
   const maxVal = allValues.length > 0 ? Math.max(...allValues, 1000) : 10000;
@@ -112,9 +113,15 @@ const RevenueOverview = ({ data: apiData }) => {
       </div>
 
       {/* Chart */}
-      <div className="h-[365px]">
-        <Line data={data} options={options} />
-      </div>
+      {hasRevenueData ? (
+        <div className="h-[365px]">
+          <Line data={data} options={options} />
+        </div>
+      ) : (
+        <div className="flex h-[365px] items-center justify-center text-gray-400">
+          No revenue data found
+        </div>
+      )}
     </div>
   );
 };

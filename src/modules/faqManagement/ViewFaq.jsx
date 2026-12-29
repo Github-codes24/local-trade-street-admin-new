@@ -2,7 +2,6 @@ import { useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { ArrowLeft } from "lucide-react";
-import { toast } from "react-toastify";
 
 // Redux Imports
 import { fetchFaqById, clearViewFaq } from "../../redux/slice/faq/viewFaqSlice";
@@ -26,13 +25,6 @@ const ViewFaq = () => {
     return () => dispatch(clearViewFaq());
   }, [id, dispatch]);
 
-  useEffect(() => {
-    if (error) {
-      toast.error(error);
-      navigate("/faq");
-    }
-  }, [error, navigate]);
-
   // ✅ Backend status check: "active" means true
   const isActive = faq?.status === "active";
 
@@ -43,7 +35,7 @@ const ViewFaq = () => {
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#16A34A] hover:border-green-200 transition-all shadow-sm flex-shrink-0"
+            className="w-9 h-9 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#E8431A] hover:border-orange-300 transition-all shadow-sm flex-shrink-0"
           >
             <ArrowLeft size={17} />
           </button>
@@ -52,15 +44,39 @@ const ViewFaq = () => {
       </div>
       <hr className="border-gray-200 mt-4 mb-8" />
 
-      {loading || !faq ? (
+      {loading ? (
         <div className="flex items-center justify-center py-40">
           <LoaderSpinner />
+        </div>
+      ) : error || !faq ? (
+        <div className="flex flex-col items-center justify-center py-32 gap-3">
+          <p className="text-sm font-semibold text-red-600">
+            {error || "FAQ not found."}
+          </p>
+          <div className="flex items-center gap-3">
+            {id && (
+              <button
+                type="button"
+                onClick={() => dispatch(fetchFaqById(id))}
+                className="px-4 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer"
+              >
+                Retry
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => navigate("/faq")}
+              className="px-4 py-1.5 rounded-lg bg-[#E8431A] text-white text-xs font-semibold hover:bg-[#D03B15] cursor-pointer"
+            >
+              Back to FAQs
+            </button>
+          </div>
         </div>
       ) : (
         <div className="w-full mx-auto ">
           <div className="border border-gray-200 rounded-2xl overflow-hidden shadow-sm">
             {/* Card Header */}
-            <div className="bg-[#16A34A] px-6 py-4 flex items-center justify-between">
+            <div className="bg-[#E8431A] px-6 py-4 flex items-center justify-between">
               <span className="text-white font-semibold text-lg">
                 FAQ Details
               </span>
